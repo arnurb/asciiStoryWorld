@@ -1,0 +1,61 @@
+/*
+ * entities.def — AUTHORITATIVE entity-type registry (single source of truth).
+ *
+ * Entities (NPCs, creatures, features, items) live in a separate layer above
+ * terrain, so they can move/change without destroying terrain information.
+ *
+ * ENTITY(ID, glyph, "id", "Name", class, sheet_col, sheet_row, flags, "description")
+ *   glyph : CLASS glyph. Several types may share a glyph (e.g. all tools are
+ *           '('); the specific type is stored in the entity record
+ *           (`type=fishing_rod`). When a grid contains a bare glyph with no
+ *           record, the FIRST type listed with that glyph is the default.
+ *           Entity glyphs must never collide with terrain glyphs.
+ *   class : EC_PLAYER, EC_NPC, EC_CREATURE, EC_FEATURE, EC_ITEM
+ *   flags : E_BLOCKS (occupies its tile; cannot be walked through)
+ *
+ * Free-form per-entity properties (name, dialogue, tag, ...) are stored on the
+ * entity instance as key="value" pairs; see docs/REGION_FORMAT.md.
+ */
+/* player (a region stores the player SPAWN point, not a player entity) */
+ENTITY(PLAYER,      '@', "player",       "Player",        EC_PLAYER,   25, 0, E_BLOCKS, "You.")
+
+/* NPCs — 'N' class glyph for every person */
+ENTITY(VILLAGER,    'N', "villager",     "Villager",      EC_NPC,      26, 0, E_BLOCKS, "An ordinary local going about their day.")
+ENTITY(MERCHANT,    'N', "merchant",     "Merchant",      EC_NPC,      29, 1, E_BLOCKS, "A travelling trader with a heavy pack.")
+ENTITY(ELDER,       'N', "elder",        "Elder",         EC_NPC,      24, 2, E_BLOCKS, "A stooped figure with knowing eyes.")
+ENTITY(GUARD,       'N', "guard",        "Guard",         EC_NPC,      31, 0, E_BLOCKS, "An armoured sentry.")
+
+/* creatures — lowercase letters */
+ENTITY(WOLF,        'w', "wolf",         "Wolf",          EC_CREATURE, 31, 7, E_BLOCKS, "A lean grey wolf.")
+ENTITY(SLIME,       's', "slime",        "Slime",         EC_CREATURE, 19, 9, E_BLOCKS, "A quivering green ooze.")
+ENTITY(RAT,         'r', "rat",          "Giant rat",     EC_CREATURE, 31, 8, E_BLOCKS, "A rat the size of a dog.")
+ENTITY(BAT,         'b', "bat",          "Bat",           EC_CREATURE, 26, 8, E_BLOCKS, "A twitching cave bat.")
+ENTITY(GHOST,       'g', "ghost",        "Ghost",         EC_CREATURE, 27, 8, E_BLOCKS, "A pale, flickering apparition.")
+ENTITY(DEER,        'd', "deer",         "Deer",          EC_CREATURE, 28, 7, E_BLOCKS, "A skittish deer.")
+
+/* features — fixed interactive objects */
+ENTITY(CHEST,       'C', "chest",        "Chest",         EC_FEATURE,   9, 6, E_BLOCKS, "A wooden chest.")
+ENTITY(SIGN,        'S', "sign",         "Sign",          EC_FEATURE,   0, 7, E_BLOCKS, "A weathered wooden sign.")
+ENTITY(LEVER,       'L', "lever",        "Lever",         EC_FEATURE,  22,15, E_BLOCKS, "A rusty iron lever.")
+ENTITY(ALTAR,       'A', "altar",        "Altar",         EC_FEATURE,  23,11, E_BLOCKS, "A carved stone altar.")
+ENTITY(CAMPFIRE,    'F', "campfire",     "Campfire",      EC_FEATURE,  14,10, E_BLOCKS, "A crackling campfire.")
+ENTITY(BED,         'H', "bed",          "Bed",           EC_FEATURE,   6, 8, E_BLOCKS, "A simple straw bed.")
+ENTITY(GRAVE,       'G', "grave",        "Gravestone",    EC_FEATURE,   1,14, E_BLOCKS, "An old gravestone, its name worn away.")
+
+/* items — classic roguelike class glyphs; never block movement */
+ENTITY(POTION,      '!', "potion",       "Potion",        EC_ITEM,     33,13, 0, "A small flask of glowing liquid.")
+ENTITY(NOTE,        '?', "note",         "Note",          EC_ITEM,     33,15, 0, "A scrap of paper with writing on it.")
+ENTITY(COINS,       '$', "coins",        "Coins",         EC_ITEM,     41, 3, 0, "A handful of coins.")
+ENTITY(GEM,         '$', "gem",          "Gem",           EC_ITEM,     23, 4, 0, "A cut gemstone that catches the light.")
+ENTITY(APPLE,       '%', "apple",        "Apple",         EC_ITEM,     33,18, 0, "A crisp red apple.")
+ENTITY(MEAT,        '%', "meat",         "Meat",          EC_ITEM,     33,16, 0, "A cut of raw meat.")
+ENTITY(SWORD,       ')', "sword",        "Sword",         EC_ITEM,     32, 7, 0, "A plain iron sword.")
+ENTITY(AXE,         '(', "axe",          "Axe",           EC_ITEM,     41, 7, 0, "A woodcutter's axe.")
+ENTITY(PICKAXE,     '(', "pickaxe",      "Pickaxe",       EC_ITEM,     43, 5, 0, "A miner's pickaxe.")
+ENTITY(SHOVEL,      '(', "shovel",       "Shovel",        EC_ITEM,     42, 5, 0, "A sturdy shovel.")
+ENTITY(FISHING_ROD, '(', "fishing_rod",  "Fishing rod",   EC_ITEM,     36, 3, 0, "A bamboo fishing rod with line.")
+ENTITY(WATERING_CAN,'(', "watering_can", "Watering can",  EC_ITEM,     46, 3, 0, "A tin watering can.")
+ENTITY(KEY,         '-', "key",          "Key",           EC_ITEM,     32,11, 0, "A small brass key.")
+ENTITY(SEED,        'o', "seed",         "Seed",          EC_ITEM,     35,11, 0, "A plump seed.")
+ENTITY(FLOWER,      'o', "flower",       "Flower",        EC_ITEM,     44,13, 0, "A picked flower.")
+ENTITY(BONE,        'o', "bone",         "Bone",          EC_ITEM,     32,12, 0, "An old bone.")

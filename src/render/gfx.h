@@ -1,0 +1,57 @@
+/*
+ * gfx.h — thin SDL2 wrapper: window, tile sheet, bitmap font, primitives.
+ *
+ * Everything draws in a fixed LOGICAL resolution (GFX_W x GFX_H); SDL scales
+ * it to the actual window, so fullscreen / resizing just works and mouse
+ * coordinates arrive in logical pixels.
+ */
+#ifndef RENDER_GFX_H
+#define RENDER_GFX_H
+
+#include <stdbool.h>
+#include <SDL.h>
+
+#define GFX_W 1280
+#define GFX_H 800
+#define SHEET_TILE 16
+
+typedef struct {
+    SDL_Window *window;
+    SDL_Renderer *renderer;
+    SDL_Texture *tiles;
+    SDL_Texture *font;
+    int sheet_cols, sheet_rows;
+    SDL_Color *sprite_color; /* average colour per sheet cell (for ASCII view) */
+    bool fullscreen;
+} Gfx;
+
+extern const SDL_Color COL_BG;      /* tileset background (Kenney maroon) */
+extern const SDL_Color COL_PANEL;
+extern const SDL_Color COL_TEXT;
+extern const SDL_Color COL_DIM;
+extern const SDL_Color COL_ACCENT;
+extern const SDL_Color COL_WARN;
+
+bool gfx_init(Gfx *g, const char *title, const char *asset_dir);
+void gfx_shutdown(Gfx *g);
+void gfx_toggle_fullscreen(Gfx *g);
+
+void gfx_clear(Gfx *g, SDL_Color c);
+void gfx_present(Gfx *g);
+void gfx_fill(Gfx *g, int x, int y, int w, int h, SDL_Color c);
+void gfx_outline(Gfx *g, int x, int y, int w, int h, SDL_Color c);
+
+/* Draw sheet cell (col,row) into a size x size square. alpha 0..255. */
+void gfx_sprite(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha);
+SDL_Color gfx_sprite_color(const Gfx *g, int col, int row);
+
+/* Bitmap font. Glyph cell is FONT_W x FONT_H at scale 1. */
+#define FONT_W 10
+#define FONT_H 20
+void gfx_glyph(Gfx *g, char c, int x, int y, int w, int h, SDL_Color col);
+/* Draws text; returns width in pixels. Stops at '\n'. */
+int gfx_text(Gfx *g, int x, int y, const char *s, SDL_Color col);
+/* Word-wrapped text within max_w; returns height used. */
+int gfx_text_wrap(Gfx *g, int x, int y, int max_w, const char *s, SDL_Color col);
+
+#endif

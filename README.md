@@ -1,0 +1,45 @@
+# asciiGame
+
+An ASCII-roguelike research prototype where an LLM story director implicitly
+negotiates between a target narrative arc and what the player actually does.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Build & run
+
+Needs a C11 compiler and SDL2 (`sudo apt install build-essential libsdl2-dev`).
+
+```
+./run.sh                     # builds, opens the level editor on data/regions/start.txt
+./run.sh --region other.txt  # edit another region file
+make test                    # headless tests
+```
+
+## Level editor
+
+| Input | Action |
+|---|---|
+| click palette icon | choose terrain / entity / eraser |
+| left click / drag on map | paint with the brush |
+| Shift + left click | flood fill (terrain) |
+| right click | pick the tile/entity under the cursor |
+| `[` `]` | brush size |
+| `Ctrl+Z` / `Ctrl+S` | undo / save |
+| `:` or Enter | command line (same language as `docs/EDIT_COMMANDS.md`), e.g. `prop 24 24 name "Old Gardener"` |
+| `P` / `F5` | play-test from the `@` spawn (Esc returns; changes discarded) |
+| `Tab` | toggle tiles ↔ raw ASCII (what an LLM sees) |
+| `G` / `F11` / `Esc` | grid / fullscreen / quit |
+
+## Command-line tools (no window)
+
+```
+build/asciigame --dump-legend [--json]   # the shared symbol table (for LLM prompts)
+build/asciigame --print --region R.txt   # combined ASCII view of a region
+build/asciigame --apply CMDS.txt --region IN.txt --out OUT.txt   # run edit commands
+build/asciigame --screenshot out.bmp [--play] [--ascii] --region R.txt
+build/asciigame --check                  # validate the registry
+```
+
+## Credits
+
+Tiles: *1-Bit Pack* by Kenney (www.kenney.nl), CC0 — `assets/LICENSE-kenney-1bit.txt`.
+Font: rendered from DejaVu Sans Mono (Bitstream Vera / DejaVu licence).
