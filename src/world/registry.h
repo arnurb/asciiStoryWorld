@@ -13,7 +13,7 @@
 
 /* ---- terrain (two layers: BASE and FEATURE) --------------------------- */
 enum { T_WALK = 1u << 0, T_OPAQUE = 1u << 1, T_WATER = 1u << 2, T_DOOR = 1u << 3,
-       T_SPAN = 1u << 4, T_HAZARD = 1u << 5 };
+       T_SPAN = 1u << 4, T_HAZARD = 1u << 5, T_SCATTER = 1u << 6 };
 
 typedef enum { LAYER_BASE, LAYER_FEATURE } TerrainLayer;
 
@@ -48,6 +48,7 @@ typedef struct {
     TerrainLayer layer;
     int sheet_col, sheet_row; /* sprite, sheet_col < 0 = none */
     Rgba bg;                  /* base: ground colour; feature: optional cover fill (a > 0) */
+    unsigned allowed;         /* feature: bitmask of base TerrainIds it may sit on */
     unsigned flags;
     const char *desc;
 } TerrainDef;
@@ -91,6 +92,11 @@ int terrain_parse(const char *s);
 int entity_parse(const char *s);
 
 const char *entity_class_name(EntityClass c);
+
+/* May this feature sit on this base? FEATURE_NONE is allowed everywhere. */
+bool terrain_feature_allowed(int feature, int base);
+/* Human/LLM-readable list of the bases a feature allows, e.g. "dirt, sand". */
+void terrain_allowed_str(int feature, char *out, size_t cap);
 
 /* Combined rules for a (base, feature) pair; feature may be FEATURE_NONE. */
 bool terrain_pair_walkable(int base, int feature);

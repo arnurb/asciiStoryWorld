@@ -4,20 +4,43 @@
 
 #include "../core/util.h"
 
+#define ON(b) (1u << TER_##b)
+#define ON_LAND (ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE) | ON(FLOOR))
+
 const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
-#define BASE(id, g, s, n, c, r, R, G, B, f, d) { g, s, n, LAYER_BASE, c, r, { R, G, B, 255 }, f, d },
+#define BASE(id, g, s, n, c, r, R, G, B, f, d) { g, s, n, LAYER_BASE, c, r, { R, G, B, 255 }, 0, f, d },
 #define FEATURE(id, ...)
 #include "terrain.def"
 #undef BASE
 #undef FEATURE
 #define BASE(id, ...)
-#define FEATURE(id, g, s, n, c, r, R, G, B, A, f, d) { g, s, n, LAYER_FEATURE, c, r, { R, G, B, A }, f, d },
+#define FEATURE(id, g, s, n, c, r, R, G, B, A, on, f, d) { g, s, n, LAYER_FEATURE, c, r, { R, G, B, A }, on, f, d },
 #include "terrain.def"
 #undef BASE
 #undef FEATURE
 };
 
 _Static_assert(TER_COUNT < FEATURE_NONE, "too many terrain types for uint8 storage");
+_Static_assert(TER_BASE_END <= 32, "allowed_on bitmask holds at most 32 base types");
+
+bool terrain_feature_allowed(int feature, int base)
+{
+    if (!terrain_is_feature(feature)) return true;
+    return terrain_is_base(base) && (TERRAIN_DEFS[feature].allowed & (1u << base));
+}
+
+void terrain_allowed_str(int feature, char *out, size_t cap)
+{
+    size_t n = 0;
+    if (cap) out[0] = '\0';
+    if (!terrain_is_feature(feature)) { snprintf(out, cap, "any base"); return; }
+    for (int b = 0; b < TER_BASE_COUNT; b++) {
+        if (!(TERRAIN_DEFS[feature].allowed & (1u << b))) continue;
+        int w = snprintf(out + n, cap > n ? cap - n : 0, "%s%s", n ? ", " : "", TERRAIN_DEFS[b].id);
+        if (w > 0) n += (size_t)w;
+        if (n >= cap) break;
+    }
+}
 
 bool terrain_pair_walkable(int base, int feature)
 {
@@ -140,6 +163,7 @@ void registry_write_legend(FILE *f, bool json)
 {
     if (json) {
         fprintf(f, "{\n  \"rules\": \"Each tile has one BASE terrain and at most one FEATURE on top. "
+                   "A feature may only sit on the bases listed in its allowed_on. "
                    "A tile is walkable if its base is walkable and its feature (if any) is walkable, "
                    "or if the feature spans water (bridge). Entities are a separate layer above terrain.\",\n");
         fprintf(f, "  \"terrain\": [\n");
@@ -159,6 +183,13 @@ void registry_write_legend(FILE *f, bool json)
                     (t->flags & T_OPAQUE) ? "true" : "false", (t->flags & T_WATER) ? "true" : "false",
                     (t->flags & T_HAZARD) ? "true" : "false", (t->flags & T_DOOR) ? "true" : "false");
             json_str(f, t->desc);
+            if (t->layer == LAYER_FEATURE) {
+                fprintf(f, ", \"allowed_on\": [");
+                bool first = true;
+                for (int b = 0; b < TER_BASE_COUNT; b++)
+                    if (t->allowed & (1u << b)) { fprintf(f, "%s\"%s\"", first ? "" : ", ", TERRAIN_DEFS[b].id); first = false; }
+                fprintf(f, "]");
+            }
             fprintf(f, "}%s\n", i + 1 < TER_COUNT ? "," : "");
         }
         fprintf(f, "  ],\n  \"entities\": [\n");
@@ -189,8 +220,14 @@ void registry_write_legend(FILE *f, bool json)
         const TerrainDef *t = &TERRAIN_DEFS[i];
         if (i == 0) fprintf(f, "BASE TERRAIN (W=walkable)\n");
         if (i == TER_BASE_COUNT) fprintf(f, "FEATURES (W=walkable on walkable base, S=spans water, O=blocks sight)\n");
-        fprintf(f, "  %c  %-12s %c%c%c  %s\n", t->glyph, t->id, (t->flags & T_WALK) ? 'W' : '-',
-                (t->flags & T_SPAN) ? 'S' : '-', (t->flags & T_OPAQUE) ? 'O' : '-', t->desc);
+        char on[128] = "";
+        if (t->layer == LAYER_FEATURE) {
+            char lst[112];
+            terrain_allowed_str(i, lst, sizeof lst);
+            snprintf(on, sizeof on, "  [on: %s]", lst);
+        }
+        fprintf(f, "  %c  %-12s %c%c%c  %s%s\n", t->glyph, t->id, (t->flags & T_WALK) ? 'W' : '-',
+                (t->flags & T_SPAN) ? 'S' : '-', (t->flags & T_OPAQUE) ? 'O' : '-', t->desc, on);
     }
     fprintf(f, "ENTITIES (glyph = class; several types may share a glyph, * = default type for that glyph)\n");
     for (int i = 0; i < ENT_COUNT; i++) {

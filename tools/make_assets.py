@@ -69,7 +69,8 @@ def parse_defs():
                 macro = m.group(1)
                 m = re.match(r"\w+\((.*)\)\s*$", line.strip())
                 parts = re.findall(r"\s*('(?:\\.|[^'])'|\"[^\"]*\"|[^,]+?)\s*(?:,|$)", m.group(1))
-                glyph = parts[1].strip("'").replace("\\'", "'")
+                raw = parts[1]
+                glyph = raw[1:-1].replace("\\'", "'").replace("\\\\", "\\")  # strip quotes, unescape
                 name = parts[3].strip('"')
                 if macro in ("BASE", "FEATURE"):
                     col, row = int(parts[4]), int(parts[5])

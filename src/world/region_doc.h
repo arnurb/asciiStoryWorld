@@ -18,6 +18,7 @@ typedef struct {
     int grid_entities;       /* entities created from glyphs in the grid */
     int bad_entity_lines;    /* entity lines that could not be parsed */
     int dropped_entities;    /* over REGION_MAX_ENTITIES */
+    int invalid_features;    /* features removed because their base disallows them */
     char first_warning[160];
 } RegionDocReport;
 

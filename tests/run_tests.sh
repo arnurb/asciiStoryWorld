@@ -40,14 +40,41 @@ $BIN --region "$TMP/l.txt" --print 2>/dev/null > "$TMP/lp.txt"
 sed -n '6p' "$TMP/lp.txt" | grep -q '^~~~~~=~' && sed -n '7p' "$TMP/lp.txt" | grep -q '^~~~~~~~' \
   && ok "feature layer over base (bridge on water, cleared tree)" || bad "feature layer"
 
-# noise: deterministic, respects weights, only touches base layer
-printf 'terrain 1 1 tree\nnoise 42 12 water:1 grass:1\n' > "$TMP/noise.txt"
+# noise: deterministic, respects weights, keeps features that fit the new base
+printf 'terrain 1 1 rocks\nnoise 42 12 sand:1 dirt:1\n' > "$TMP/noise.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/noise.txt" --out "$TMP/n1.txt" 2>/dev/null
 $BIN --region "$TMP/none.txt" --apply "$TMP/noise.txt" --out "$TMP/n2.txt" 2>/dev/null
 cmp -s "$TMP/n1.txt" "$TMP/n2.txt" && ok "noise is deterministic for a seed" || bad "noise determinism"
-water=$(sed -n '/^base:/,/^features:/p' "$TMP/n1.txt" | tr -cd '~' | wc -c)
-[ "$water" -ge 1200 ] && [ "$water" -le 1300 ] && ok "noise weights 1:1 give ~half the map ($water/2500)" || bad "noise weights ($water)"
-$BIN --region "$TMP/n1.txt" --print 2>/dev/null | sed -n '2p' | cut -c2 | grep -q 'T' && ok "noise keeps features" || bad "noise keeps features"
+sand=$(sed -n '/^base:/,/^features:/p' "$TMP/n1.txt" | tr -cd ':' | wc -c)
+[ "$sand" -ge 1200 ] && [ "$sand" -le 1300 ] && ok "noise weights 1:1 give ~half the map ($sand/2500)" || bad "noise weights ($sand)"
+$BIN --region "$TMP/n1.txt" --print 2>/dev/null | sed -n '2p' | cut -c2 | grep -q "'" && ok "noise keeps features that fit" || bad "noise keeps features"
+
+# constraints: cactus only on sand; changing the base removes invalid features
+printf 'terrain 2 2 cactus\n' > "$TMP/c1.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/c1.txt" --out "$TMP/c1o.txt" 2>"$TMP/c1e.txt"
+[ $? -eq 2 ] && grep -q "only be placed on: sand" "$TMP/c1e.txt" && ok "cactus refused on dirt, error names allowed bases" || bad "cactus constraint"
+printf 'rect 0 0 9 0 sand\nrect 0 0 19 0 cactus\nterrain 0 0 water\n' > "$TMP/c2.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/c2.txt" --out "$TMP/c2o.txt" 2>/dev/null
+$BIN --region "$TMP/c2o.txt" --print 2>/dev/null | sed -n '1p' | grep -q '^~VVVVVVVVV,,,,,,,,,,' \
+  && ok "brush skips disallowed tiles; base change clears invalid feature" || bad "constraint area/base change"
+
+# feature noise: deterministic, constraint-respecting, keeps walls
+printf 'noise 3 10 sand:1 dirt:1 stone:1\nterrain 5 5 dirt\nterrain 5 5 stone_wall\nfeature_noise 9 6 none:1 grass:2 tree:1 cactus:1 moss:1\n' > "$TMP/fn.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/fn.txt" --out "$TMP/f1.txt" 2>/dev/null
+$BIN --region "$TMP/none.txt" --apply "$TMP/fn.txt" --out "$TMP/f2.txt" 2>/dev/null
+cmp -s "$TMP/f1.txt" "$TMP/f2.txt" && ok "feature noise is deterministic" || bad "feature noise determinism"
+$BIN --region "$TMP/f1.txt" --print 2>/dev/null | sed -n '6p' | cut -c6 | grep -q '#' && ok "feature noise keeps unlisted features (walls)" || bad "feature noise keeps walls"
+python3 - "$TMP/f1.txt" <<'PY' && ok "feature noise respects allowed_on" || bad "feature noise allowed_on"
+import sys
+t = open(sys.argv[1]).read().split("\n")
+b = t[t.index("base:") + 1: t.index("base:") + 51]
+f = t[t.index("features:") + 1: t.index("features:") + 51]
+allowed = {"V": ":", ",": ".", "T": ".", "M": "0"}
+for y in range(50):
+    for x, c in enumerate(f[y].ljust(50)):
+        if c in allowed and b[y][x] != allowed[c]:
+            sys.exit(1)
+PY
 
 [ $fail -eq 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
 exit $fail

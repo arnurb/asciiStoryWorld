@@ -24,7 +24,7 @@ make test                    # headless tests
 | right click | pick the tile/entity under the cursor |
 | `[` `]` | brush size |
 | `B` / `F` / `E` (or the Show buttons) | show/hide the base, feature and entity layers |
-| `N` | noise panel: regenerate the whole base layer from Perlin noise (weights, order, seed, blob size, detail) |
+| `N` | noise panel. **Base** tab regenerates the ground; **Feature** tab scatters grass, trees, cacti, moss … only where each is allowed (weights, order, seed, blob size, detail) |
 | `Ctrl+Z` / `Ctrl+S` | undo / save |
 | `:` or Enter | command line (same language as `docs/EDIT_COMMANDS.md`), e.g. `prop 24 24 name "Old Gardener"` |
 | `P` / `F5` | play-test from the `@` spawn (Esc returns; changes discarded) |

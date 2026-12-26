@@ -7,8 +7,8 @@ Each tile has three layers:
 
 | Layer | Contents | Per tile |
 |---|---|---|
-| **base** | ground: grass, dirt, sand, stone, water, lava, ice, wood floor | exactly one |
-| **feature** | things on/growing from/built on the ground: trees, flowers, boulders, snow, walls, doors, bridges … | zero or one |
+| **base** | ground: dirt, sand, stone, water, lava, ice, wood floor | exactly one |
+| **feature** | things on/growing from/built on the ground: grass, trees, flowers, moss, boulders, snow, walls, doors, bridges … | zero or one, and only on bases it allows (`allowed_on`) |
 | **entity** | NPCs, creatures, interactive objects, items | sparse list |
 
 A tile is walkable if its base is walkable and its feature (if any) is
@@ -19,13 +19,13 @@ REGION v1
 name: Whispering Meadow
 biome: meadow
 description: A sunlit field humming with bees.
-ground: grass            # optional: base used under feature/entity glyphs in a combined grid
+ground: dirt             # optional: base used under feature/entity glyphs in a combined grid
 spawn: 25 20             # player start (x y), optional
 base:
-..................................................   <- 50 lines of 50 base glyphs
+..................................................   <- 50 lines of 50 base glyphs ('.' = dirt)
 ...
 features:
-     TT  **                                           <- 50 lines; space = no feature
+,,,,,TT,,**,,,                                       <- 50 lines; space = no feature (',' = grass)
 ...
 entities:
 N 24 24 type=villager name="Old Gardener" dialogue="The garden is dying...|Will you help?" tag="opp1"
@@ -54,6 +54,8 @@ save/load is lossless.
   `type=` selects the specific type (e.g. `type=merchant` for glyph `N`);
   without it the default type for that glyph is used. Other `key=value` pairs
   are entity properties. Values may be quoted; `\"` and `\\` are the only escapes.
+* Features on a base they don't allow are removed on load (counted in
+  `RegionDocReport.invalid_features`).
 * Lenient parsing (for LLM output): markdown code fences and text before the
   header are ignored; short/missing rows are padded; unknown glyphs become
   `ground`; unknown header keys are ignored. Problems are counted in a

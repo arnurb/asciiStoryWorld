@@ -53,6 +53,10 @@ bool region_opaque(const Region *r, int x, int y);
 /* True if the tile can be entered: walkable terrain and no blocking entity. */
 bool region_passable(const Region *r, int x, int y);
 
+/* Remove every feature that is not allowed on its base (see allowed_on in
+ * terrain.def). Returns the number of features removed. */
+int region_enforce_constraints(Region *r);
+
 /* The glyph shown at (x,y) in the combined ASCII view: entity glyph if any,
  * else feature glyph, else base glyph. */
 char region_glyph_at(const Region *r, int x, int y, bool show_spawn);

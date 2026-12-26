@@ -9,7 +9,7 @@ void region_init(Region *r, int fill_base)
     memset(r, 0, sizeof *r);
     strcpy(r->name, "Untitled region");
     strcpy(r->biome, "meadow");
-    if (!terrain_is_base(fill_base)) fill_base = TER_GRASS;
+    if (!terrain_is_base(fill_base)) fill_base = TER_DIRT;
     memset(r->base, fill_base, sizeof r->base);
     memset(r->feature, FEATURE_NONE, sizeof r->feature);
     r->spawn_x = REGION_W / 2;
@@ -51,4 +51,16 @@ char region_glyph_at(const Region *r, int x, int y, bool show_spawn)
     int f = r->feature[y][x];
     if (terrain_is_feature(f)) return TERRAIN_DEFS[f].glyph;
     return TERRAIN_DEFS[r->base[y][x]].glyph;
+}
+
+int region_enforce_constraints(Region *r)
+{
+    int removed = 0;
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++)
+            if (!terrain_feature_allowed(r->feature[y][x], r->base[y][x])) {
+                r->feature[y][x] = FEATURE_NONE;
+                removed++;
+            }
+    return removed;
 }

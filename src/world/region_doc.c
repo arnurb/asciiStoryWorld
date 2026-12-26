@@ -108,11 +108,11 @@ static void apply_cell(Region *r, GridKind kind, int x, int y, char c, int groun
 bool region_doc_parse(Region *r, const char *text, RegionDocReport *rep, char *err, size_t errcap)
 {
     if (rep) memset(rep, 0, sizeof *rep);
-    region_init(r, TER_GRASS);
+    region_init(r, TER_DIRT);
     r->name[0] = '\0';
     r->spawn_x = r->spawn_y = -1;
 
-    int ground = TER_GRASS;
+    int ground = TER_DIRT;
     enum { HEADER, GRID, ENTITIES, DONE } mode = HEADER;
     GridKind grid = GRID_NONE;
     int grid_row = 0, line_no = 0;
@@ -199,6 +199,9 @@ bool region_doc_parse(Region *r, const char *text, RegionDocReport *rep, char *e
     if (!saw_magic && !saw_any_grid)
         return set_err(err, errcap, "not a REGION document (no 'REGION' header or grid section)");
     if (!saw_base_grid) memset(r->base, ground, sizeof r->base);
+    int bad = region_enforce_constraints(r);
+    if (rep) rep->invalid_features = bad;
+    if (bad) warn(rep, "features on disallowed bases were removed (see allowed_on in the legend)", line_no);
     if (!r->name[0]) strcpy(r->name, "Untitled region");
     if (r->spawn_x < 0) { r->spawn_x = REGION_W / 2; r->spawn_y = REGION_H / 2; }
     return true;

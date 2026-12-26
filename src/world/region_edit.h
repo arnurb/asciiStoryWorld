@@ -24,7 +24,8 @@ typedef enum {
     EDIT_ERR_FULL,          /* REGION_MAX_ENTITIES reached */
     EDIT_ERR_NOT_FOUND,     /* no entity at that location */
     EDIT_ERR_TOO_LONG,      /* property string would overflow */
-    EDIT_ERR_BAD_ARG        /* malformed argument (e.g. unknown meta key) */
+    EDIT_ERR_BAD_ARG,       /* malformed argument (e.g. unknown meta key) */
+    EDIT_ERR_CONSTRAINT     /* feature not allowed on the base (allowed_on) */
 } EditResult;
 
 const char *edit_result_str(EditResult r);
@@ -33,6 +34,11 @@ const char *edit_result_str(EditResult r);
  * `terrain` may be a BASE type (writes the base layer), a FEATURE type
  * (writes the feature layer, base untouched) or FEATURE_NONE (clears the
  * feature layer). The layer is chosen automatically from the type.
+ *
+ * Constraints (allowed_on in terrain.def) are always enforced: a feature is
+ * never written onto a base that disallows it (those tiles are skipped; if
+ * every tile was refused the result is EDIT_ERR_CONSTRAINT), and writing a
+ * base removes any feature that is not allowed on the new base.
  */
 EditResult edit_set_terrain(Region *r, int x, int y, int terrain);
 /* Square brush of the given radius (0 = single tile) centred on (cx,cy).
@@ -52,7 +58,7 @@ EditResult edit_flood_fill(Region *r, int x, int y, int terrain);
 #define NOISE_MAX_BANDS 16
 
 typedef struct {
-    int terrain;   /* a BASE terrain type */
+    int terrain;   /* base noise: a BASE type; feature noise: a FEATURE type or FEATURE_NONE */
     float weight;  /* relative share of the map (0 = unused) */
 } NoiseBand;
 
@@ -66,13 +72,24 @@ typedef struct {
 } NoiseParams;
 
 void noise_params_default(NoiseParams *np);
+void feature_noise_params_default(NoiseParams *np);
 
 /* Repaint the ENTIRE base layer from fractal Perlin noise. Bands are ordered
  * from lowest to highest noise value (think elevation: water, sand, grass,
  * stone) and each band covers a share of the map proportional to its weight
- * (quantile-based, so weights 1:1 give exactly half the map each). Features
- * and entities are left untouched. Deterministic for a given seed. */
+ * (quantile-based, so weights 1:1 give exactly half the map each). Entities
+ * are untouched; features survive unless their new base disallows them.
+ * Deterministic for a given seed. */
 EditResult edit_noise_base(Region *r, const NoiseParams *np);
+
+/* Scatter features from fractal Perlin noise, respecting allowed_on.
+ * Bands are features or FEATURE_NONE ("leave empty"), ordered low -> high so
+ * neighbouring bands blend (e.g. none, grass, tall_grass, tree = meadow
+ * thickening into forest). Each base terrain is filled independently: only
+ * bands allowed on it compete, and weights are its share of THAT base.
+ * Only empty tiles and tiles holding a listed feature are regenerated, so
+ * hand-placed walls, doors, bridges etc. survive a re-roll. */
+EditResult edit_noise_features(Region *r, const NoiseParams *np);
 
 /* ---- entities --------------------------------------------------------- */
 /* Place an entity, replacing any entity already on that tile. Placing the

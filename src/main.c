@@ -34,7 +34,8 @@ static Region *load_or_blank(const char *path, bool verbose)
     RegionDocReport rep;
     FILE *probe = fopen(path, "rb");
     if (!probe) {
-        region_init(r, TER_GRASS);
+        region_init(r, TER_DIRT);
+        memset(r->feature, TER_GRASS, sizeof r->feature); /* start as a meadow */
         str_copy(r->name, sizeof r->name, "Starting Region");
         if (verbose) fprintf(stderr, "%s not found: starting a blank region\n", path);
         return r;
@@ -85,7 +86,7 @@ static const char *find_assets(void)
     return "assets";
 }
 
-typedef struct { const char *screenshot; bool play; bool ascii; int layers; bool noise_panel; } GuiOpts;
+typedef struct { const char *screenshot; bool play; bool ascii; int layers; bool noise_panel; bool feature_tab; } GuiOpts;
 
 static bool save_screenshot(Gfx *g, const char *path)
 {
@@ -115,6 +116,7 @@ static int run_gui(const char *region_path, GuiOpts opts)
     app.ascii = opts.ascii;
     if (opts.layers) app.editor.layers = opts.layers;
     app.editor.noise_open = opts.noise_panel;
+    app.editor.noise_tab = opts.feature_tab ? 1 : 0;
     if (opts.play) play_start(&app);
     if (opts.screenshot) {
         gfx_clear(&app.gfx, COL_BG);
@@ -166,7 +168,7 @@ int main(int argc, char **argv)
 {
     const char *region_path = DEFAULT_REGION, *apply = NULL, *out = NULL;
     bool legend = false, json = false, check = false, print = false;
-    GuiOpts gui = { NULL, false, false, 0, false };
+    GuiOpts gui = { NULL, false, false, 0, false, false };
 
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
@@ -182,6 +184,7 @@ int main(int argc, char **argv)
         else if (strcmp(a, "--play") == 0) gui.play = true;
         else if (strcmp(a, "--ascii") == 0) gui.ascii = true;
         else if (strcmp(a, "--noise-panel") == 0) gui.noise_panel = true;
+        else if (strcmp(a, "--feature-noise-panel") == 0) gui.noise_panel = gui.feature_tab = true;
         else if (strcmp(a, "--layers") == 0 && has_next) {
             const char *l = argv[++i]; /* base | features | all */
             gui.layers = strcmp(l, "base") == 0 ? 1 : strcmp(l, "features") == 0 ? 2 | 4 : 7;

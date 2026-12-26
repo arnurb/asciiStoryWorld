@@ -14,6 +14,8 @@
  *   fill    <x> <y> <terrain>                 flood fill
  *   noise   <seed> <scale> <base>:<w> ... [octaves=N] [persistence=P]
  *                                             regenerate the whole base layer
+ *   feature_noise <seed> <scale> <feature|none>:<w> ... [octaves=N]
+ *                                             scatter features (respects allowed_on)
  *   place   <entity> <x> <y> [key=value ...]  place entity (replaces occupant)
  *   remove  <x> <y>                           remove entity at tile
  *   erase   <x> <y> <radius>                  remove entities in square
