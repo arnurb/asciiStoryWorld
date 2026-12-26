@@ -18,11 +18,13 @@ make test                    # headless tests
 
 | Input | Action |
 |---|---|
-| click palette icon | choose terrain / entity / eraser |
+| click palette icon | choose base terrain / feature / entity / eraser |
 | left click / drag on map | paint with the brush |
 | Shift + left click | flood fill (terrain) |
 | right click | pick the tile/entity under the cursor |
 | `[` `]` | brush size |
+| `B` / `F` / `E` (or the Show buttons) | show/hide the base, feature and entity layers |
+| `N` | noise panel: regenerate the whole base layer from Perlin noise (weights, order, seed, blob size, detail) |
 | `Ctrl+Z` / `Ctrl+S` | undo / save |
 | `:` or Enter | command line (same language as `docs/EDIT_COMMANDS.md`), e.g. `prop 24 24 name "Old Gardener"` |
 | `P` / `F5` | play-test from the `@` spawn (Esc returns; changes discarded) |

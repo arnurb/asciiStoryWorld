@@ -33,5 +33,21 @@ $BIN --region tests/fixtures/llm_style.txt --print 2>/dev/null > "$TMP/p.txt"
 head -4 "$TMP/p.txt" | sed -n '3p' | grep -q '^\.\.\*@\*' && ok "LLM-style doc (fences, entity glyphs in grid, short grid)" \
   || bad "LLM-style doc parse"
 
+# layers: base and features are independent
+printf 'rect 0 0 49 49 water\nterrain 5 5 bridge\nterrain 6 6 tree\nterrain 6 6 none\n' > "$TMP/layers.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/layers.txt" --out "$TMP/l.txt" 2>/dev/null
+$BIN --region "$TMP/l.txt" --print 2>/dev/null > "$TMP/lp.txt"
+sed -n '6p' "$TMP/lp.txt" | grep -q '^~~~~~=~' && sed -n '7p' "$TMP/lp.txt" | grep -q '^~~~~~~~' \
+  && ok "feature layer over base (bridge on water, cleared tree)" || bad "feature layer"
+
+# noise: deterministic, respects weights, only touches base layer
+printf 'terrain 1 1 tree\nnoise 42 12 water:1 grass:1\n' > "$TMP/noise.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/noise.txt" --out "$TMP/n1.txt" 2>/dev/null
+$BIN --region "$TMP/none.txt" --apply "$TMP/noise.txt" --out "$TMP/n2.txt" 2>/dev/null
+cmp -s "$TMP/n1.txt" "$TMP/n2.txt" && ok "noise is deterministic for a seed" || bad "noise determinism"
+water=$(sed -n '/^base:/,/^features:/p' "$TMP/n1.txt" | tr -cd '~' | wc -c)
+[ "$water" -ge 1200 ] && [ "$water" -le 1300 ] && ok "noise weights 1:1 give ~half the map ($water/2500)" || bad "noise weights ($water)"
+$BIN --region "$TMP/n1.txt" --print 2>/dev/null | sed -n '2p' | cut -c2 | grep -q 'T' && ok "noise keeps features" || bad "noise keeps features"
+
 [ $fail -eq 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
 exit $fail

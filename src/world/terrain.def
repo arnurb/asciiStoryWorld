@@ -1,33 +1,57 @@
 /*
  * terrain.def — AUTHORITATIVE terrain registry (single source of truth).
  *
- * The engine, the renderer, the save format and the narrative director all
- * read this table. `./asciigame --dump-legend` exports it for LLM prompts.
+ * Terrain has two layers per tile:
+ *   BASE    the ground itself (grass, dirt, sand, stone, water, lava, ice, floor).
+ *           Every tile has exactly one base terrain.
+ *   FEATURE something sitting on / growing from / built on the base (trees,
+ *           flowers, boulders, snow, walls, doors, bridges ...). Optional:
+ *           a tile may have no feature.
+ * Entities (NPCs, items, ...) are a third, separate layer (entities.def).
  *
- * TERRAIN(ID, glyph, "id", "Name", sheet_col, sheet_row, flags, "description")
- *   glyph      : the ASCII character used in region grids. Must be unique and
- *                must not collide with any entity glyph (see entities.def).
- *   sheet_col/row : 16x16 sprite cell in assets/tiles.bmp (Kenney 1-Bit Pack).
- *   flags      : T_WALK (passable), T_OPAQUE (blocks sight), T_WATER, T_DOOR
+ * BASE(ID, glyph, "id", "Name", sheet_col, sheet_row, bg_r, bg_g, bg_b, flags, "description")
+ *   Drawn as a solid background colour plus an optional texture sprite
+ *   (sheet_col = -1 for none). The colour also tints the glyph in ASCII view.
+ * FEATURE(ID, glyph, "id", "Name", sheet_col, sheet_row, bg_r, bg_g, bg_b, bg_a, flags, "description")
+ *   Drawn as a sprite on top of the base. bg_a > 0 paints a fill colour over
+ *   the base first (e.g. snow covers the ground).
  *
- * Adding a terrain type: append a line, rebuild, run `make check`.
+ * flags: T_WALK   passable (for a feature: passable if its base is passable,
+ *                 or always if T_SPAN is also set)
+ *        T_SPAN   feature makes the tile passable regardless of base (bridge)
+ *        T_OPAQUE blocks sight
+ *        T_WATER, T_HAZARD, T_DOOR  semantic tags for rules / the LLM
+ *
+ * Glyphs must be unique across base, feature and entity glyphs. Adding a
+ * type: append a line, rebuild, run `make check`.
  */
-TERRAIN(GRASS,     '.',  "grass",       "Grass",        5,  0, T_WALK,             "Short meadow grass.")
-TERRAIN(SAND,      ',',  "sand",        "Sand",         1,  0, T_WALK,             "Loose, pale sand.")
-TERRAIN(PATH,      ':',  "path",        "Dirt path",    2,  0, T_WALK,             "A trodden dirt path.")
-TERRAIN(TALLGRASS, '"',  "tall_grass",  "Tall grass",   7,  0, T_WALK,             "Waist-high grass that sways in the wind.")
-TERRAIN(FLOWERS,   '*',  "flowers",     "Flowers",     45, 13, T_WALK,             "A patch of bright wildflowers.")
-TERRAIN(SOIL,      ';',  "soil",        "Tilled soil", 12,  6, T_WALK,             "Soft, tilled earth ready for planting.")
-TERRAIN(TREE,      'T',  "tree",        "Tree",         4,  1, T_OPAQUE,           "A broad leafy tree.")
-TERRAIN(PINE,      'P',  "pine",        "Pine tree",    0,  1, T_OPAQUE,           "A tall evergreen pine.")
-TERRAIN(DEADTREE,  'Y',  "dead_tree",   "Dead tree",    6,  2, T_OPAQUE,           "A leafless, withered tree.")
-TERRAIN(BUSH,      '&',  "bush",        "Berry bush",  20,  5, 0,                  "A dense bush dotted with berries.")
-TERRAIN(ROCK,      '^',  "rock",        "Boulder",      5,  2, 0,                  "A heavy grey boulder.")
-TERRAIN(WATER,     '~',  "water",       "Water",        8,  5, T_WATER,            "Clear water. Too deep to wade.")
-TERRAIN(BRIDGE,    '=',  "bridge",      "Bridge",      16,  5, T_WALK,             "Wooden planks spanning the water.")
-TERRAIN(WALL,      '#',  "wall",        "Stone wall",  10, 17, T_OPAQUE,           "A solid wall of fitted stone.")
-TERRAIN(FLOOR,     '_',  "floor",       "Wood floor",  16,  0, T_WALK,             "Worn wooden floorboards.")
-TERRAIN(DOOR,      '+',  "door",        "Door",         3,  3, T_OPAQUE | T_DOOR,  "A closed wooden door.")
-TERRAIN(DOOROPEN,  '\'', "door_open",   "Open door",    8,  9, T_WALK | T_DOOR,    "An open doorway.")
-TERRAIN(DOORLOCK,  'D',  "door_locked", "Locked door",  4,  9, T_OPAQUE | T_DOOR,  "A sturdy door. It is locked.")
-TERRAIN(FENCE,     '|',  "fence",       "Fence",        2,  3, 0,                  "A low wooden fence.")
+
+/* ---------------- BASE layer ---------------- */
+BASE(GRASS,  '.', "grass",  "Grass",       5,  0,   44,  74,  44, T_WALK,             "Short meadow grass.")
+BASE(DIRT,   ',', "dirt",   "Dirt",        2,  0,  104,  74,  50, T_WALK,             "Bare packed earth.")
+BASE(SAND,   ':', "sand",   "Sand",        1,  0,  186, 160, 104, T_WALK,             "Loose, pale sand.")
+BASE(STONE,  '0', "stone",  "Stone",       1,  0,  110, 108, 112, T_WALK,             "Hard bare rock.")
+BASE(WATER,  '~', "water",  "Water",       8,  5,   58, 168, 218, T_WATER,            "Clear water. Too deep to wade.")
+BASE(LAVA,   '{', "lava",   "Lava",        3,  0,  214,  84,  32, T_HAZARD,           "Molten rock, glowing and deadly.")
+BASE(ICE,    '}', "ice",    "Ice",        -1,  0,  176, 214, 232, T_WALK,             "A slick sheet of ice.")
+BASE(FLOOR,  '_', "floor",  "Wood floor", 16,  0,  120,  80,  50, T_WALK,             "Worn wooden floorboards.")
+
+/* ---------------- FEATURE layer ---------------- */
+FEATURE(TALLGRASS, '"',  "tall_grass",  "Tall grass",   7,  0,    0,   0,   0,   0, T_WALK,              "Waist-high grass that sways in the wind.")
+FEATURE(FLOWERS,   '*',  "flowers",     "Flowers",     45, 13,    0,   0,   0,   0, T_WALK,              "A patch of bright wildflowers.")
+FEATURE(SOIL,      ';',  "tilled_soil", "Tilled soil", 12,  6,    0,   0,   0,   0, T_WALK,              "Furrowed earth ready for planting.")
+FEATURE(PEBBLES,   '\'', "rocks",       "Loose rocks",  4,  0,    0,   0,   0,   0, T_WALK,              "Scattered loose stones.")
+FEATURE(SNOW,      ']',  "snow",        "Snow",         1,  0,  232, 236, 244, 255, T_WALK,              "A blanket of fresh snow.")
+FEATURE(TREE,      'T',  "tree",        "Tree",         4,  1,    0,   0,   0,   0, T_OPAQUE,            "A broad leafy tree.")
+FEATURE(PINE,      'P',  "pine",        "Pine tree",    0,  1,    0,   0,   0,   0, T_OPAQUE,            "A tall evergreen pine.")
+FEATURE(DEADTREE,  'Y',  "dead_tree",   "Dead tree",    6,  2,    0,   0,   0,   0, T_OPAQUE,            "A leafless, withered tree.")
+FEATURE(CACTUS,    'V',  "cactus",      "Cactus",       6,  1,    0,   0,   0,   0, 0,                   "A spiny cactus.")
+FEATURE(BUSH,      '&',  "bush",        "Berry bush",  20,  5,    0,   0,   0,   0, 0,                   "A dense bush dotted with berries.")
+FEATURE(BOULDER,   '^',  "boulder",     "Boulder",      5,  2,    0,   0,   0,   0, 0,                   "A heavy grey boulder.")
+FEATURE(WALL,      '#',  "stone_wall",  "Stone wall",  10, 17,  71,  45,  60, 255, T_OPAQUE,            "A solid wall of fitted stone.")
+FEATURE(WOODWALL,  'W',  "wood_wall",   "Wood wall",    2,  3,  71,  45,  60, 255, T_OPAQUE,            "A wall of rough timber planks.")
+FEATURE(DOOR,      '+',  "door",        "Door",         3,  3,  71,  45,  60, 255, T_OPAQUE | T_DOOR,   "A closed wooden door.")
+FEATURE(DOOROPEN,  '/',  "door_open",   "Open door",    8,  9,  71,  45,  60, 255, T_WALK | T_DOOR,     "An open doorway.")
+FEATURE(DOORLOCK,  'D',  "door_locked", "Locked door",  4,  9,  71,  45,  60, 255, T_OPAQUE | T_DOOR,   "A sturdy door. It is locked.")
+FEATURE(FENCE,     '|',  "fence",       "Fence",        0,  3,    0,   0,   0,   0, 0,                   "A low wooden fence.")
+FEATURE(BRIDGE,    '=',  "bridge",      "Bridge",      16,  5,    0,   0,   0,   0, T_WALK | T_SPAN,     "Wooden planks spanning the water.")

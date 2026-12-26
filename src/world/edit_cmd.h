@@ -4,12 +4,16 @@
  * One command per line; designed to be emitted by a narrative director / LLM
  * as "tool calls", or written by hand. Terrain/entity arguments accept either
  * a glyph ("T") or an id ("tree"). Lines starting with '#' are comments.
+ * Terrain commands write the layer implied by the type: base types change the
+ * ground, feature types change the feature layer, `none` clears features.
  *
  *   terrain <x> <y> <terrain>                 set one tile
  *   brush   <x> <y> <radius> <terrain>        square brush (radius 0 = 1 tile)
  *   line    <x0> <y0> <x1> <y1> <radius> <terrain>
  *   rect    <x0> <y0> <x1> <y1> <terrain>     filled rectangle
  *   fill    <x> <y> <terrain>                 flood fill
+ *   noise   <seed> <scale> <base>:<w> ... [octaves=N] [persistence=P]
+ *                                             regenerate the whole base layer
  *   place   <entity> <x> <y> [key=value ...]  place entity (replaces occupant)
  *   remove  <x> <y>                           remove entity at tile
  *   erase   <x> <y> <radius>                  remove entities in square

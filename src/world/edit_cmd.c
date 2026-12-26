@@ -54,7 +54,7 @@ static bool want(const Args *a, int n, const char *usage, char *err, size_t errc
 static bool terrain_arg(const char *s, int *out, char *err, size_t errcap)
 {
     *out = terrain_parse(s);
-    if (*out < 0) return set_err(err, errcap, "unknown terrain '%s' (use a glyph or id from the legend)", s);
+    if (*out < 0) return set_err(err, errcap, "unknown terrain '%s' (use a glyph or id from the legend, or 'none' to clear a feature)", s);
     return true;
 }
 
@@ -96,6 +96,38 @@ bool edit_cmd_exec(Region *r, const char *line, char *err, size_t errcap)
         if (!want(&a, 4, "fill <x> <y> <terrain>", err, errcap) || !ints(&a, 1, 2, v, err, errcap) ||
             !terrain_arg(a.argv[3], &t, err, errcap)) return false;
         return result(edit_flood_fill(r, v[0], v[1], t), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "noise") == 0) {
+        const char *usage = "noise <seed> <scale> <base>:<weight> [<base>:<weight> ...] [octaves=N] [persistence=P]";
+        if (!want(&a, 4, usage, err, errcap)) return false;
+        NoiseParams np;
+        noise_params_default(&np);
+        np.n_bands = 0;
+        char *end;
+        unsigned long seed = strtoul(a.argv[1], &end, 10);
+        if (*end) return set_err(err, errcap, "noise: seed must be a non-negative integer");
+        np.seed = (uint32_t)seed;
+        np.scale = strtof(a.argv[2], &end);
+        if (*end || np.scale <= 0) return set_err(err, errcap, "noise: scale must be a positive number");
+        for (int i = 3; i < a.argc; i++) {
+            char tokbuf[ARG_CAP];
+            str_copy(tokbuf, sizeof tokbuf, a.argv[i]);
+            char *kv = tok_split_kv(tokbuf);
+            if (kv) {
+                if (strcmp(tokbuf, "octaves") == 0) np.octaves = atoi(kv);
+                else if (strcmp(tokbuf, "persistence") == 0) np.persistence = strtof(kv, NULL);
+                else return set_err(err, errcap, "noise: unknown option '%s'", tokbuf);
+                continue;
+            }
+            char *colon = strrchr(tokbuf, ':');
+            if (!colon || colon == tokbuf) return set_err(err, errcap, "noise: band '%s' must be <base>:<weight>", a.argv[i]);
+            *colon = '\0';
+            int bt = terrain_parse(tokbuf);
+            if (!terrain_is_base(bt)) return set_err(err, errcap, "noise: '%s' is not a base terrain", tokbuf);
+            if (np.n_bands >= NOISE_MAX_BANDS) return set_err(err, errcap, "noise: at most %d bands", NOISE_MAX_BANDS);
+            np.bands[np.n_bands++] = (NoiseBand){ bt, strtof(colon + 1, NULL) };
+        }
+        return result(edit_noise_base(r, &np), cmd, err, errcap);
     }
     if (strcmp(cmd, "place") == 0) {
         if (!want(&a, 4, "place <entity> <x> <y> [key=value ...]", err, errcap) || !ints(&a, 2, 2, v, err, errcap))
@@ -167,7 +199,7 @@ void edit_cmd_exec_script(Region *r, const char *script, EditScriptReport *rep)
         if (*p == '\n') p++;
         line_no++;
         char *s = str_trim(line);
-        if (!*s || s[0] == '#' || strncmp(s, "```", 3) == 0) continue;
+        if (!*s || s[0] == '#' || is_md_fence(s)) continue;
         if (edit_cmd_exec(r, s, err, sizeof err)) {
             rep->executed++;
         } else {

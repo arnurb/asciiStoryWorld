@@ -53,3 +53,14 @@ bool set_err(char *err, size_t errcap, const char *fmt, ...)
     }
     return false;
 }
+
+bool is_md_fence(const char *line)
+{
+    while (*line == ' ') line++;
+    if (strncmp(line, "```", 3) != 0) return false;
+    line += 3;
+    int n = 0;
+    for (; *line && !isspace((unsigned char)*line); line++, n++)
+        if (!isalnum((unsigned char)*line) && *line != '-' && *line != '_') return false;
+    return n <= 20;
+}

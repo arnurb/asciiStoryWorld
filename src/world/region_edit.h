@@ -13,6 +13,8 @@
 #ifndef WORLD_REGION_EDIT_H
 #define WORLD_REGION_EDIT_H
 
+#include <stdint.h>
+
 #include "region.h"
 
 typedef enum {
@@ -27,7 +29,11 @@ typedef enum {
 
 const char *edit_result_str(EditResult r);
 
-/* ---- terrain ---------------------------------------------------------- */
+/* ---- terrain ----------------------------------------------------------
+ * `terrain` may be a BASE type (writes the base layer), a FEATURE type
+ * (writes the feature layer, base untouched) or FEATURE_NONE (clears the
+ * feature layer). The layer is chosen automatically from the type.
+ */
 EditResult edit_set_terrain(Region *r, int x, int y, int terrain);
 /* Square brush of the given radius (0 = single tile) centred on (cx,cy).
  * Out-of-bounds parts are clipped; returns BOUNDS only if fully outside. */
@@ -36,8 +42,37 @@ EditResult edit_brush(Region *r, int cx, int cy, int radius, int terrain);
 EditResult edit_brush_line(Region *r, int x0, int y0, int x1, int y1, int radius, int terrain);
 /* Filled rectangle, corners inclusive (any order). */
 EditResult edit_fill_rect(Region *r, int x0, int y0, int x1, int y1, int terrain);
-/* 4-connected flood fill of the contiguous same-terrain area at (x,y). */
+/* 4-connected flood fill. Base type: fills the contiguous area of the same
+ * base. Feature type / FEATURE_NONE: fills the contiguous area that has the
+ * same feature AND the same base (so "fill this meadow with tall grass"
+ * stops at water). */
 EditResult edit_flood_fill(Region *r, int x, int y, int terrain);
+
+/* ---- procedural tools ------------------------------------------------- */
+#define NOISE_MAX_BANDS 16
+
+typedef struct {
+    int terrain;   /* a BASE terrain type */
+    float weight;  /* relative share of the map (0 = unused) */
+} NoiseBand;
+
+typedef struct {
+    uint32_t seed;
+    float scale;        /* approximate blob size in tiles (e.g. 12) */
+    int octaves;        /* detail layers (1..8), default 4 */
+    float persistence;  /* amplitude falloff per octave, default 0.5 */
+    int n_bands;
+    NoiseBand bands[NOISE_MAX_BANDS]; /* ordered low -> high noise value */
+} NoiseParams;
+
+void noise_params_default(NoiseParams *np);
+
+/* Repaint the ENTIRE base layer from fractal Perlin noise. Bands are ordered
+ * from lowest to highest noise value (think elevation: water, sand, grass,
+ * stone) and each band covers a share of the map proportional to its weight
+ * (quantile-based, so weights 1:1 give exactly half the map each). Features
+ * and entities are left untouched. Deterministic for a given seed. */
+EditResult edit_noise_base(Region *r, const NoiseParams *np);
 
 /* ---- entities --------------------------------------------------------- */
 /* Place an entity, replacing any entity already on that tile. Placing the

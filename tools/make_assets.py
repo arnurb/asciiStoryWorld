@@ -60,39 +60,49 @@ def build_font(ttf):
 
 def parse_defs():
     rows = []
-    for fname, macro in (("terrain.def", "TERRAIN"), ("entities.def", "ENTITY")):
+    for fname, macros in (("terrain.def", ("BASE", "FEATURE")), ("entities.def", ("ENTITY",))):
         with open(os.path.join(ROOT, "src", "world", fname)) as f:
             for line in f:
-                m = re.match(macro + r"\((.*)\)\s*$", line.strip())
-                if not m:
+                m = re.match(r"(\w+)\((.*)\)\s*$", line.strip())
+                if not m or m.group(1) not in macros:
                     continue
+                macro = m.group(1)
+                m = re.match(r"\w+\((.*)\)\s*$", line.strip())
                 parts = re.findall(r"\s*('(?:\\.|[^'])'|\"[^\"]*\"|[^,]+?)\s*(?:,|$)", m.group(1))
                 glyph = parts[1].strip("'").replace("\\'", "'")
                 name = parts[3].strip('"')
-                if macro == "TERRAIN":
+                if macro in ("BASE", "FEATURE"):
                     col, row = int(parts[4]), int(parts[5])
+                    bg = tuple(int(v) for v in parts[6:9])
+                    if macro == "FEATURE" and int(parts[9]) == 0:
+                        bg = None
+                    name = f"{name} ({macro.lower()})"
                 else:
-                    col, row = int(parts[5]), int(parts[6])
-                rows.append((glyph, name, col, row))
+                    col, row, bg = int(parts[5]), int(parts[6]), None
+                rows.append((glyph, name, col, row, bg))
     return rows
 
 
 def preview():
     sheet = Image.open(os.path.join(ASSETS, "tiles.bmp")).convert("RGB")
     rows = parse_defs()
-    per_col = 20
+    per_col = 22
     cols = (len(rows) + per_col - 1) // per_col
     W, H = cols * 260, per_col * 36 + 10
     out = Image.new("RGB", (W, H), (71, 45, 60))
     d = ImageDraw.Draw(out)
-    for i, (g, name, c, r) in enumerate(rows):
+    for i, (g, name, c, r, bg) in enumerate(rows):
         x, y = (i // per_col) * 260 + 8, (i % per_col) * 36 + 6
-        tile = sheet.crop((c * 16, r * 16, c * 16 + 16, r * 16 + 16)).convert("RGBA")
+        fill = bg if bg else (71, 45, 60)
+        if c < 0:
+            tile = Image.new("RGBA", (16, 16), fill + (255,))
+        else:
+            tile = sheet.crop((c * 16, r * 16, c * 16 + 16, r * 16 + 16)).convert("RGBA")
         px = tile.load()
         for yy in range(16):
             for xx in range(16):
                 if px[xx, yy][:3] == KEY:
-                    px[xx, yy] = (71, 45, 60, 255)
+                    px[xx, yy] = fill + (255,)
         out.paste(tile.resize((32, 32), Image.NEAREST), (x, y))
         d.text((x + 40, y + 10), f"{g}  {name}", fill=(255, 255, 200))
     p = os.path.join(ASSETS, "preview_registry.png")

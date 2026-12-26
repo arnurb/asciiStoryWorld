@@ -1,5 +1,8 @@
 /*
- * region.h — one 50x50 region: a terrain layer plus a separate entity layer.
+ * region.h — one 50x50 region with three layers:
+ *   base[y][x]     ground terrain (always set)
+ *   feature[y][x]  terrain feature on top, or FEATURE_NONE
+ *   entities       NPCs, creatures, objects, items (sparse list)
  *
  * Plain data, fixed size, no pointers: a Region can be copied with memcpy
  * (used for editor undo and for play-testing on a scratch copy).
@@ -25,14 +28,16 @@ typedef struct {
     char name[64];
     char biome[32];
     char description[256];
-    uint8_t terrain[REGION_H][REGION_W]; /* TerrainId */
+    uint8_t base[REGION_H][REGION_W];    /* TerrainId of a BASE type */
+    uint8_t feature[REGION_H][REGION_W]; /* TerrainId of a FEATURE type, or FEATURE_NONE */
     int spawn_x, spawn_y;                /* player start (-1 if none) */
     int n_entities;
     Entity entities[REGION_MAX_ENTITIES];
 } Region;
 
-/* Reset to a blank region filled with `fill` terrain, no entities, spawn at centre. */
-void region_init(Region *r, int fill_terrain);
+/* Reset to a blank region: all base = fill_base, no features, no entities,
+ * spawn at centre. */
+void region_init(Region *r, int fill_base);
 
 static inline bool region_in_bounds(int x, int y)
 {
@@ -42,11 +47,14 @@ static inline bool region_in_bounds(int x, int y)
 /* Index of the top-most entity at (x,y), or -1. */
 int region_entity_at(const Region *r, int x, int y);
 
+/* Terrain-only walkability / sight rules (base + feature combined). */
+bool region_walkable(const Region *r, int x, int y);
+bool region_opaque(const Region *r, int x, int y);
 /* True if the tile can be entered: walkable terrain and no blocking entity. */
 bool region_passable(const Region *r, int x, int y);
 
 /* The glyph shown at (x,y) in the combined ASCII view: entity glyph if any,
- * else terrain glyph. */
+ * else feature glyph, else base glyph. */
 char region_glyph_at(const Region *r, int x, int y, bool show_spawn);
 
 #endif

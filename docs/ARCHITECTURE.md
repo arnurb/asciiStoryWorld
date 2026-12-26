@@ -37,7 +37,8 @@ the engine parses, validates, repairs, and installs.
 | Language / deps | C11 + SDL2 only. Assets are BMP (loaded by `SDL_LoadBMP`), so no image library. |
 | Tileset | Kenney *1-Bit Pack* (CC0), 48×22 cells of 16×16. Symbol set constrained to what it can draw. |
 | Symbols | One authoritative registry (`src/world/terrain.def`, `entities.def`). Terrain glyphs unique. Entity glyph = **class** (all tools are `(`); specific type lives in the entity record. Terrain and entity glyphs never collide. |
-| Layers | Terrain grid and entity list stored separately; entities carry free-form `key="value"` props (name, dialogue, tag …). |
+| Layers | Three per tile: **base** terrain (ground: grass, dirt, sand, stone, water, lava, ice, floor — always one), **feature** (trees, flowers, boulders, snow, walls, doors, bridges — zero or one), and **entities** (sparse list with free-form `key="value"` props). Walkability combines base + feature. |
+| Procedural tools | `noise` command / editor panel: fractal Perlin over the base layer with ordered, weighted bands (weights = map share). Same API is open to the director. |
 | Exchange / save format | One plain-text REGION document (`docs/REGION_FORMAT.md`) for saves, hand-authored levels and LLM output. |
 | Editing tools | Region editing API (`region_edit.h`) + text command language (`edit_cmd.h`, `docs/EDIT_COMMANDS.md`). The level editor is only a UI over these; the director may use the same tools. |
 | LLM boundary | `exec` director: engine writes context to an external command's stdin, reads a proposal from stdout. Language/provider independent; game runs without an API key (`none`/`mock`). |
@@ -82,7 +83,8 @@ src/narrative/           director.h interface, context + text dump,
 
 ## Roadmap
 
-1. **Level editor + play-test** for the starting region — *done (this milestone)*.
+1. **Level editor + play-test** for the starting region — *done*; iterating
+   via playtesting (two terrain layers + noise tool added).
 2. World of regions: edge transitions, RegionRequest with edge constraints,
    validation/repair, persistence of generated regions, FOV.
 3. Event log (JSONL) + basic interactions (talk, inspect, pick up, open).

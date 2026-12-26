@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../core/noise.h"
 #include "../core/props.h"
 #include "../core/util.h"
 #include "registry.h"
@@ -21,25 +22,32 @@ const char *edit_result_str(EditResult r)
     return "?";
 }
 
-static bool valid_terrain(int t) { return t >= 0 && t < TER_COUNT; }
+static bool valid_paint(int t) { return terrain_is_base(t) || terrain_is_feature(t) || t == FEATURE_NONE; }
 static bool valid_entity(int t)  { return t >= 0 && t < ENT_COUNT; }
+
+/* Write one tile on the layer implied by the terrain type (no bounds check). */
+static void put(Region *r, int x, int y, int t)
+{
+    if (terrain_is_base(t)) r->base[y][x] = (uint8_t)t;
+    else r->feature[y][x] = (uint8_t)t; /* feature type or FEATURE_NONE */
+}
 
 EditResult edit_set_terrain(Region *r, int x, int y, int terrain)
 {
-    if (!valid_terrain(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
+    if (!valid_paint(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
     if (!region_in_bounds(x, y)) return EDIT_ERR_BOUNDS;
-    r->terrain[y][x] = (uint8_t)terrain;
+    put(r, x, y, terrain);
     return EDIT_OK;
 }
 
 EditResult edit_brush(Region *r, int cx, int cy, int radius, int terrain)
 {
-    if (!valid_terrain(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
+    if (!valid_paint(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
     if (radius < 0) radius = 0;
     bool any = false;
     for (int y = cy - radius; y <= cy + radius; y++)
         for (int x = cx - radius; x <= cx + radius; x++)
-            if (region_in_bounds(x, y)) { r->terrain[y][x] = (uint8_t)terrain; any = true; }
+            if (region_in_bounds(x, y)) { put(r, x, y, terrain); any = true; }
     return any ? EDIT_OK : EDIT_ERR_BOUNDS;
 }
 
@@ -64,45 +72,118 @@ static EditResult walk_line(Region *r, int x0, int y0, int x1, int y1, int radiu
 
 EditResult edit_brush_line(Region *r, int x0, int y0, int x1, int y1, int radius, int terrain)
 {
-    if (!valid_terrain(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
+    if (!valid_paint(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
     return walk_line(r, x0, y0, x1, y1, radius, terrain, edit_brush);
 }
 
 EditResult edit_fill_rect(Region *r, int x0, int y0, int x1, int y1, int terrain)
 {
-    if (!valid_terrain(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
+    if (!valid_paint(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
     if (x0 > x1) { int t = x0; x0 = x1; x1 = t; }
     if (y0 > y1) { int t = y0; y0 = y1; y1 = t; }
     bool any = false;
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
-            if (region_in_bounds(x, y)) { r->terrain[y][x] = (uint8_t)terrain; any = true; }
+            if (region_in_bounds(x, y)) { put(r, x, y, terrain); any = true; }
     return any ? EDIT_OK : EDIT_ERR_BOUNDS;
 }
 
 EditResult edit_flood_fill(Region *r, int x, int y, int terrain)
 {
-    if (!valid_terrain(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
+    if (!valid_paint(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
     if (!region_in_bounds(x, y)) return EDIT_ERR_BOUNDS;
-    int target = r->terrain[y][x];
-    if (target == terrain) return EDIT_OK;
+    bool base_layer = terrain_is_base(terrain);
+    int want_base = r->base[y][x], want_feat = r->feature[y][x];
+    if (base_layer ? want_base == terrain : want_feat == terrain) return EDIT_OK;
 
+    static bool seen[REGION_H][REGION_W];
     static int16_t stack[REGION_W * REGION_H][2];
+    memset(seen, 0, sizeof seen);
     int top = 0;
     stack[top][0] = (int16_t)x; stack[top][1] = (int16_t)y; top++;
-    r->terrain[y][x] = (uint8_t)terrain;
+    seen[y][x] = true;
     static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
     while (top > 0) {
         top--;
         int px = stack[top][0], py = stack[top][1];
+        put(r, px, py, terrain);
         for (int i = 0; i < 4; i++) {
             int nx = px + D[i][0], ny = py + D[i][1];
-            if (region_in_bounds(nx, ny) && r->terrain[ny][nx] == target) {
-                r->terrain[ny][nx] = (uint8_t)terrain; /* mark on push: each tile pushed once */
-                stack[top][0] = (int16_t)nx; stack[top][1] = (int16_t)ny; top++;
-            }
+            if (!region_in_bounds(nx, ny) || seen[ny][nx]) continue;
+            bool match = base_layer ? r->base[ny][nx] == want_base
+                                    : (r->feature[ny][nx] == want_feat && r->base[ny][nx] == want_base);
+            if (!match) continue;
+            seen[ny][nx] = true;
+            stack[top][0] = (int16_t)nx; stack[top][1] = (int16_t)ny; top++;
         }
     }
+    return EDIT_OK;
+}
+
+void noise_params_default(NoiseParams *np)
+{
+    memset(np, 0, sizeof *np);
+    np->seed = 1;
+    np->scale = 16.0f;
+    np->octaves = 3;
+    np->persistence = 0.5f;
+    np->bands[np->n_bands++] = (NoiseBand){ TER_WATER, 2 };
+    np->bands[np->n_bands++] = (NoiseBand){ TER_SAND, 1 };
+    np->bands[np->n_bands++] = (NoiseBand){ TER_GRASS, 6 };
+    np->bands[np->n_bands++] = (NoiseBand){ TER_DIRT, 1 };
+    np->bands[np->n_bands++] = (NoiseBand){ TER_STONE, 2 };
+}
+
+static int cmp_float(const void *a, const void *b)
+{
+    float x = *(const float *)a, y = *(const float *)b;
+    return (x > y) - (x < y);
+}
+
+EditResult edit_noise_base(Region *r, const NoiseParams *np)
+{
+    float total = 0;
+    for (int i = 0; i < np->n_bands; i++) {
+        if (!terrain_is_base(np->bands[i].terrain)) return EDIT_ERR_UNKNOWN_TYPE;
+        if (np->bands[i].weight > 0) total += np->bands[i].weight;
+    }
+    if (total <= 0 || np->n_bands < 1 || np->n_bands > NOISE_MAX_BANDS) return EDIT_ERR_BAD_ARG;
+
+    Perlin pn;
+    perlin_init(&pn, np->seed);
+    float scale = np->scale < 1.0f ? 1.0f : np->scale;
+    int oct = np->octaves < 1 ? 1 : np->octaves > 8 ? 8 : np->octaves;
+    float pers = np->persistence <= 0 ? 0.5f : np->persistence;
+
+    static float val[REGION_H][REGION_W];
+    static float sorted[REGION_H * REGION_W];
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++) {
+            val[y][x] = perlin_fbm(&pn, (float)x / scale, (float)y / scale, oct, pers);
+            sorted[y * REGION_W + x] = val[y][x];
+        }
+    qsort(sorted, REGION_H * REGION_W, sizeof(float), cmp_float);
+
+    /* quantile thresholds: band i covers values up to thresh[i] */
+    const int N = REGION_H * REGION_W;
+    float thresh[NOISE_MAX_BANDS];
+    int band_terrain[NOISE_MAX_BANDS], nb = 0;
+    float cum = 0;
+    for (int i = 0; i < np->n_bands; i++) {
+        if (np->bands[i].weight <= 0) continue;
+        cum += np->bands[i].weight;
+        int idx = (int)((cum / total) * (float)N) - 1;
+        idx = idx < 0 ? 0 : idx >= N ? N - 1 : idx;
+        thresh[nb] = sorted[idx];
+        band_terrain[nb] = np->bands[i].terrain;
+        nb++;
+    }
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++) {
+            int b = 0;
+            while (b < nb - 1 && val[y][x] > thresh[b]) b++;
+            r->base[y][x] = (uint8_t)band_terrain[b];
+        }
     return EDIT_OK;
 }
 

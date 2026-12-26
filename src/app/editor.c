@@ -4,12 +4,16 @@
  * The editor is only a UI: every modification is performed through the
  * region editing API (world/region_edit.h) or the command language
  * (world/edit_cmd.h) — the same tools a narrative director can call.
+ *
+ * Panel widgets use a tiny immediate-mode pattern: a mouse click in the panel
+ * is stored as "pending" and claimed by whichever button is drawn under it.
  */
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "../core/noise.h"
 #include "../core/props.h"
 #include "../core/util.h"
 #include "../render/map_view.h"
@@ -20,14 +24,19 @@
 #include "app.h"
 
 /* ---- layout (logical pixels) ------------------------------------------ */
-#define MAP_PX 16           /* editor shows the whole 50x50 region at 16px */
+#define MAP_PX 16 /* editor shows the whole 50x50 region at 16px */
 #define PANEL_X 800
 #define PANEL_W (GFX_W - PANEL_X)
+#define PX0 (PANEL_X + 14) /* panel content left edge */
 #define PAL_ICON 32
 #define PAL_STEP 34
 #define PAL_COLS 13
-#define PAL_X (PANEL_X + 14)
-#define PAL_TERRAIN_Y 56
+#define PAL_TOP 70
+#define SECTION_HEAD 20
+
+enum { SEC_BASE, SEC_FEATURE, SEC_ENTITY, SEC_COUNT };
+typedef struct { const char *title; int first, count, y; } Section;
+static Section g_sections[SEC_COUNT];
 
 static MapView editor_view(const App *a)
 {
@@ -36,7 +45,8 @@ static MapView editor_view(const App *a)
     v.view_h = REGION_H;
     v.tile_px = MAP_PX;
     v.ascii = a->ascii;
-    v.show_spawn = true;
+    v.layers = a->editor.layers;
+    v.show_spawn = (a->editor.layers & SHOW_ENTITIES) != 0;
     v.grid = a->editor.show_grid;
     v.player_x = v.player_y = -1;
     return v;
@@ -51,60 +61,136 @@ void app_set_status(App *a, bool error, const char *fmt, ...)
     a->editor.status_is_error = error;
 }
 
+/* ---- immediate-mode widgets -------------------------------------------- */
+static bool in_rect(int px, int py, int x, int y, int w, int h)
+{
+    return px >= x && py >= y && px < x + w && py < y + h;
+}
+
+static bool ui_button(App *a, int x, int y, int w, int h, const char *label, bool active)
+{
+    Editor *e = &a->editor;
+    Gfx *g = &a->gfx;
+    bool hover = in_rect(e->mouse_x, e->mouse_y, x, y, w, h);
+    gfx_fill(g, x, y, w, h, active ? (SDL_Color){ 110, 84, 40, 255 } : (SDL_Color){ 58, 44, 54, 255 });
+    gfx_outline(g, x, y, w, h, hover ? COL_TEXT : active ? COL_ACCENT : COL_DIM);
+    int tw = (int)strlen(label) * FONT_W;
+    gfx_text(g, x + (w - tw) / 2, y + (h - FONT_H) / 2, label, active ? COL_ACCENT : COL_TEXT);
+    if (e->click_pending && in_rect(e->click_x, e->click_y, x, y, w, h)) {
+        e->click_pending = false;
+        return true;
+    }
+    return false;
+}
+
 /* ---- palette ------------------------------------------------------------ */
 static int palette_rows(int count) { return (count + PAL_COLS - 1) / PAL_COLS; }
 
-static int entity_block_y(void)
+static void layout_palette(void)
 {
-    return PAL_TERRAIN_Y + palette_rows(TER_COUNT) * PAL_STEP + 26;
+    int y = PAL_TOP;
+    static const char *titles[SEC_COUNT] = { "BASE TERRAIN", "FEATURES  (on top of base)", "ENTITIES  (glyph = class)" };
+    int counts[SEC_COUNT] = { TER_BASE_COUNT, TER_COUNT - TER_BASE_COUNT + 1, ENT_COUNT + 1 };
+    int first = 0;
+    for (int s = 0; s < SEC_COUNT; s++) {
+        g_sections[s] = (Section){ titles[s], first, counts[s], y + SECTION_HEAD };
+        first += counts[s];
+        y += SECTION_HEAD + palette_rows(counts[s]) * PAL_STEP + 4;
+    }
 }
 
-/* Screen rect of palette entry i. */
-static void palette_rect(const Editor *e, int i, int *x, int *y)
+static int palette_bottom(void)
 {
-    const PaletteEntry *p = &e->palette[i];
-    int local = i, base_y = PAL_TERRAIN_Y;
-    if (p->kind != PAL_TERRAIN) { local = i - TER_COUNT; base_y = entity_block_y(); }
-    *x = PAL_X + (local % PAL_COLS) * PAL_STEP;
-    *y = base_y + (local / PAL_COLS) * PAL_STEP;
+    const Section *s = &g_sections[SEC_COUNT - 1];
+    return s->y + palette_rows(s->count) * PAL_STEP;
+}
+
+static void palette_rect(int i, int *x, int *y)
+{
+    for (int s = 0; s < SEC_COUNT; s++) {
+        const Section *sec = &g_sections[s];
+        if (i >= sec->first && i < sec->first + sec->count) {
+            int local = i - sec->first;
+            *x = PX0 + (local % PAL_COLS) * PAL_STEP;
+            *y = sec->y + (local / PAL_COLS) * PAL_STEP;
+            return;
+        }
+    }
+    *x = *y = -1000;
 }
 
 static int palette_hit(const Editor *e, int mx, int my)
 {
     for (int i = 0; i < e->n_palette; i++) {
         int x, y;
-        palette_rect(e, i, &x, &y);
-        if (mx >= x && my >= y && mx < x + PAL_ICON && my < y + PAL_ICON) return i;
+        palette_rect(i, &x, &y);
+        if (in_rect(mx, my, x, y, PAL_ICON, PAL_ICON)) return i;
     }
     return -1;
 }
 
-static void palette_sprite(const PaletteEntry *p, int *col, int *row)
-{
-    if (p->kind == PAL_TERRAIN) { *col = TERRAIN_DEFS[p->id].sheet_col; *row = TERRAIN_DEFS[p->id].sheet_row; }
-    else if (p->kind == PAL_ENTITY) { *col = ENTITY_DEFS[p->id].sheet_col; *row = ENTITY_DEFS[p->id].sheet_row; }
-    else { *col = 39; *row = 13; } /* an "X" box icon for the eraser */
-}
-
 static void palette_label(const PaletteEntry *p, char *out, size_t cap)
 {
-    if (p->kind == PAL_TERRAIN) {
+    switch (p->kind) {
+    case PAL_TERRAIN: {
         const TerrainDef *t = &TERRAIN_DEFS[p->id];
-        snprintf(out, cap, "'%c' %s (terrain)", t->glyph, t->name);
-    } else if (p->kind == PAL_ENTITY) {
+        snprintf(out, cap, "'%c' %s (%s)", t->glyph, t->name, t->layer == LAYER_BASE ? "base" : "feature");
+        break;
+    }
+    case PAL_CLEAR_FEATURE: snprintf(out, cap, "Clear feature"); break;
+    case PAL_ENTITY: {
         const EntityDef *d = &ENTITY_DEFS[p->id];
         if (p->id == ENT_PLAYER) snprintf(out, cap, "'@' Player spawn point");
         else snprintf(out, cap, "'%c' %s (%s: %s)", d->glyph, d->name, entity_class_name(d->cls), d->id);
-    } else {
-        snprintf(out, cap, "Eraser (removes entities)");
+        break;
+    }
+    case PAL_ERASER: snprintf(out, cap, "Entity eraser"); break;
     }
 }
 
 static const char *palette_desc(const PaletteEntry *p)
 {
-    if (p->kind == PAL_TERRAIN) return TERRAIN_DEFS[p->id].desc;
-    if (p->kind == PAL_ENTITY) return p->id == ENT_PLAYER ? "Where the player starts. Only one per region." : ENTITY_DEFS[p->id].desc;
-    return "Left-click removes entities under the brush. Terrain is unchanged.";
+    switch (p->kind) {
+    case PAL_TERRAIN: return TERRAIN_DEFS[p->id].desc;
+    case PAL_CLEAR_FEATURE: return "Removes features under the brush, leaving the base terrain.";
+    case PAL_ENTITY: return p->id == ENT_PLAYER ? "Where the player starts. One per region." : ENTITY_DEFS[p->id].desc;
+    case PAL_ERASER: return "Removes entities under the brush. Terrain is unchanged.";
+    }
+    return "";
+}
+
+/* Which layer a palette entry paints (SHOW_* bit). */
+static int palette_layer(const PaletteEntry *p)
+{
+    if (p->kind == PAL_TERRAIN) return terrain_is_base(p->id) ? SHOW_BASE : SHOW_FEATURES;
+    if (p->kind == PAL_CLEAR_FEATURE) return SHOW_FEATURES;
+    return SHOW_ENTITIES;
+}
+
+static void draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int size)
+{
+    Gfx *g = &a->gfx;
+    gfx_fill(g, x, y, size, size, COL_BG);
+    if (p->kind == PAL_TERRAIN) {
+        const TerrainDef *t = &TERRAIN_DEFS[p->id];
+        if (a->ascii) {
+            SDL_Color c = t->layer == LAYER_BASE || t->sheet_col < 0
+                              ? (SDL_Color){ (Uint8)SDL_min(255, t->bg.r + 60), (Uint8)SDL_min(255, t->bg.g + 60),
+                                             (Uint8)SDL_min(255, t->bg.b + 60), 255 }
+                              : gfx_sprite_color(g, t->sheet_col, t->sheet_row);
+            gfx_glyph(g, t->glyph, x + size / 5, y, size * 5 / 8, size, c);
+            return;
+        }
+        if (t->layer == LAYER_BASE || t->bg.a) gfx_fill(g, x, y, size, size, (SDL_Color){ t->bg.r, t->bg.g, t->bg.b, 255 });
+        if (t->sheet_col >= 0) gfx_sprite(g, t->sheet_col, t->sheet_row, x, y, size, 255);
+    } else if (p->kind == PAL_ENTITY) {
+        const EntityDef *d = &ENTITY_DEFS[p->id];
+        if (a->ascii) gfx_glyph(g, d->glyph, x + size / 5, y, size * 5 / 8, size, gfx_sprite_color(g, d->sheet_col, d->sheet_row));
+        else gfx_sprite(g, d->sheet_col, d->sheet_row, x, y, size, 255);
+    } else {
+        gfx_sprite(g, 39, 13, x, y, size, 255); /* "X" box icon */
+        gfx_text(g, x + size - 10, y + size - 18, p->kind == PAL_CLEAR_FEATURE ? "F" : "E", COL_ACCENT);
+    }
 }
 
 /* ---- undo --------------------------------------------------------------- */
@@ -127,6 +213,7 @@ static void undo_pop(App *a)
     e->undo_count--;
     memcpy(a->region, e->undo[e->undo_top], sizeof(Region));
     e->dirty = true;
+    e->noise_snapshotted = false;
     app_set_status(a, false, "Undo (%d more available).", e->undo_count);
 }
 
@@ -136,10 +223,12 @@ static void apply_tool(App *a, int x0, int y0, int x1, int y1, bool flood)
     Editor *e = &a->editor;
     const PaletteEntry *p = &e->palette[e->selected];
     EditResult r = EDIT_OK;
+    int paint = p->kind == PAL_CLEAR_FEATURE ? FEATURE_NONE : p->id;
     switch (p->kind) {
     case PAL_TERRAIN:
-        r = flood ? edit_flood_fill(a->region, x1, y1, p->id)
-                  : edit_brush_line(a->region, x0, y0, x1, y1, e->brush_radius, p->id);
+    case PAL_CLEAR_FEATURE:
+        r = flood ? edit_flood_fill(a->region, x1, y1, paint)
+                  : edit_brush_line(a->region, x0, y0, x1, y1, e->brush_radius, paint);
         break;
     case PAL_ENTITY:
         if (e->last_x < 0) r = edit_place_entity(a->region, p->id, x1, y1, NULL); /* click only, no drag trail */
@@ -153,18 +242,27 @@ static void apply_tool(App *a, int x0, int y0, int x1, int y1, bool flood)
     e->dirty = true;
 }
 
+static void select_entry(Editor *e, PaletteKind kind, int id)
+{
+    for (int i = 0; i < e->n_palette; i++)
+        if (e->palette[i].kind == kind && e->palette[i].id == id) { e->selected = i; return; }
+}
+
+/* Right click: pick the top-most VISIBLE thing under the cursor. */
 static void eyedrop(App *a, int x, int y)
 {
     Editor *e = &a->editor;
-    int ent = region_entity_at(a->region, x, y);
-    bool spawn = (x == a->region->spawn_x && y == a->region->spawn_y);
-    for (int i = 0; i < e->n_palette; i++) {
-        const PaletteEntry *p = &e->palette[i];
-        bool match = spawn ? (p->kind == PAL_ENTITY && p->id == ENT_PLAYER)
-                   : ent >= 0 ? (p->kind == PAL_ENTITY && p->id == a->region->entities[ent].type)
-                   : (p->kind == PAL_TERRAIN && p->id == a->region->terrain[y][x]);
-        if (match) { e->selected = i; break; }
+    const Region *r = a->region;
+    if (e->layers & SHOW_ENTITIES) {
+        if (x == r->spawn_x && y == r->spawn_y) { select_entry(e, PAL_ENTITY, ENT_PLAYER); return; }
+        int ent = region_entity_at(r, x, y);
+        if (ent >= 0) { select_entry(e, PAL_ENTITY, r->entities[ent].type); return; }
     }
+    if ((e->layers & SHOW_FEATURES) && terrain_is_feature(r->feature[y][x])) {
+        select_entry(e, PAL_TERRAIN, r->feature[y][x]);
+        return;
+    }
+    select_entry(e, PAL_TERRAIN, r->base[y][x]);
 }
 
 static bool save_region(App *a)
@@ -179,19 +277,139 @@ static bool save_region(App *a)
     return true;
 }
 
+/* ---- noise tool --------------------------------------------------------- */
+static void noise_init(Editor *e)
+{
+    NoiseParams def;
+    noise_params_default(&def);
+    e->noise = def;
+    int n = 0;
+    for (int i = 0; i < def.n_bands; i++) e->noise_order[n++] = def.bands[i].terrain;
+    for (int t = 0; t < TER_BASE_COUNT; t++) {
+        bool used = false;
+        for (int i = 0; i < def.n_bands; i++) used |= def.bands[i].terrain == t;
+        e->noise_weight[t] = 0;
+        if (!used) e->noise_order[n++] = t;
+    }
+    for (int i = 0; i < def.n_bands; i++) e->noise_weight[def.bands[i].terrain] = def.bands[i].weight;
+    e->noise.seed = 1 + (SDL_GetTicks() % 99991u);
+}
+
+/* Rebuild NoiseParams from the panel state and repaint the base layer. */
+static void noise_apply(App *a)
+{
+    Editor *e = &a->editor;
+    NoiseParams np = e->noise;
+    np.n_bands = 0;
+    for (int i = 0; i < TER_BASE_COUNT && np.n_bands < NOISE_MAX_BANDS; i++) {
+        int t = e->noise_order[i];
+        if (e->noise_weight[t] > 0) np.bands[np.n_bands++] = (NoiseBand){ t, e->noise_weight[t] };
+    }
+    if (np.n_bands == 0) { app_set_status(a, true, "Noise: give at least one base terrain a weight > 0."); return; }
+
+    /* Express it as an edit command: shown to the user, and the exact tool
+     * call a director would issue for the same result. */
+    int n = snprintf(e->noise_cmd, sizeof e->noise_cmd, "noise %u %g", (unsigned)np.seed, np.scale);
+    for (int i = 0; i < np.n_bands && n < (int)sizeof e->noise_cmd; i++)
+        n += snprintf(e->noise_cmd + n, sizeof e->noise_cmd - (size_t)n, " %s:%g", TERRAIN_DEFS[np.bands[i].terrain].id,
+                      np.bands[i].weight);
+    if (n < (int)sizeof e->noise_cmd) snprintf(e->noise_cmd + n, sizeof e->noise_cmd - (size_t)n, " octaves=%d", np.octaves);
+
+    if (!e->noise_snapshotted) { undo_push(a); e->noise_snapshotted = true; }
+    char err[256];
+    if (!edit_cmd_exec(a->region, e->noise_cmd, err, sizeof err)) { app_set_status(a, true, "%s", err); return; }
+    e->dirty = true;
+    e->layers |= SHOW_BASE;
+    app_set_status(a, false, "> %s", e->noise_cmd);
+}
+
+static void draw_noise_panel(App *a, int y)
+{
+    Editor *e = &a->editor;
+    Gfx *g = &a->gfx;
+    char buf[64];
+    bool changed = false;
+    const int row_h = 21;
+
+    gfx_text(g, PX0, y, "BASE NOISE  (repaints the whole base layer)", COL_ACCENT);
+    y += FONT_H + 2;
+    gfx_text(g, PX0, y, "low", COL_DIM);
+    gfx_text(g, PX0 + 150, y, "weight", COL_DIM);
+    gfx_text(g, PX0 + 250, y, "share", COL_DIM);
+    gfx_text(g, PX0 + 360, y, "order", COL_DIM);
+    y += FONT_H;
+    float total = 0;
+    for (int t = 0; t < TER_BASE_COUNT; t++) total += e->noise_weight[t];
+
+    for (int i = 0; i < TER_BASE_COUNT; i++) {
+        int t = e->noise_order[i];
+        const TerrainDef *d = &TERRAIN_DEFS[t];
+        bool used = e->noise_weight[t] > 0;
+        PaletteEntry pe = { PAL_TERRAIN, t };
+        draw_palette_icon(a, &pe, PX0, y + 1, 18);
+        gfx_text(g, PX0 + 26, y, d->name, used ? COL_TEXT : COL_DIM);
+        if (ui_button(a, PX0 + 150, y, 20, 19, "-", false) && e->noise_weight[t] > 0) { e->noise_weight[t] -= 1; changed = true; }
+        snprintf(buf, sizeof buf, "%2g", e->noise_weight[t]);
+        gfx_text(g, PX0 + 176, y, buf, used ? COL_ACCENT : COL_DIM);
+        if (ui_button(a, PX0 + 202, y, 20, 19, "+", false) && e->noise_weight[t] < 20) { e->noise_weight[t] += 1; changed = true; }
+        if (used && total > 0) {
+            snprintf(buf, sizeof buf, "%3.0f%%", 100.0 * e->noise_weight[t] / total);
+            gfx_text(g, PX0 + 250, y, buf, COL_DIM);
+        }
+        if (ui_button(a, PX0 + 360, y, 24, 19, "^", false) && i > 0) {
+            int tmp = e->noise_order[i - 1]; e->noise_order[i - 1] = t; e->noise_order[i] = tmp; changed = true;
+        }
+        if (ui_button(a, PX0 + 388, y, 24, 19, "v", false) && i < TER_BASE_COUNT - 1) {
+            int tmp = e->noise_order[i + 1]; e->noise_order[i + 1] = t; e->noise_order[i] = tmp; changed = true;
+        }
+        y += row_h;
+    }
+    gfx_text(g, PX0, y, "high", COL_DIM);
+    y += FONT_H + 6;
+
+    snprintf(buf, sizeof buf, "Seed %u", (unsigned)e->noise.seed);
+    gfx_text(g, PX0, y + 2, buf, COL_TEXT);
+    if (ui_button(a, PX0 + 150, y, 100, 22, "New seed", false)) {
+        uint32_t st = e->noise.seed ^ SDL_GetTicks();
+        e->noise.seed = rng_next(&st) % 1000000u;
+        changed = true;
+    }
+    if (ui_button(a, PX0 + 262, y, 70, 22, "Apply", false)) changed = true;
+    if (ui_button(a, PX0 + 342, y, 70, 22, "Close", false)) e->noise_open = false;
+    y += 28;
+    snprintf(buf, sizeof buf, "Blob size %g", e->noise.scale);
+    gfx_text(g, PX0, y + 2, buf, COL_TEXT);
+    if (ui_button(a, PX0 + 150, y, 22, 22, "-", false) && e->noise.scale > 2) { e->noise.scale -= 2; changed = true; }
+    if (ui_button(a, PX0 + 176, y, 22, 22, "+", false) && e->noise.scale < 60) { e->noise.scale += 2; changed = true; }
+    snprintf(buf, sizeof buf, "Detail %d", e->noise.octaves);
+    gfx_text(g, PX0 + 228, y + 2, buf, COL_TEXT);
+    if (ui_button(a, PX0 + 320, y, 22, 22, "-", false) && e->noise.octaves > 1) { e->noise.octaves--; changed = true; }
+    if (ui_button(a, PX0 + 346, y, 22, 22, "+", false) && e->noise.octaves < 8) { e->noise.octaves++; changed = true; }
+    y += 30;
+    gfx_text_wrap(g, PX0, y, PANEL_W - 28,
+                  "Any change re-applies live. Ctrl+Z restores the map from before this noise session.", COL_DIM);
+
+    if (changed) noise_apply(a);
+}
+
 /* ---- lifecycle ---------------------------------------------------------- */
 void editor_init(App *a)
 {
     Editor *e = &a->editor;
     memset(e, 0, sizeof *e);
-    for (int i = 0; i < TER_COUNT; i++) e->palette[e->n_palette++] = (PaletteEntry){ PAL_TERRAIN, i };
+    for (int i = 0; i < TER_BASE_COUNT; i++) e->palette[e->n_palette++] = (PaletteEntry){ PAL_TERRAIN, i };
+    for (int i = TER_BASE_COUNT; i < TER_COUNT; i++) e->palette[e->n_palette++] = (PaletteEntry){ PAL_TERRAIN, i };
+    e->palette[e->n_palette++] = (PaletteEntry){ PAL_CLEAR_FEATURE, FEATURE_NONE };
     for (int i = 0; i < ENT_COUNT; i++) e->palette[e->n_palette++] = (PaletteEntry){ PAL_ENTITY, i };
     e->palette[e->n_palette++] = (PaletteEntry){ PAL_ERASER, 0 };
-    e->selected = TER_TREE;
+    layout_palette();
+    select_entry(e, PAL_TERRAIN, TER_TREE);
+    e->layers = SHOW_ALL;
     e->hover_palette = -1;
     e->hover_x = e->hover_y = -1;
     e->last_x = e->last_y = -1;
-    app_set_status(a, false, "Pick a tile on the right, paint on the map. Ctrl+S saves, P play-tests.");
+    noise_init(e);
+    app_set_status(a, false, "Pick a tile on the right, paint on the map. N opens the noise tool.");
 }
 
 void editor_free(App *a)
@@ -236,6 +454,21 @@ static void handle_console_key(App *a, const SDL_KeyboardEvent *k)
     }
 }
 
+static void toggle_layer(App *a, int bit, const char *name)
+{
+    Editor *e = &a->editor;
+    e->layers ^= bit;
+    /* never hide both terrain layers at once */
+    if ((e->layers & (SHOW_BASE | SHOW_FEATURES)) == 0) e->layers |= (bit == SHOW_BASE ? SHOW_FEATURES : SHOW_BASE);
+    app_set_status(a, false, "%s layer %s.", name, (e->layers & bit) ? "shown" : "hidden");
+}
+
+static void toggle_noise(Editor *e)
+{
+    e->noise_open = !e->noise_open;
+    e->noise_snapshotted = false;
+}
+
 void editor_handle_event(App *a, const SDL_Event *ev)
 {
     Editor *e = &a->editor;
@@ -261,13 +494,18 @@ void editor_handle_event(App *a, const SDL_Event *ev)
         else if (key == SDLK_LEFTBRACKET) { if (e->brush_radius > 0) e->brush_radius--; }
         else if (key == SDLK_RIGHTBRACKET) { if (e->brush_radius < 8) e->brush_radius++; }
         else if (key == SDLK_g) e->show_grid = !e->show_grid;
+        else if (key == SDLK_b) toggle_layer(a, SHOW_BASE, "Base");
+        else if (key == SDLK_f) toggle_layer(a, SHOW_FEATURES, "Feature");
+        else if (key == SDLK_e) toggle_layer(a, SHOW_ENTITIES, "Entity");
+        else if (key == SDLK_n) toggle_noise(e);
         else if (key == SDLK_p || key == SDLK_F5) play_start(a);
         else if (key == SDLK_SEMICOLON || key == SDLK_RETURN) {
             e->console_open = true;
             e->console[0] = '\0';
             SDL_StartTextInput();
         } else if (key == SDLK_ESCAPE) {
-            if (e->dirty && !e->confirm_quit) {
+            if (e->noise_open) e->noise_open = false;
+            else if (e->dirty && !e->confirm_quit) {
                 e->confirm_quit = true;
                 app_set_status(a, true, "Unsaved changes! Esc again to quit without saving, Ctrl+S to save.");
             } else {
@@ -278,6 +516,8 @@ void editor_handle_event(App *a, const SDL_Event *ev)
     }
 
     case SDL_MOUSEMOTION:
+        e->mouse_x = ev->motion.x;
+        e->mouse_y = ev->motion.y;
         e->hover_palette = palette_hit(e, ev->motion.x, ev->motion.y);
         if (map_view_pick(&v, ev->motion.x, ev->motion.y, &tx, &ty)) {
             e->hover_x = tx; e->hover_y = ty;
@@ -291,12 +531,26 @@ void editor_handle_event(App *a, const SDL_Event *ev)
         break;
 
     case SDL_MOUSEBUTTONDOWN: {
-        int hit = palette_hit(e, ev->button.x, ev->button.y);
-        if (hit >= 0) { e->selected = hit; break; }
+        if (ev->button.x >= PANEL_X) {
+            int hit = palette_hit(e, ev->button.x, ev->button.y);
+            if (hit >= 0) { e->selected = hit; break; }
+            if (ev->button.button == SDL_BUTTON_LEFT) {
+                e->click_pending = true;
+                e->click_x = ev->button.x;
+                e->click_y = ev->button.y;
+            }
+            break;
+        }
         if (!map_view_pick(&v, ev->button.x, ev->button.y, &tx, &ty)) break;
         if (ev->button.button == SDL_BUTTON_RIGHT) { eyedrop(a, tx, ty); break; }
         if (ev->button.button != SDL_BUTTON_LEFT) break;
+        int layer = palette_layer(&e->palette[e->selected]);
+        if (!(e->layers & layer)) {
+            e->layers |= layer;
+            app_set_status(a, false, "Showing the layer you are painting on.");
+        }
         undo_push(a); /* one undo step per stroke */
+        e->noise_snapshotted = false;
         bool flood = (SDL_GetModState() & KMOD_SHIFT) != 0;
         e->painting = !flood;
         e->last_x = -1;
@@ -312,23 +566,27 @@ void editor_handle_event(App *a, const SDL_Event *ev)
 }
 
 /* ---- drawing ------------------------------------------------------------ */
+static void draw_layer_bar(App *a)
+{
+    Editor *e = &a->editor;
+    int y = 34;
+    gfx_text(&a->gfx, PX0, y + 2, "Show:", COL_DIM);
+    if (ui_button(a, PX0 + 56, y, 84, 24, "Base B", (e->layers & SHOW_BASE) != 0)) toggle_layer(a, SHOW_BASE, "Base");
+    if (ui_button(a, PX0 + 146, y, 110, 24, "Features F", (e->layers & SHOW_FEATURES) != 0))
+        toggle_layer(a, SHOW_FEATURES, "Feature");
+    if (ui_button(a, PX0 + 262, y, 110, 24, "Entities E", (e->layers & SHOW_ENTITIES) != 0))
+        toggle_layer(a, SHOW_ENTITIES, "Entity");
+    if (ui_button(a, PX0 + 378, y, 74, 24, "Noise N", e->noise_open)) toggle_noise(e);
+}
+
 static void draw_palette(App *a)
 {
     Editor *e = &a->editor;
-    gfx_text(&a->gfx, PAL_X, PAL_TERRAIN_Y - 22, "TERRAIN", COL_DIM);
-    gfx_text(&a->gfx, PAL_X, entity_block_y() - 22, "ENTITIES   (glyph = class)", COL_DIM);
+    for (int s = 0; s < SEC_COUNT; s++) gfx_text(&a->gfx, PX0, g_sections[s].y - SECTION_HEAD, g_sections[s].title, COL_DIM);
     for (int i = 0; i < e->n_palette; i++) {
-        int x, y, col, row;
-        palette_rect(e, i, &x, &y);
-        palette_sprite(&e->palette[i], &col, &row);
-        gfx_fill(&a->gfx, x, y, PAL_ICON, PAL_ICON, COL_BG);
-        if (a->ascii && e->palette[i].kind != PAL_ERASER) {
-            char glyph = e->palette[i].kind == PAL_TERRAIN ? TERRAIN_DEFS[e->palette[i].id].glyph
-                                                          : ENTITY_DEFS[e->palette[i].id].glyph;
-            gfx_glyph(&a->gfx, glyph, x + 6, y, 20, 32, gfx_sprite_color(&a->gfx, col, row));
-        } else {
-            gfx_sprite(&a->gfx, col, row, x, y, PAL_ICON, 255);
-        }
+        int x, y;
+        palette_rect(i, &x, &y);
+        draw_palette_icon(a, &e->palette[i], x, y, PAL_ICON);
         if (i == e->selected) {
             gfx_outline(&a->gfx, x - 2, y - 2, PAL_ICON + 4, PAL_ICON + 4, COL_ACCENT);
             gfx_outline(&a->gfx, x - 1, y - 1, PAL_ICON + 2, PAL_ICON + 2, COL_ACCENT);
@@ -343,7 +601,7 @@ static void draw_info(App *a, int y)
     Editor *e = &a->editor;
     Gfx *g = &a->gfx;
     char buf[512];
-    const int x = PANEL_X + 14, w = PANEL_W - 28;
+    const int x = PX0, w = PANEL_W - 28;
 
     int show = e->hover_palette >= 0 ? e->hover_palette : e->selected;
     palette_label(&e->palette[show], buf, sizeof buf);
@@ -352,54 +610,53 @@ static void draw_info(App *a, int y)
     y += FONT_H;
     y += gfx_text_wrap(g, x + 70, y, w - 70, palette_desc(&e->palette[show]), COL_TEXT);
     snprintf(buf, sizeof buf, "Brush size: %dx%d   ([ and ] to change)", e->brush_radius * 2 + 1, e->brush_radius * 2 + 1);
-    gfx_text(g, x, y + 6, buf, COL_TEXT);
-    y += FONT_H + 16;
+    gfx_text(g, x, y + 4, buf, COL_TEXT);
+    y += FONT_H + 12;
 
     gfx_fill(g, x, y, w, 1, COL_DIM);
     y += 8;
+    const Region *r = a->region;
     if (e->hover_x >= 0) {
-        int t = a->region->terrain[e->hover_y][e->hover_x];
-        snprintf(buf, sizeof buf, "Tile (%d,%d): '%c' %s", e->hover_x, e->hover_y, TERRAIN_DEFS[t].glyph, TERRAIN_DEFS[t].name);
+        int hx = e->hover_x, hy = e->hover_y;
+        int b = r->base[hy][hx], f = r->feature[hy][hx];
+        snprintf(buf, sizeof buf, "(%d,%d) base: '%c' %s", hx, hy, TERRAIN_DEFS[b].glyph, TERRAIN_DEFS[b].name);
         gfx_text(g, x, y, buf, COL_TEXT);
         y += FONT_H;
-        int ent = region_entity_at(a->region, e->hover_x, e->hover_y);
-        if (e->hover_x == a->region->spawn_x && e->hover_y == a->region->spawn_y) {
-            gfx_text(g, x, y, "Player spawn point", COL_ACCENT);
-            y += FONT_H;
-        }
+        if (terrain_is_feature(f)) snprintf(buf, sizeof buf, "feature: '%c' %s   (%s)", TERRAIN_DEFS[f].glyph, TERRAIN_DEFS[f].name,
+                                            region_walkable(r, hx, hy) ? "walkable" : "blocked");
+        else snprintf(buf, sizeof buf, "feature: none   (%s)", region_walkable(r, hx, hy) ? "walkable" : "blocked");
+        gfx_text(g, x, y, buf, COL_TEXT);
+        y += FONT_H;
+        if (hx == r->spawn_x && hy == r->spawn_y) { gfx_text(g, x, y, "Player spawn point", COL_ACCENT); y += FONT_H; }
+        int ent = region_entity_at(r, hx, hy);
         if (ent >= 0) {
-            const Entity *en = &a->region->entities[ent];
-            snprintf(buf, sizeof buf, "Entity: '%c' %s", ENTITY_DEFS[en->type].glyph, ENTITY_DEFS[en->type].id);
+            const Entity *en = &r->entities[ent];
+            snprintf(buf, sizeof buf, "entity: '%c' %s", ENTITY_DEFS[en->type].glyph, ENTITY_DEFS[en->type].id);
             gfx_text(g, x, y, buf, COL_ACCENT);
             y += FONT_H;
-            if (en->props[0]) y += gfx_text_wrap(g, x + 20, y, w - 20, en->props, COL_DIM);
+            if (en->props[0]) gfx_text_wrap(g, x + 20, y, w - 20, en->props, COL_DIM);
         }
     } else {
-        snprintf(buf, sizeof buf, "Region: %s  [%s]", a->region->name, a->region->biome);
+        snprintf(buf, sizeof buf, "Region: %s  [%s]", r->name, r->biome);
         gfx_text(g, x, y, buf, COL_TEXT);
         y += FONT_H;
-        snprintf(buf, sizeof buf, "Entities: %d/%d   Spawn: (%d,%d)", a->region->n_entities, REGION_MAX_ENTITIES,
-                 a->region->spawn_x, a->region->spawn_y);
+        snprintf(buf, sizeof buf, "Entities: %d/%d   Spawn: (%d,%d)", r->n_entities, REGION_MAX_ENTITIES, r->spawn_x, r->spawn_y);
         gfx_text(g, x, y, buf, COL_DIM);
         y += FONT_H;
-        if (!region_passable(a->region, a->region->spawn_x, a->region->spawn_y)) {
-            gfx_text(g, x, y, "Warning: spawn is on a blocked tile!", COL_WARN);
-            y += FONT_H;
-        }
+        if (!region_passable(r, r->spawn_x, r->spawn_y)) gfx_text(g, x, y, "Warning: spawn is on a blocked tile!", COL_WARN);
     }
 }
 
 static void draw_help(App *a)
 {
     static const char *lines[] = {
-        "L-click/drag paint   Shift+click flood fill",
-        "R-click pick tile    Ctrl+Z undo   Ctrl+S save",
-        "Tab ASCII view   G grid   F11 fullscreen",
-        ": command line (e.g. prop 10 12 name \"Ada\")",
-        "P play-test from spawn    Esc quit",
+        "L-drag paint  Shift+click fill  R-click pick",
+        "Ctrl+Z undo  Ctrl+S save  Tab ASCII  G grid",
+        ": command line   N noise   B/F/E layers",
+        "P play-test   F11 fullscreen   Esc quit",
     };
     int y = GFX_H - 52 - (int)ARRAY_LEN(lines) * FONT_H;
-    for (size_t i = 0; i < ARRAY_LEN(lines); i++, y += FONT_H) gfx_text(&a->gfx, PANEL_X + 14, y, lines[i], COL_DIM);
+    for (size_t i = 0; i < ARRAY_LEN(lines); i++, y += FONT_H) gfx_text(&a->gfx, PX0, y, lines[i], COL_DIM);
 }
 
 void editor_draw(App *a)
@@ -421,11 +678,16 @@ void editor_draw(App *a)
     gfx_fill(g, PANEL_X, 0, PANEL_W, GFX_H, COL_PANEL);
     char title[160];
     snprintf(title, sizeof title, "LEVEL EDITOR%s  %s", e->dirty ? " *" : "", a->ascii ? "[ASCII]" : "[TILES]");
-    gfx_text(g, PANEL_X + 14, 8, title, COL_ACCENT);
+    gfx_text(g, PX0, 8, title, COL_ACCENT);
+    draw_layer_bar(a);
     draw_palette(a);
-    int info_y = entity_block_y() + palette_rows(ENT_COUNT + 1) * PAL_STEP + 8;
-    draw_info(a, info_y);
-    draw_help(a);
+    int info_y = palette_bottom() + 8;
+    if (e->noise_open) {
+        draw_noise_panel(a, info_y);
+    } else {
+        draw_info(a, info_y);
+        draw_help(a);
+    }
 
     /* status / console line */
     int sy = GFX_H - 44;
@@ -434,8 +696,9 @@ void editor_draw(App *a)
         char line[CONSOLE_CAP + 8];
         snprintf(line, sizeof line, ": %s_", e->console);
         size_t n = strlen(line), max = (size_t)(PANEL_W - 28) / FONT_W;
-        gfx_text(g, PANEL_X + 14, sy + 8, n > max ? line + (n - max) : line, COL_ACCENT);
+        gfx_text(g, PX0, sy + 8, n > max ? line + (n - max) : line, COL_ACCENT);
     } else {
-        gfx_text_wrap(g, PANEL_X + 14, sy, PANEL_W - 28, e->status, e->status_is_error ? COL_WARN : COL_TEXT);
+        gfx_text_wrap(g, PX0, sy, PANEL_W - 28, e->status, e->status_is_error ? COL_WARN : COL_TEXT);
     }
+    e->click_pending = false; /* unclaimed clicks are dropped */
 }

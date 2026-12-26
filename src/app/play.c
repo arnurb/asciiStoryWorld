@@ -58,9 +58,8 @@ static void try_move(App *a, int dx, int dy)
         snprintf(p->message, sizeof p->message, "The edge of the region. (Travel to new regions comes next.)");
         return;
     }
-    int t = w->terrain[ny][nx];
-    if (t == TER_DOOR) {
-        w->terrain[ny][nx] = TER_DOOROPEN;
+    if (w->feature[ny][nx] == TER_DOOR) {
+        w->feature[ny][nx] = TER_DOOROPEN;
         snprintf(p->message, sizeof p->message, "You open the door.");
         p->turn++;
         return;
@@ -70,7 +69,9 @@ static void try_move(App *a, int dx, int dy)
         snprintf(p->message, sizeof p->message, "%s is in the way.", entity_display_name(&w->entities[ent], name, sizeof name));
         return;
     }
-    if (!terrain_walkable(t)) {
+    if (!region_walkable(w, nx, ny)) {
+        int f = w->feature[ny][nx];
+        int t = terrain_is_feature(f) && !(TERRAIN_DEFS[f].flags & T_WALK) ? f : w->base[ny][nx];
         snprintf(p->message, sizeof p->message, "%s blocks your path.", TERRAIN_DEFS[t].name);
         return;
     }
@@ -127,8 +128,9 @@ void play_draw(App *a)
     snprintf(buf, sizeof buf, "Position (%d,%d)   Turn %d", p->px, p->py, p->turn);
     gfx_text(g, x, y, buf, COL_TEXT);
     y += FONT_H;
-    int t = p->world->terrain[p->py][p->px];
-    snprintf(buf, sizeof buf, "Standing on: %s", TERRAIN_DEFS[t].name);
+    int b = p->world->base[p->py][p->px], f = p->world->feature[p->py][p->px];
+    if (terrain_is_feature(f)) snprintf(buf, sizeof buf, "Standing on: %s (%s)", TERRAIN_DEFS[f].name, TERRAIN_DEFS[b].name);
+    else snprintf(buf, sizeof buf, "Standing on: %s", TERRAIN_DEFS[b].name);
     gfx_text(g, x, y, buf, COL_DIM);
     y += FONT_H + 10;
 

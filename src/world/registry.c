@@ -5,10 +5,34 @@
 #include "../core/util.h"
 
 const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
-#define TERRAIN(id, g, s, n, c, r, f, d) { g, s, n, c, r, f, d },
+#define BASE(id, g, s, n, c, r, R, G, B, f, d) { g, s, n, LAYER_BASE, c, r, { R, G, B, 255 }, f, d },
+#define FEATURE(id, ...)
 #include "terrain.def"
-#undef TERRAIN
+#undef BASE
+#undef FEATURE
+#define BASE(id, ...)
+#define FEATURE(id, g, s, n, c, r, R, G, B, A, f, d) { g, s, n, LAYER_FEATURE, c, r, { R, G, B, A }, f, d },
+#include "terrain.def"
+#undef BASE
+#undef FEATURE
 };
+
+_Static_assert(TER_COUNT < FEATURE_NONE, "too many terrain types for uint8 storage");
+
+bool terrain_pair_walkable(int base, int feature)
+{
+    bool base_ok = terrain_is_base(base) && (TERRAIN_DEFS[base].flags & T_WALK);
+    if (!terrain_is_feature(feature)) return base_ok;
+    unsigned ff = TERRAIN_DEFS[feature].flags;
+    if (ff & T_SPAN) return true;
+    return base_ok && (ff & T_WALK);
+}
+
+bool terrain_pair_opaque(int base, int feature)
+{
+    if (terrain_is_base(base) && (TERRAIN_DEFS[base].flags & T_OPAQUE)) return true;
+    return terrain_is_feature(feature) && (TERRAIN_DEFS[feature].flags & T_OPAQUE);
+}
 
 const EntityDef ENTITY_DEFS[ENT_COUNT] = {
 #define ENTITY(id, g, s, n, cls, c, r, f, d) { g, s, n, cls, c, r, f, d },
@@ -54,6 +78,7 @@ int entity_from_id(const char *id)
 int terrain_parse(const char *s)
 {
     if (!s || !*s) return -1;
+    if (strcmp(s, "none") == 0) return FEATURE_NONE;
     if (s[1] == '\0') return terrain_from_glyph(s[0]);
     return terrain_from_id(s);
 }
@@ -69,8 +94,9 @@ bool registry_check(char *err, size_t errcap)
 {
     for (int i = 0; i < TER_COUNT; i++) {
         char g = TERRAIN_DEFS[i].glyph;
-        if (g <= ' ' || g > '~')
-            return set_err(err, errcap, "terrain '%s' has non-printable glyph", TERRAIN_DEFS[i].id);
+        if (g <= ' ' || g > '~' || g == '`')
+            return set_err(err, errcap, "terrain '%s' has a forbidden glyph (non-printable, space or backtick)",
+                           TERRAIN_DEFS[i].id);
         for (int j = i + 1; j < TER_COUNT; j++) {
             if (TERRAIN_DEFS[j].glyph == g)
                 return set_err(err, errcap, "terrain glyph '%c' used by both %s and %s", g,
@@ -84,8 +110,9 @@ bool registry_check(char *err, size_t errcap)
     }
     for (int i = 0; i < ENT_COUNT; i++) {
         char g = ENTITY_DEFS[i].glyph;
-        if (g <= ' ' || g > '~')
-            return set_err(err, errcap, "entity '%s' has non-printable glyph", ENTITY_DEFS[i].id);
+        if (g <= ' ' || g > '~' || g == '`')
+            return set_err(err, errcap, "entity '%s' has a forbidden glyph (non-printable, space or backtick)",
+                           ENTITY_DEFS[i].id);
         for (int j = i + 1; j < ENT_COUNT; j++) {
             if (strcmp(ENTITY_DEFS[i].id, ENTITY_DEFS[j].id) == 0)
                 return set_err(err, errcap, "duplicate entity id %s", ENTITY_DEFS[i].id);
@@ -112,7 +139,10 @@ static void json_str(FILE *f, const char *s)
 void registry_write_legend(FILE *f, bool json)
 {
     if (json) {
-        fprintf(f, "{\n  \"terrain\": [\n");
+        fprintf(f, "{\n  \"rules\": \"Each tile has one BASE terrain and at most one FEATURE on top. "
+                   "A tile is walkable if its base is walkable and its feature (if any) is walkable, "
+                   "or if the feature spans water (bridge). Entities are a separate layer above terrain.\",\n");
+        fprintf(f, "  \"terrain\": [\n");
         for (int i = 0; i < TER_COUNT; i++) {
             const TerrainDef *t = &TERRAIN_DEFS[i];
             char g[2] = { t->glyph, 0 };
@@ -122,9 +152,12 @@ void registry_write_legend(FILE *f, bool json)
             json_str(f, t->id);
             fprintf(f, ", \"name\": ");
             json_str(f, t->name);
-            fprintf(f, ", \"walkable\": %s, \"blocks_sight\": %s, \"water\": %s, \"door\": %s, \"description\": ",
-                    (t->flags & T_WALK) ? "true" : "false", (t->flags & T_OPAQUE) ? "true" : "false",
-                    (t->flags & T_WATER) ? "true" : "false", (t->flags & T_DOOR) ? "true" : "false");
+            fprintf(f, ", \"layer\": \"%s\", \"walkable\": %s, \"spans_water\": %s, \"blocks_sight\": %s, "
+                       "\"water\": %s, \"hazard\": %s, \"door\": %s, \"description\": ",
+                    t->layer == LAYER_BASE ? "base" : "feature",
+                    (t->flags & T_WALK) ? "true" : "false", (t->flags & T_SPAN) ? "true" : "false",
+                    (t->flags & T_OPAQUE) ? "true" : "false", (t->flags & T_WATER) ? "true" : "false",
+                    (t->flags & T_HAZARD) ? "true" : "false", (t->flags & T_DOOR) ? "true" : "false");
             json_str(f, t->desc);
             fprintf(f, "}%s\n", i + 1 < TER_COUNT ? "," : "");
         }
@@ -150,11 +183,14 @@ void registry_write_legend(FILE *f, bool json)
         return;
     }
 
-    fprintf(f, "TERRAIN (one glyph per type; W=walkable O=blocks sight)\n");
+    fprintf(f, "Each tile = one BASE terrain + optional FEATURE on top + optional ENTITY.\n"
+               "Walkable if base and feature are walkable, or the feature spans water (S).\n");
     for (int i = 0; i < TER_COUNT; i++) {
         const TerrainDef *t = &TERRAIN_DEFS[i];
-        fprintf(f, "  %c  %-12s %c%c  %s\n", t->glyph, t->id, (t->flags & T_WALK) ? 'W' : '-',
-                (t->flags & T_OPAQUE) ? 'O' : '-', t->desc);
+        if (i == 0) fprintf(f, "BASE TERRAIN (W=walkable)\n");
+        if (i == TER_BASE_COUNT) fprintf(f, "FEATURES (W=walkable on walkable base, S=spans water, O=blocks sight)\n");
+        fprintf(f, "  %c  %-12s %c%c%c  %s\n", t->glyph, t->id, (t->flags & T_WALK) ? 'W' : '-',
+                (t->flags & T_SPAN) ? 'S' : '-', (t->flags & T_OPAQUE) ? 'O' : '-', t->desc);
     }
     fprintf(f, "ENTITIES (glyph = class; several types may share a glyph, * = default type for that glyph)\n");
     for (int i = 0; i < ENT_COUNT; i++) {

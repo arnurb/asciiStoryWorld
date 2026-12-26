@@ -10,12 +10,15 @@
 #include "../world/region.h"
 #include "gfx.h"
 
+enum { SHOW_BASE = 1, SHOW_FEATURES = 2, SHOW_ENTITIES = 4, SHOW_ALL = 7 };
+
 typedef struct {
     int view_x, view_y;     /* top-left region tile of the view */
     int view_w, view_h;     /* size of the view in tiles */
     int screen_x, screen_y; /* top-left on screen (logical px) */
     int tile_px;            /* on-screen size of a tile */
     bool ascii;             /* raw ASCII glyphs instead of sprites */
+    int layers;             /* SHOW_* mask; 0 is treated as SHOW_ALL */
     bool show_spawn;        /* draw '@' at the region spawn point */
     bool grid;              /* faint grid lines (editor) */
     int player_x, player_y; /* draw the player here (-1 = none) */

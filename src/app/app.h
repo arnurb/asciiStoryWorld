@@ -12,13 +12,15 @@
 
 #include "../render/gfx.h"
 #include "../world/region.h"
+#include "../world/region_edit.h"
+#include "../world/registry.h"
 
 #define UNDO_MAX 64
 #define CONSOLE_CAP 512
 
 typedef enum { MODE_EDITOR, MODE_PLAY } AppMode;
 
-typedef enum { PAL_TERRAIN, PAL_ENTITY, PAL_ERASER } PaletteKind;
+typedef enum { PAL_TERRAIN, PAL_CLEAR_FEATURE, PAL_ENTITY, PAL_ERASER } PaletteKind;
 typedef struct { PaletteKind kind; int id; } PaletteEntry;
 
 typedef struct {
@@ -31,6 +33,20 @@ typedef struct {
     int last_x, last_y;    /* last painted tile during a drag */
     int hover_x, hover_y;  /* -1 when not over map */
     bool show_grid;
+    int layers;            /* SHOW_* mask of visible layers */
+
+    /* immediate-mode panel widgets: a click waiting to be claimed by a button */
+    bool click_pending;
+    int click_x, click_y;
+    int mouse_x, mouse_y;
+
+    /* base-terrain noise tool (N) */
+    bool noise_open;
+    bool noise_snapshotted;            /* undo snapshot taken for this session */
+    int noise_order[TER_BASE_COUNT];   /* band order, low -> high */
+    float noise_weight[TER_BASE_COUNT];/* indexed by base TerrainId */
+    NoiseParams noise;                 /* seed / scale / octaves */
+    char noise_cmd[512];               /* equivalent edit command (shown + logged) */
 
     Region *undo[UNDO_MAX]; /* ring of snapshots, oldest overwritten */
     int undo_top, undo_count;
