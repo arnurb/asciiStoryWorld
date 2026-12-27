@@ -8,12 +8,16 @@ Each tile has four layers:
 | Layer | Contents | Per tile |
 |---|---|---|
 | **base** | ground: dirt, sand, stone, water, lava, ice | exactly one |
-| **cover** ("upper") | lies directly on the base: grass, snow, gravel, moss, tilled soil, wood floor | zero or one, only on bases it allows |
-| **feature** | stands on the *surface* (cover if present, else base): tall grass, flowers, trees, bushes, cacti, stones, boulders, walls, doors, bridges | zero or one, only on surfaces it allows |
+| **cover** ("upper") | lies directly on the base: grass, snow, gravel, moss, tilled soil, wood floor, cobblestone | zero or one, only on bases it allows |
+| **feature** | stands on the *surface* (cover if present, else base): tall grass, flowers, trees, bushes, cacti, stones, boulders, walls, doors, fences, gates, bridges | zero or one, only on surfaces it allows |
 | **entity** | NPCs, creatures, interactive objects, items | sparse list |
 
 `allowed_on` for each cover/feature is in the legend. A tile is walkable if
-every layer present is walkable — or a feature spans water (bridge).
+every layer present is walkable (or a feature spans it, e.g. a bridge over
+lava). Water, trees and boulders can be walked through; lava, walls, fences,
+locked doors and closed doors/gates block (closed doors and gates open when
+the player walks into them). Cover is drawn either transparent (grass,
+snow, gravel, moss, tilled soil: the base shows through) or opaque (floors).
 
 ```
 REGION v1

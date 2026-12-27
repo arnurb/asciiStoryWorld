@@ -58,9 +58,10 @@ static void try_move(App *a, int dx, int dy)
         snprintf(p->message, sizeof p->message, "The edge of the region. (Travel to new regions comes next.)");
         return;
     }
-    if (w->feature[ny][nx] == TER_DOOR) {
-        w->feature[ny][nx] = TER_DOOROPEN;
-        snprintf(p->message, sizeof p->message, "You open the door.");
+    if (w->feature[ny][nx] == TER_DOOR || w->feature[ny][nx] == TER_GATE) {
+        bool gate = w->feature[ny][nx] == TER_GATE;
+        w->feature[ny][nx] = gate ? TER_GATEOPEN : TER_DOOROPEN;
+        snprintf(p->message, sizeof p->message, gate ? "You open the gate." : "You open the door.");
         p->turn++;
         return;
     }

@@ -5,6 +5,7 @@
  *   asciigame --dump-legend [--json]          print the shared tile/entity legend
  *   asciigame --check                         validate the registry
  *   asciigame --print [--region PATH]         print the region as combined ASCII
+ *   asciigame --walkmap [--region PATH]       print passability ('.' passable, '#' blocked)
  *   asciigame --apply SCRIPT [--region PATH] [--out PATH]
  *                                             run an edit-command script headlessly
  *   asciigame --screenshot OUT.bmp [--play] [--ascii] [--layers base|cover|features|all]
@@ -86,7 +87,7 @@ static const char *find_assets(void)
     return "assets";
 }
 
-typedef struct { const char *screenshot; bool play; bool ascii; int layers; bool noise_panel; int tab; } GuiOpts;
+typedef struct { const char *screenshot; bool play; bool ascii; int layers; bool noise_panel; int tab; bool has_sel; int sel[4]; } GuiOpts;
 
 static bool save_screenshot(Gfx *g, const char *path)
 {
@@ -117,6 +118,11 @@ static int run_gui(const char *region_path, GuiOpts opts)
     if (opts.layers) app.editor.layers = opts.layers;
     app.editor.noise_open = opts.noise_panel;
     app.editor.noise_tab = opts.tab;
+    if (opts.has_sel) {
+        app.editor.has_sel = true;
+        app.editor.sel_x0 = opts.sel[0]; app.editor.sel_y0 = opts.sel[1];
+        app.editor.sel_x1 = opts.sel[2]; app.editor.sel_y1 = opts.sel[3];
+    }
     if (opts.play) play_start(&app);
     if (opts.screenshot) {
         gfx_clear(&app.gfx, COL_BG);
@@ -167,8 +173,8 @@ static int run_gui(const char *region_path, GuiOpts opts)
 int main(int argc, char **argv)
 {
     const char *region_path = DEFAULT_REGION, *apply = NULL, *out = NULL;
-    bool legend = false, json = false, check = false, print = false;
-    GuiOpts gui = { NULL, false, false, 0, false, 0 };
+    bool legend = false, json = false, check = false, print = false, walkmap = false;
+    GuiOpts gui = { NULL, false, false, 0, false, 0, false, { 0, 0, 0, 0 } };
 
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
@@ -180,18 +186,23 @@ int main(int argc, char **argv)
         else if (strcmp(a, "--json") == 0) json = true;
         else if (strcmp(a, "--check") == 0) check = true;
         else if (strcmp(a, "--print") == 0) print = true;
+        else if (strcmp(a, "--walkmap") == 0) walkmap = true;
         else if (strcmp(a, "--screenshot") == 0 && has_next) gui.screenshot = argv[++i];
         else if (strcmp(a, "--play") == 0) gui.play = true;
         else if (strcmp(a, "--ascii") == 0) gui.ascii = true;
         else if (strcmp(a, "--noise-panel") == 0) gui.noise_panel = true;
         else if (strcmp(a, "--feature-noise-panel") == 0) { gui.noise_panel = true; gui.tab = 2; }
         else if (strcmp(a, "--creature-panel") == 0) { gui.noise_panel = true; gui.tab = 3; }
+        else if (strcmp(a, "--select") == 0 && i + 4 < argc) { /* screenshot helper: show a selection */
+            gui.sel[0] = atoi(argv[++i]); gui.sel[1] = atoi(argv[++i]); gui.sel[2] = atoi(argv[++i]); gui.sel[3] = atoi(argv[++i]);
+            gui.has_sel = true;
+        }
         else if (strcmp(a, "--layers") == 0 && has_next) {
             const char *l = argv[++i]; /* base | features | all */
             gui.layers = strcmp(l, "base") == 0 ? 1 : strcmp(l, "cover") == 0 ? 2 : strcmp(l, "features") == 0 ? 4 | 8 : 15;
         }
         else {
-            fprintf(stderr, "usage: %s [--region PATH] [--dump-legend [--json]] [--check] [--print]\n"
+            fprintf(stderr, "usage: %s [--region PATH] [--dump-legend [--json]] [--check] [--print] [--walkmap]\n"
                             "       %*s [--screenshot OUT.bmp [--play] [--ascii] [--layers base|cover|features|all] [--noise-panel]]\n"
                             "       %*s [--apply SCRIPT [--out PATH]]\n", argv[0], (int)strlen(argv[0]), "", (int)strlen(argv[0]), "");
             return 1;
@@ -206,10 +217,15 @@ int main(int argc, char **argv)
     if (check) { printf("registry ok: %d terrain types, %d entity types\n", TER_COUNT, ENT_COUNT); return 0; }
     if (legend) { registry_write_legend(stdout, json); return 0; }
     if (apply) return run_apply(apply, region_path, out);
-    if (print) {
+    if (print || walkmap) {
         Region *r = load_or_blank(region_path, true);
         if (!r) return 1;
-        region_write_ascii(r, stdout, true);
+        if (print) region_write_ascii(r, stdout, true);
+        else /* '.' = passable, '#' = blocked (terrain or blocking entity) */
+            for (int y = 0; y < REGION_H; y++) {
+                for (int x = 0; x < REGION_W; x++) putchar(region_passable(r, x, y) ? '.' : '#');
+                putchar('\n');
+            }
         free(r);
         return 0;
     }

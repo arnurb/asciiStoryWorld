@@ -24,6 +24,7 @@
  *   remove  <x> <y>                           remove entity at tile
  *   erase   <x> <y> <radius> [cover,feature,entity|all]   clear layers in a square (default all)
  *   clear   <x0> <y0> <x1> <y1> [cover,feature,entity|all] clear layers in a rectangle
+ *   replace <x0> <y0> <x1> <y1> <from|any|none> <to|none>  swap one type for another in a rectangle
  *   move    <x0> <y0> <x1> <y1>               move entity
  *   prop    <x> <y> <key> <value>             set entity property ("" clears)
  *   spawn   <x> <y>                           set player start

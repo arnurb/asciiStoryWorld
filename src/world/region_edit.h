@@ -55,6 +55,16 @@ EditResult edit_fill_rect(Region *r, int x0, int y0, int x1, int y1, int terrain
  * stays on one kind of base, filling trees stays on one kind of surface). */
 EditResult edit_flood_fill(Region *r, int x, int y, int terrain);
 
+/* ---- rectangle replace ------------------------------------------------- */
+#define TERRAIN_ANY (-1)
+/* In the rectangle, on ONE layer, change every tile whose value matches
+ * `from` into `to`.
+ *   from: a type, TERRAIN_NONE (empty tiles) or TERRAIN_ANY (every tile).
+ *   to:   a type, or TERRAIN_NONE to clear (cover/feature layers only).
+ * The layer is that of `to` (or of `from` when to == TERRAIN_NONE); from and
+ * to must be on the same layer. Constraints and cascade apply as for painting. */
+EditResult edit_replace_rect(Region *r, int x0, int y0, int x1, int y1, int from, int to);
+
 /* ---- erasing ------------------------------------------------------------ */
 enum { ERASE_COVER = 1, ERASE_FEATURE = 2, ERASE_ENTITY = 4, ERASE_ALL = 7 };
 /* Clear the selected layers (ERASE_* mask) in a square brush. The base layer

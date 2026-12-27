@@ -95,7 +95,7 @@ static void layout_palette(void)
     static const char *titles[SEC_COUNT] = { "BASE  (ground)", "COVER  (lies on the base)",
                                              "FEATURES  (stand on the surface)", "ENTITIES  (glyph = class)" };
     int counts[SEC_COUNT] = { TER_BASE_END, TER_COVER_END - TER_BASE_END, TER_COUNT - TER_COVER_END, ENT_COUNT };
-    int y = PAL_TOP, first = 1; /* palette[0] is the eraser (tools row) */
+    int y = PAL_TOP, first = 2; /* palette[0] eraser, palette[1] select (tools row) */
     for (int s = 0; s < SEC_COUNT; s++) {
         g_sections[s] = (Section){ titles[s], first, counts[s], y + SECTION_HEAD };
         first += counts[s];
@@ -111,7 +111,8 @@ static int palette_bottom(void)
 
 static void palette_rect(int i, int *x, int *y)
 {
-    if (i == 0) { *x = PX0; *y = TOOLS_Y; return; } /* eraser */
+    if (i == 0) { *x = PX0; *y = TOOLS_Y; return; }      /* eraser */
+    if (i == 1) { *x = PX0 + 36; *y = TOOLS_Y; return; } /* select */
     for (int s = 0; s < SEC_COUNT; s++) {
         const Section *sec = &g_sections[s];
         if (i >= sec->first && i < sec->first + sec->count) {
@@ -166,6 +167,7 @@ static void palette_label(const Editor *e, const PaletteEntry *p, char *out, siz
         snprintf(out, cap, "Eraser (clears: %s)", m);
         break;
     }
+    case PAL_SELECT: snprintf(out, cap, "Rectangle select"); break;
     }
 }
 
@@ -175,6 +177,7 @@ static const char *palette_desc(const PaletteEntry *p)
     case PAL_TERRAIN: return TERRAIN_DEFS[p->id].desc;
     case PAL_ENTITY: return p->id == ENT_PLAYER ? "Where the player starts. One per region." : ENTITY_DEFS[p->id].desc;
     case PAL_ERASER: return "Clears the layers toggled next to it. The base can't be erased: paint another base.";
+    case PAL_SELECT: return "Drag a rectangle, pick a brush, then Apply to swap 'from' for it inside. R-click a palette tile to set 'from'.";
     }
     return "";
 }
@@ -184,6 +187,7 @@ static int palette_layer(const Editor *e, const PaletteEntry *p)
 {
     if (p->kind == PAL_TERRAIN) return LAYER_SHOW_BIT[terrain_layer(p->id)];
     if (p->kind == PAL_ENTITY) return SHOW_ENTITIES;
+    if (p->kind == PAL_SELECT) return 0;
     return ((e->erase_mask & ERASE_COVER) ? SHOW_COVER : 0) | ((e->erase_mask & ERASE_FEATURE) ? SHOW_FEATURES : 0) |
            ((e->erase_mask & ERASE_ENTITY) ? SHOW_ENTITIES : 0);
 }
@@ -202,12 +206,28 @@ static void draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int s
             gfx_glyph(g, t->glyph, x + size / 5, y, size * 5 / 8, size, c);
             return;
         }
+        if (t->layer == LAYER_COVER && !t->bg.a) { /* transparent cover: show it over dirt */
+            const TerrainDef *d = &TERRAIN_DEFS[TER_DIRT];
+            gfx_fill(g, x, y, size, size, (SDL_Color){ d->bg.r, d->bg.g, d->bg.b, 255 });
+            gfx_sprite_tinted(g, t->sheet_col, t->sheet_row, x, y, size, (SDL_Color){ t->bg.r, t->bg.g, t->bg.b, 255 });
+            return;
+        }
         if (t->layer == LAYER_BASE || t->bg.a) gfx_fill(g, x, y, size, size, (SDL_Color){ t->bg.r, t->bg.g, t->bg.b, 255 });
         if (t->sheet_col >= 0) gfx_sprite(g, t->sheet_col, t->sheet_row, x, y, size, 255);
     } else if (p->kind == PAL_ENTITY) {
         const EntityDef *d = &ENTITY_DEFS[p->id];
         if (a->ascii) gfx_glyph(g, d->glyph, x + size / 5, y, size * 5 / 8, size, gfx_sprite_color(g, d->sheet_col, d->sheet_row));
         else gfx_sprite(g, d->sheet_col, d->sheet_row, x, y, size, 255);
+    } else if (p->kind == PAL_SELECT) {
+        SDL_Color c = COL_ACCENT; /* dashed rectangle icon */
+        for (int i = 4; i < size - 4; i += 4) {
+            gfx_fill(g, x + i, y + 6, 2, 2, c);
+            gfx_fill(g, x + i, y + size - 8, 2, 2, c);
+        }
+        for (int j = 6; j < size - 6; j += 4) {
+            gfx_fill(g, x + 4, y + j, 2, 2, c);
+            gfx_fill(g, x + size - 6, y + j, 2, 2, c);
+        }
     } else {
         gfx_sprite(g, 39, 13, x, y, size, 255); /* "X" box icon */
     }
@@ -263,6 +283,7 @@ static void apply_tool(App *a, int x0, int y0, int x1, int y1, bool flood)
         }
         break;
     }
+    case PAL_SELECT: break; /* handled by the mouse code */
     }
     if (r == EDIT_ERR_CONSTRAINT) {
         char on[160];
@@ -305,6 +326,46 @@ static bool save_region(App *a)
     a->editor.dirty = false;
     app_set_status(a, false, "Saved %s", a->region_path);
     return true;
+}
+
+/* ---- rectangle selection ---------------------------------------------- */
+static void sel_rect(const Editor *e, int *x0, int *y0, int *x1, int *y1)
+{
+    *x0 = SDL_min(e->sel_x0, e->sel_x1); *x1 = SDL_max(e->sel_x0, e->sel_x1);
+    *y0 = SDL_min(e->sel_y0, e->sel_y1); *y1 = SDL_max(e->sel_y0, e->sel_y1);
+}
+
+static const char *from_name(int from)
+{
+    return from == TERRAIN_ANY ? "any" : from == TERRAIN_NONE ? "none" : TERRAIN_DEFS[from].id;
+}
+
+/* Apply the current brush (or the eraser) to the selection, as an edit command. */
+static void sel_apply(App *a, bool erase)
+{
+    Editor *e = &a->editor;
+    if (!e->has_sel) return;
+    int x0, y0, x1, y1;
+    sel_rect(e, &x0, &y0, &x1, &y1);
+    char cmd[256];
+    if (erase) {
+        char m[64] = "";
+        if (e->erase_mask & ERASE_COVER) strcat(m, "cover,");
+        if (e->erase_mask & ERASE_FEATURE) strcat(m, "feature,");
+        if (e->erase_mask & ERASE_ENTITY) strcat(m, "entity,");
+        if (*m) m[strlen(m) - 1] = '\0';
+        snprintf(cmd, sizeof cmd, "clear %d %d %d %d %s", x0, y0, x1, y1, m);
+    } else {
+        const PaletteEntry *p = &e->palette[e->last_brush];
+        if (p->kind != PAL_TERRAIN) { app_set_status(a, true, "Pick a terrain brush first (it becomes 'to')."); return; }
+        snprintf(cmd, sizeof cmd, "replace %d %d %d %d %s %s", x0, y0, x1, y1, from_name(e->sel_from), TERRAIN_DEFS[p->id].id);
+    }
+    undo_push(a);
+    e->noise_snapshotted = false;
+    char err[256];
+    if (!edit_cmd_exec(a->region, cmd, err, sizeof err)) { undo_pop(a); app_set_status(a, true, "%s", err); return; }
+    e->dirty = true;
+    app_set_status(a, false, "> %s", cmd);
 }
 
 /* ---- noise tools -------------------------------------------------------- */
@@ -547,10 +608,13 @@ void editor_init(App *a)
     Editor *e = &a->editor;
     memset(e, 0, sizeof *e);
     e->palette[e->n_palette++] = (PaletteEntry){ PAL_ERASER, 0 };
+    e->palette[e->n_palette++] = (PaletteEntry){ PAL_SELECT, 0 };
     for (int i = 0; i < TER_COUNT; i++) e->palette[e->n_palette++] = (PaletteEntry){ PAL_TERRAIN, i };
     for (int i = 0; i < ENT_COUNT; i++) e->palette[e->n_palette++] = (PaletteEntry){ PAL_ENTITY, i };
     layout_palette();
     select_entry(e, PAL_TERRAIN, TER_TREE);
+    e->last_brush = e->selected;
+    e->sel_from = TERRAIN_ANY;
     e->layers = SHOW_ALL;
     e->erase_mask = ERASE_FEATURE;
     e->hover_palette = -1;
@@ -656,6 +720,9 @@ void editor_handle_event(App *a, const SDL_Event *ev)
         else if (key == SDLK_f) toggle_layer(a, SHOW_FEATURES, "Feature");
         else if (key == SDLK_e) toggle_layer(a, SHOW_ENTITIES, "Entity");
         else if (key == SDLK_x) select_entry(e, PAL_ERASER, 0);
+        else if (key == SDLK_r) select_entry(e, PAL_SELECT, 0);
+        else if (key == SDLK_DELETE && e->has_sel) sel_apply(a, true);
+        else if ((key == SDLK_a && !ctrl) && e->has_sel) sel_apply(a, false);
         else if (key == SDLK_n) toggle_noise(e);
         else if (key == SDLK_p || key == SDLK_F5) play_start(a);
         else if (key == SDLK_SEMICOLON || key == SDLK_RETURN) {
@@ -663,7 +730,8 @@ void editor_handle_event(App *a, const SDL_Event *ev)
             e->console[0] = '\0';
             SDL_StartTextInput();
         } else if (key == SDLK_ESCAPE) {
-            if (e->noise_open) e->noise_open = false;
+            if (e->has_sel) e->has_sel = false;
+            else if (e->noise_open) e->noise_open = false;
             else if (e->dirty && !e->confirm_quit) {
                 e->confirm_quit = true;
                 app_set_status(a, true, "Unsaved changes! Esc again to quit without saving, Ctrl+S to save.");
@@ -680,7 +748,8 @@ void editor_handle_event(App *a, const SDL_Event *ev)
         e->hover_palette = palette_hit(e, ev->motion.x, ev->motion.y);
         if (map_view_pick(&v, ev->motion.x, ev->motion.y, &tx, &ty)) {
             e->hover_x = tx; e->hover_y = ty;
-            if (e->painting && (tx != e->last_x || ty != e->last_y)) {
+            if (e->sel_dragging) { e->sel_x1 = tx; e->sel_y1 = ty; }
+            else if (e->painting && (tx != e->last_x || ty != e->last_y)) {
                 apply_tool(a, e->last_x, e->last_y, tx, ty, false);
                 e->last_x = tx; e->last_y = ty;
             }
@@ -692,7 +761,18 @@ void editor_handle_event(App *a, const SDL_Event *ev)
     case SDL_MOUSEBUTTONDOWN: {
         if (ev->button.x >= PANEL_X) {
             int hit = palette_hit(e, ev->button.x, ev->button.y);
-            if (hit >= 0) { e->selected = hit; break; }
+            if (hit >= 0 && ev->button.button == SDL_BUTTON_RIGHT) { /* set the selection's 'from' */
+                if (e->palette[hit].kind == PAL_TERRAIN) {
+                    e->sel_from = e->palette[hit].id;
+                    app_set_status(a, false, "Selection 'from' = %s", TERRAIN_DEFS[e->sel_from].name);
+                }
+                break;
+            }
+            if (hit >= 0) {
+                e->selected = hit;
+                if (e->palette[hit].kind == PAL_TERRAIN) e->last_brush = hit;
+                break;
+            }
             if (ev->button.button == SDL_BUTTON_LEFT) {
                 e->click_pending = true;
                 e->click_x = ev->button.x;
@@ -703,6 +783,12 @@ void editor_handle_event(App *a, const SDL_Event *ev)
         if (!map_view_pick(&v, ev->button.x, ev->button.y, &tx, &ty)) break;
         if (ev->button.button == SDL_BUTTON_RIGHT) { eyedrop(a, tx, ty); break; }
         if (ev->button.button != SDL_BUTTON_LEFT) break;
+        if (e->palette[e->selected].kind == PAL_SELECT) {
+            e->has_sel = e->sel_dragging = true;
+            e->sel_x0 = e->sel_x1 = tx;
+            e->sel_y0 = e->sel_y1 = ty;
+            break;
+        }
         int layers = palette_layer(e, &e->palette[e->selected]);
         if ((e->layers & layers) != layers) {
             e->layers |= layers;
@@ -719,7 +805,7 @@ void editor_handle_event(App *a, const SDL_Event *ev)
     }
 
     case SDL_MOUSEBUTTONUP:
-        if (ev->button.button == SDL_BUTTON_LEFT) { e->painting = false; e->last_x = e->last_y = -1; }
+        if (ev->button.button == SDL_BUTTON_LEFT) { e->painting = e->sel_dragging = false; e->last_x = e->last_y = -1; }
         break;
     }
 }
@@ -738,10 +824,10 @@ static void draw_bars(App *a)
 
     /* tools row: eraser (palette entry 0) + its target layers, noise toggle */
     y = TOOLS_Y;
-    gfx_text(g, PX0 + 40, y + 6, "erases:", COL_DIM);
-    if (ui_button(a, PX0 + 112, y + 4, 70, 24, "cover", (e->erase_mask & ERASE_COVER) != 0)) toggle_erase(a, ERASE_COVER);
-    if (ui_button(a, PX0 + 186, y + 4, 86, 24, "feature", (e->erase_mask & ERASE_FEATURE) != 0)) toggle_erase(a, ERASE_FEATURE);
-    if (ui_button(a, PX0 + 276, y + 4, 76, 24, "entity", (e->erase_mask & ERASE_ENTITY) != 0)) toggle_erase(a, ERASE_ENTITY);
+    gfx_text(g, PX0 + 76, y + 6, "x:", COL_DIM);
+    if (ui_button(a, PX0 + 98, y + 4, 66, 24, "cover", (e->erase_mask & ERASE_COVER) != 0)) toggle_erase(a, ERASE_COVER);
+    if (ui_button(a, PX0 + 168, y + 4, 84, 24, "feature", (e->erase_mask & ERASE_FEATURE) != 0)) toggle_erase(a, ERASE_FEATURE);
+    if (ui_button(a, PX0 + 256, y + 4, 74, 24, "entity", (e->erase_mask & ERASE_ENTITY) != 0)) toggle_erase(a, ERASE_ENTITY);
     if (ui_button(a, PX0 + 368, y + 4, 80, 24, "Noise N", e->noise_open)) toggle_noise(e);
 }
 
@@ -787,6 +873,32 @@ static void draw_info(App *a, int y)
     gfx_text(g, x, y + 2, buf, COL_TEXT);
     y += FONT_H + 8;
 
+    if (e->has_sel) {
+        int x0, y0, x1, y1;
+        sel_rect(e, &x0, &y0, &x1, &y1);
+        gfx_fill(g, x, y, w, 1, COL_DIM);
+        y += 4;
+        snprintf(buf, sizeof buf, "Selection %dx%d at (%d,%d)", x1 - x0 + 1, y1 - y0 + 1, x0, y0);
+        gfx_text(g, x, y + 2, buf, COL_ACCENT);
+        if (ui_button(a, x + w - 90, y, 90, 22, "Deselect", false)) e->has_sel = false;
+        y += 26;
+        gfx_text(g, x, y + 2, "from", COL_DIM);
+        if (e->sel_from >= 0 && e->sel_from != TERRAIN_NONE) {
+            PaletteEntry pe = { PAL_TERRAIN, e->sel_from };
+            draw_palette_icon(a, &pe, x + 46, y + 1, 20);
+        }
+        if (ui_button(a, x + 70, y, 80, 22, from_name(e->sel_from), false))
+            e->sel_from = e->sel_from == TERRAIN_ANY ? TERRAIN_NONE : TERRAIN_ANY; /* click cycles any/none */
+        gfx_text(g, x + 158, y + 2, "to", COL_DIM);
+        const PaletteEntry *to = &e->palette[e->last_brush];
+        draw_palette_icon(a, to, x + 184, y + 1, 20);
+        gfx_text(g, x + 210, y + 2, to->kind == PAL_TERRAIN ? TERRAIN_DEFS[to->id].id : "?", COL_TEXT);
+        y += 26;
+        if (ui_button(a, x, y, 120, 22, "Apply (A)", false)) sel_apply(a, false);
+        if (ui_button(a, x + 126, y, 130, 22, "Erase (Del)", false)) sel_apply(a, true);
+        y += 30;
+    }
+
     gfx_fill(g, x, y, w, 1, COL_DIM);
     y += 6;
     const Region *r = a->region;
@@ -825,8 +937,8 @@ static void draw_help(App *a)
 {
     static const char *lines[] = {
         "Drag paint  Shift+click fill  R-click pick",
-        "X eraser  N noise  B/C/F/E layers  : command",
-        "Ctrl+Z undo  Ctrl+S save  Tab ASCII  P play",
+        "X eraser  R select  N noise  B/C/F/E layers",
+        ": command  Ctrl+Z undo  Ctrl+S save  P play",
     };
     int y = GFX_H - 50 - (int)ARRAY_LEN(lines) * FONT_H;
     for (size_t i = 0; i < ARRAY_LEN(lines); i++, y += FONT_H) gfx_text(&a->gfx, PX0, y, lines[i], COL_DIM);
@@ -840,13 +952,22 @@ void editor_draw(App *a)
     map_view_draw(g, a->region, &v);
 
     /* brush footprint preview */
-    if (e->hover_x >= 0) {
+    if (e->hover_x >= 0 && e->palette[e->selected].kind != PAL_SELECT) {
         const PaletteEntry *p = &e->palette[e->selected];
         int r = p->kind == PAL_ENTITY ? 0 : e->brush_radius;
         int x0 = SDL_max(0, e->hover_x - r), y0 = SDL_max(0, e->hover_y - r);
         int x1 = SDL_min(REGION_W - 1, e->hover_x + r), y1 = SDL_min(REGION_H - 1, e->hover_y + r);
         gfx_outline(g, x0 * MAP_PX, y0 * MAP_PX, (x1 - x0 + 1) * MAP_PX, (y1 - y0 + 1) * MAP_PX,
                     p->kind == PAL_ERASER ? COL_WARN : COL_ACCENT);
+    }
+
+    if (e->has_sel) {
+        int x0, y0, x1, y1;
+        sel_rect(e, &x0, &y0, &x1, &y1);
+        int sx = x0 * MAP_PX, sy = y0 * MAP_PX, sw = (x1 - x0 + 1) * MAP_PX, sh = (y1 - y0 + 1) * MAP_PX;
+        gfx_fill(g, sx, sy, sw, sh, (SDL_Color){ 250, 200, 70, 40 });
+        gfx_outline(g, sx, sy, sw, sh, (SDL_Color){ 0, 0, 0, 255 });
+        gfx_outline(g, sx + 1, sy + 1, sw - 2, sh - 2, COL_ACCENT);
     }
 
     gfx_fill(g, PANEL_X, 0, PANEL_W, GFX_H, COL_PANEL);

@@ -114,5 +114,19 @@ for _, wx, wy in wolves:
     assert sum(1 for _, dx, dy in deer if abs(dx - wx) <= 10 and abs(dy - wy) <= 10) >= 2
 PY
 
+# walkability: water/trees/boulders passable; lava, walls, fences, locked doors, closed gates not
+printf 'terrain 0 0 water\nterrain 1 0 tree\nterrain 2 0 boulder\nterrain 3 0 lava\nterrain 4 0 stone_wall\nterrain 5 0 fence\nterrain 6 0 door_locked\nterrain 7 0 gate\nterrain 8 0 gate_open\nterrain 9 0 cobblestone\n' > "$TMP/w.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/w.txt" --out "$TMP/w.o" 2>/dev/null
+$BIN --region "$TMP/w.o" --walkmap 2>/dev/null | head -1 | cut -c1-10 | grep -q '^\.\.\.#####\.\.' && ok "walkability rules (water/tree/boulder/gate_open/cobble pass; lava/wall/fence/locked/gate block)" || bad "walkability rules"
+
+# rectangle replace: from->to on one layer, any/none, to=none deletes, cascade
+printf 'rect 0 0 9 9 tree\nreplace 0 0 4 9 tree pine\nreplace 0 0 9 9 grass snow\nreplace 0 0 2 2 pine none\n' > "$TMP/rp.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/rp.txt" --out "$TMP/rp.o" 2>/dev/null
+$BIN --region "$TMP/rp.o" --print 2>/dev/null > "$TMP/rpp.txt"
+sed -n '1p' "$TMP/rpp.txt" | grep -q '^]]]PP]]]]],' && sed -n '5p' "$TMP/rpp.txt" | grep -q '^PPPPP]]]]],' \
+  && ok "replace swaps types in a rectangle (cascade removes trees on snow, keeps pines)" || bad "replace rect"
+printf 'replace 0 0 9 9 any none\n' > "$TMP/rp2.txt"
+$BIN --region "$TMP/rp.o" --apply "$TMP/rp2.txt" --out "$TMP/rp2.o" 2>"$TMP/rp2e.txt"; [ $? -eq 2 ] && ok "replace any->none rejected with guidance" || bad "replace any->none"
+
 [ $fail -eq 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
 exit $fail

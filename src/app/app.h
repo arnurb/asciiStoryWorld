@@ -21,7 +21,7 @@
 
 typedef enum { MODE_EDITOR, MODE_PLAY } AppMode;
 
-typedef enum { PAL_TERRAIN, PAL_ENTITY, PAL_ERASER } PaletteKind;
+typedef enum { PAL_TERRAIN, PAL_ENTITY, PAL_ERASER, PAL_SELECT } PaletteKind;
 typedef struct { PaletteKind kind; int id; } PaletteEntry;
 
 /* Editable band list for a noise tool. Rows are in band order (low -> high). */
@@ -52,6 +52,12 @@ typedef struct {
     int mouse_x, mouse_y;
 
     unsigned erase_mask;   /* ERASE_* layers the eraser clears */
+
+    /* rectangle selection (select tool); persists while other tools are used */
+    bool has_sel, sel_dragging;
+    int sel_x0, sel_y0, sel_x1, sel_y1;
+    int sel_from;          /* TERRAIN_ANY, TERRAIN_NONE or a type: what "Apply" replaces */
+    int last_brush;        /* palette index of the last terrain brush ("to" for Apply) */
 
     /* noise tools (N): one tab per terrain layer (TerrainLayer order) */
     bool noise_open;

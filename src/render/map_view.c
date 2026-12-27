@@ -38,7 +38,12 @@ static SDL_Color terrain_ascii_color(Gfx *g, const TerrainDef *t)
 
 static void draw_layer_tile(Gfx *g, const TerrainDef *t, int sx, int sy, int px, bool sprite)
 {
-    if (t->layer == LAYER_BASE || t->bg.a) gfx_fill(g, sx, sy, px, px, (SDL_Color){ t->bg.r, t->bg.g, t->bg.b, 255 });
+    SDL_Color c = { t->bg.r, t->bg.g, t->bg.b, 255 };
+    if (t->layer == LAYER_COVER && !t->bg.a) { /* transparent cover: coloured shape, base shows through */
+        if (t->sheet_col >= 0) gfx_sprite_tinted(g, t->sheet_col, t->sheet_row, sx, sy, px, c);
+        return;
+    }
+    if (t->layer == LAYER_BASE || t->bg.a) gfx_fill(g, sx, sy, px, px, c);
     if (sprite && t->sheet_col >= 0) gfx_sprite(g, t->sheet_col, t->sheet_row, sx, sy, px, 255);
 }
 
@@ -55,8 +60,8 @@ static void draw_terrain_cell(Gfx *g, const Region *r, const MapView *v, int rx,
     const TerrainDef *ft = (layers & SHOW_FEATURES) && terrain_is_feature(f) ? &TERRAIN_DEFS[f] : NULL;
 
     if (v->ascii) {
-        /* background tinted by the surface; glyph of the top-most layer */
-        const TerrainDef *surf = ct ? ct : b;
+        /* background tinted by the surface (opaque floors, else the base); glyph of the top-most layer */
+        const TerrainDef *surf = ct && ct->bg.a ? ct : b;
         gfx_fill(g, sx, sy, px, px, surf ? mix(ASCII_BG, rgb(surf->bg), 22) : ASCII_BG);
         if (under_entity) return;
         const TerrainDef *top = ft ? ft : ct ? ct : b;

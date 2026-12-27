@@ -24,6 +24,7 @@ make test                    # headless tests
 | right click | pick the tile/entity under the cursor |
 | `[` `]` | brush size |
 | `B` / `C` / `F` / `E` (or the Show buttons) | show/hide the base, cover, feature and entity layers |
+| `R` (or the dashed-box icon) | rectangle select: drag a box, choose a brush (the "to"), right-click a palette tile to set "from" (or click the from button for any/none), then **Apply** (`A`) to swap from→to on that layer, or **Erase** (`Del`) with the eraser's layer toggles. `Esc` deselects |
 | `X` (or the eraser icon) | eraser; the toggles next to it choose which layers it clears (cover / feature / entity, any combination) |
 | `N` | noise panel with **Base / Cover / Feature** tabs (ground, then grass/snow/moss, then trees/cacti/boulders — each only where allowed) and a **Creatures** tab that spawns wildlife by trophic level from `spawns.def` |
 | `Ctrl+Z` / `Ctrl+S` | undo / save |
@@ -37,6 +38,7 @@ make test                    # headless tests
 ```
 build/asciigame --dump-legend [--json]   # the shared symbol table (for LLM prompts)
 build/asciigame --print --region R.txt   # combined ASCII view of a region
+build/asciigame --walkmap --region R.txt # passability grid ('.' passable, '#' blocked)
 build/asciigame --apply CMDS.txt --region IN.txt --out OUT.txt   # run edit commands
 build/asciigame --screenshot out.bmp [--play] [--ascii] --region R.txt
 build/asciigame --check                  # validate the registry

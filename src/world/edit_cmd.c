@@ -212,6 +212,19 @@ bool edit_cmd_exec(Region *r, const char *line, char *err, size_t errcap)
         if (!layers) return set_err(err, errcap, "erase: layers must be a comma list of cover, feature, entity (or all)");
         return result(edit_erase(r, v[0], v[1], v[2], layers), cmd, err, errcap);
     }
+    if (strcmp(cmd, "replace") == 0) {
+        if (!want(&a, 7, "replace <x0> <y0> <x1> <y1> <from|any|none> <to|none>", err, errcap) || !ints(&a, 1, 4, v, err, errcap))
+            return false;
+        int from = strcmp(a.argv[5], "any") == 0 ? TERRAIN_ANY : terrain_parse(a.argv[5]);
+        int to = terrain_parse(a.argv[6]);
+        if (from == -1 && strcmp(a.argv[5], "any") != 0) return set_err(err, errcap, "replace: unknown terrain '%s'", a.argv[5]);
+        if (to < 0) return set_err(err, errcap, "replace: unknown terrain '%s'", a.argv[6]);
+        EditResult res = edit_replace_rect(r, v[0], v[1], v[2], v[3], from, to);
+        if (res == EDIT_ERR_BAD_ARG)
+            return set_err(err, errcap, "replace: 'from' and 'to' must be on the same layer (base/cover/feature); "
+                                        "the base can't be none; use clear to empty a layer");
+        return to != TERRAIN_NONE ? terrain_result(res, cmd, to, err, errcap) : result(res, cmd, err, errcap);
+    }
     if (strcmp(cmd, "clear") == 0) {
         if (!want(&a, 5, "clear <x0> <y0> <x1> <y1> [cover,feature,entity|all]", err, errcap) || !ints(&a, 1, 4, v, err, errcap))
             return false;

@@ -108,6 +108,35 @@ EditResult edit_fill_rect(Region *r, int x0, int y0, int x1, int y1, int terrain
     return area_result(placed, refused);
 }
 
+EditResult edit_replace_rect(Region *r, int x0, int y0, int x1, int y1, int from, int to)
+{
+    int layer = to != TERRAIN_NONE ? terrain_layer(to) : terrain_layer(from);
+    if (to != TERRAIN_NONE && !valid_paint(to)) return EDIT_ERR_UNKNOWN_TYPE;
+    if (from != TERRAIN_ANY && from != TERRAIN_NONE && !valid_paint(from)) return EDIT_ERR_UNKNOWN_TYPE;
+    if (layer < 0) return EDIT_ERR_BAD_ARG;                       /* e.g. any -> none: use clear */
+    if (from >= 0 && from != TERRAIN_NONE && terrain_layer(from) != layer) return EDIT_ERR_BAD_ARG;
+    if (to == TERRAIN_NONE && layer == LAYER_BASE) return EDIT_ERR_BAD_ARG; /* base can't be empty */
+    if (from == TERRAIN_NONE && layer == LAYER_BASE) return EDIT_ERR_BAD_ARG;
+    if (x0 > x1) { int t = x0; x0 = x1; x1 = t; }
+    if (y0 > y1) { int t = y0; y0 = y1; y1 = t; }
+    int placed = 0, refused = 0, in = 0;
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
+            if (!region_in_bounds(x, y)) continue;
+            in++;
+            int cur = layer == LAYER_BASE ? r->base[y][x] : layer == LAYER_COVER ? r->cover[y][x] : r->feature[y][x];
+            if (from != TERRAIN_ANY && cur != from) continue;
+            if (to == TERRAIN_NONE) {
+                if (layer == LAYER_COVER) r->cover[y][x] = TERRAIN_NONE; else r->feature[y][x] = TERRAIN_NONE;
+                region_fix_tile(r, x, y);
+                placed++;
+            } else if (put(r, x, y, to)) placed++;
+            else refused++;
+        }
+    if (!in) return EDIT_ERR_BOUNDS;
+    return refused && !placed ? EDIT_ERR_CONSTRAINT : EDIT_OK; /* nothing matching is not an error */
+}
+
 /* Does (x,y) match the start tile on `layer` and every layer below it? */
 static bool same_stack(const Region *r, int layer, int x, int y, int b, int c, int f)
 {

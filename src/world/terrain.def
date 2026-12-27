@@ -13,6 +13,9 @@
  * BASE(ID, glyph, "id", "Name", sheet_col, sheet_row, bg_r, bg_g, bg_b, flags, "description")
  *   Drawn as a solid colour plus an optional texture sprite (sheet_col -1 = none).
  * COVER(ID, glyph, "id", "Name", sheet_col, sheet_row, r, g, b, a, allowed_on, flags, "description")
+ *   a == 0: TRANSPARENT cover — the sprite's shape is drawn in colour (r,g,b)
+ *           over the base, so the base shows through the gaps (grass, snow...).
+ *   a > 0:  OPAQUE cover (flooring) — fills the tile with (r,g,b), then the sprite as-is.
  * FEATURE(ID, glyph, "id", "Name", sheet_col, sheet_row, r, g, b, a, allowed_on, flags, "description")
  *   Drawn as a sprite on top; a > 0 paints a fill colour first.
  *   allowed_on: COVER -> the BASES it may lie on; FEATURE -> the SURFACES
@@ -21,8 +24,9 @@
  *   Always enforced: nothing is placed where it isn't allowed, and when a
  *   lower layer changes, upper layers that no longer fit are removed.
  *
- * flags: T_WALK   passable (features/covers: only if what's below is passable,
- *                 unless T_SPAN, which makes the tile passable regardless — bridges)
+ * flags: T_WALK   passable. A tile is passable only if EVERY layer present is
+ *                 passable, unless a feature has T_SPAN (bridges over lava).
+ *                 Impassable: lava, walls, fences, closed/locked doors and gates.
  *        T_OPAQUE blocks sight
  *        T_WATER, T_HAZARD, T_DOOR  semantic tags for rules / the LLM
  *        T_SCATTER offered by the noise tools for this layer
@@ -32,37 +36,40 @@
  */
 
 /* ---------------- BASE layer ---------------- */
-BASE(DIRT,   '.', "dirt",   "Dirt",        2,  0,  104,  74,  50, T_WALK,   "Bare packed earth.")
-BASE(SAND,   ':', "sand",   "Sand",        1,  0,  186, 160, 104, T_WALK,   "Loose, pale sand.")
-BASE(STONE,  '0', "stone",  "Stone",       1,  0,  110, 108, 112, T_WALK,   "Hard bare rock.")
-BASE(WATER,  '~', "water",  "Water",       8,  5,   58, 168, 218, T_WATER,  "Clear water. Too deep to wade.")
-BASE(LAVA,   '{', "lava",   "Lava",        3,  0,  214,  84,  32, T_HAZARD, "Molten rock, glowing and deadly.")
-BASE(ICE,    '}', "ice",    "Ice",        -1,  0,  176, 214, 232, T_WALK,   "A slick sheet of ice.")
+BASE(DIRT,   '.', "dirt",   "Dirt",        2,  0,  104,  74,  50, T_WALK,            "Bare packed earth.")
+BASE(SAND,   ':', "sand",   "Sand",        1,  0,  186, 160, 104, T_WALK,            "Loose, pale sand.")
+BASE(STONE,  '0', "stone",  "Stone",       1,  0,  110, 108, 112, T_WALK,            "Hard bare rock.")
+BASE(WATER,  '~', "water",  "Water",       8,  5,   58, 168, 218, T_WALK | T_WATER,  "Clear water, shallow enough to wade through.")
+BASE(LAVA,   '{', "lava",   "Lava",        3,  0,  214,  84,  32, T_HAZARD,          "Molten rock, glowing and deadly.")
+BASE(ICE,    '}', "ice",    "Ice",        -1,  0,  176, 214, 232, T_WALK,            "A slick sheet of ice.")
 
 /* ---------------- COVER (upper) layer: lies on a BASE ---------------- */
-/*     ID       glyph  id             name           sprite   fill (rgba)        allowed_on (bases)                        flags               */
-COVER(GRASS,    ',',  "grass",       "Grass",        5,  0,   44,  74,  44, 255, ON(DIRT),                                 T_WALK | T_SCATTER, "Short meadow grass.")
-COVER(SNOW,     ']',  "snow",        "Snow",         1,  0,  232, 236, 244, 255, ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE), T_WALK | T_SCATTER, "A blanket of fresh snow.")
-COVER(GRAVEL,   '\'', "gravel",      "Gravel",       4,  0,  132, 120, 108, 255, ON(DIRT) | ON(SAND) | ON(STONE),          T_WALK | T_SCATTER, "Crunchy loose gravel.")
-COVER(MOSS,     'M',  "moss",        "Moss",         6,  0,   72,  98,  66, 255, ON(STONE) | ON(DIRT),                     T_WALK | T_SCATTER, "Soft green moss creeping over the ground.")
-COVER(SOIL,     ';',  "tilled_soil", "Tilled soil", 12,  6,   96,  66,  44, 255, ON(DIRT),                                 T_WALK,             "Furrowed earth ready for planting.")
+/*     ID       glyph  id             name           sprite   colour (a=0 tint / a>0 fill)  allowed_on (bases)                 flags               */
+COVER(GRASS,    ',',  "grass",       "Grass",        5,  0,   96, 196,  92,   0, ON(DIRT),                                 T_WALK | T_SCATTER, "Short meadow grass.")
+COVER(SNOW,     ']',  "snow",        "Snow",         3,  0,  238, 242, 250,   0, ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE), T_WALK | T_SCATTER, "Patches of fresh snow.")
+COVER(GRAVEL,   '\'', "gravel",      "Gravel",       4,  0,  158, 150, 142,   0, ON(DIRT) | ON(SAND) | ON(STONE),          T_WALK | T_SCATTER, "Crunchy loose gravel.")
+COVER(MOSS,     'M',  "moss",        "Moss",         6,  0,  146, 182, 104,   0, ON(STONE) | ON(DIRT),                     T_WALK | T_SCATTER, "Soft green moss creeping over the ground.")
+COVER(SOIL,     ';',  "tilled_soil", "Tilled soil", 12,  6,   70,  46,  30,   0, ON(DIRT),                                 T_WALK,             "Furrowed earth ready for planting.")
 COVER(FLOOR,    '_',  "floor",       "Wood floor",  16,  0,  120,  80,  50, 255, ON_LAND_BASE,                             T_WALK,             "Worn wooden floorboards.")
+COVER(COBBLE,   'Q',  "cobblestone", "Cobblestone", 17,  0,  128, 124, 122, 255, ON_LAND_BASE,                             T_WALK,             "A paved cobblestone floor.")
 
 /* ---------------- FEATURE layer: stands on the SURFACE ---------------- */
 /*       ID         glyph  id             name          sprite   fill (rgba)   allowed_on (surfaces)                        flags                   */
 FEATURE(TALLGRASS, '"',  "tall_grass",  "Tall grass",   7,  0,   0, 0, 0, 0,  ON(GRASS) | ON(DIRT),                       T_WALK | T_SCATTER,     "Waist-high grass that sways in the wind.")
 FEATURE(FLOWERS,   '*',  "flowers",     "Flowers",     45, 13,   0, 0, 0, 0,  ON(GRASS) | ON(DIRT) | ON(MOSS),            T_WALK | T_SCATTER,     "A patch of bright wildflowers.")
-FEATURE(TREE,      'T',  "tree",        "Tree",         4,  1,   0, 0, 0, 0,  ON(GRASS) | ON(DIRT) | ON(MOSS),            T_OPAQUE | T_SCATTER,   "A broad leafy tree.")
-FEATURE(PINE,      'P',  "pine",        "Pine tree",    0,  1,   0, 0, 0, 0,  ON(GRASS) | ON(DIRT) | ON(SNOW) | ON(MOSS), T_OPAQUE | T_SCATTER,   "A tall evergreen pine.")
-FEATURE(BUSH,      '&',  "bush",        "Berry bush",  20,  5,   0, 0, 0, 0,  ON(GRASS) | ON(DIRT),                       T_SCATTER,              "A dense bush dotted with berries.")
-FEATURE(DEADTREE,  'Y',  "dead_tree",   "Dead tree",    6,  2,   0, 0, 0, 0,  ON_GROUND,                                  T_OPAQUE | T_SCATTER,   "A leafless, withered tree.")
-FEATURE(CACTUS,    'V',  "cactus",      "Cactus",       6,  1,   0, 0, 0, 0,  ON(SAND),                                   T_SCATTER,              "A spiny cactus.")
+FEATURE(TREE,      'T',  "tree",        "Tree",         4,  1,   0, 0, 0, 0,  ON(GRASS) | ON(DIRT) | ON(MOSS),            T_WALK | T_OPAQUE | T_SCATTER, "A broad leafy tree.")
+FEATURE(PINE,      'P',  "pine",        "Pine tree",    0,  1,   0, 0, 0, 0,  ON(GRASS) | ON(DIRT) | ON(SNOW) | ON(MOSS), T_WALK | T_OPAQUE | T_SCATTER, "A tall evergreen pine.")
+FEATURE(BUSH,      '&',  "bush",        "Berry bush",  20,  5,   0, 0, 0, 0,  ON(GRASS) | ON(DIRT),                       T_WALK | T_SCATTER,     "A dense bush dotted with berries.")
+FEATURE(DEADTREE,  'Y',  "dead_tree",   "Dead tree",    6,  2,   0, 0, 0, 0,  ON_GROUND,                                  T_WALK | T_OPAQUE | T_SCATTER, "A leafless, withered tree.")
+FEATURE(CACTUS,    'V',  "cactus",      "Cactus",       6,  1,   0, 0, 0, 0,  ON(SAND),                                   T_WALK | T_SCATTER,     "A spiny cactus.")
 FEATURE(STONES,    'R',  "stones",      "Stones",      18,  3,   0, 0, 0, 0,  ON_GROUND,                                  T_WALK | T_SCATTER,     "A scatter of fist-sized stones.")
-FEATURE(BOULDER,   '^',  "boulder",     "Boulder",      5,  2,   0, 0, 0, 0,  ON_GROUND | ON(ICE),                        T_SCATTER,              "A heavy grey boulder.")
+FEATURE(BOULDER,   '^',  "boulder",     "Boulder",      5,  2,   0, 0, 0, 0,  ON_GROUND | ON(ICE),                        T_WALK | T_SCATTER,     "A heavy grey boulder you can clamber over.")
 FEATURE(WALL,      '#',  "stone_wall",  "Stone wall",  10, 17,  71, 45, 60, 255, ON_LAND_SURFACE,                         T_OPAQUE,               "A solid wall of fitted stone.")
 FEATURE(WOODWALL,  'W',  "wood_wall",   "Wood wall",    2,  3,  71, 45, 60, 255, ON_LAND_SURFACE,                         T_OPAQUE,               "A wall of rough timber planks.")
-FEATURE(DOOR,      '+',  "door",        "Door",         3,  3,  71, 45, 60, 255, ON_LAND_SURFACE,                         T_OPAQUE | T_DOOR,      "A closed wooden door.")
+FEATURE(DOOR,      '+',  "door",        "Door",         3,  3,  71, 45, 60, 255, ON_LAND_SURFACE,                         T_OPAQUE | T_DOOR,      "A closed wooden door. Opens when you walk into it.")
 FEATURE(DOOROPEN,  '/',  "door_open",   "Open door",    8,  9,  71, 45, 60, 255, ON_LAND_SURFACE,                         T_WALK | T_DOOR,        "An open doorway.")
 FEATURE(DOORLOCK,  'D',  "door_locked", "Locked door",  4,  9,  71, 45, 60, 255, ON_LAND_SURFACE,                         T_OPAQUE | T_DOOR,      "A sturdy door. It is locked.")
 FEATURE(FENCE,     '|',  "fence",       "Fence",        0,  3,   0, 0, 0, 0,  ON_LAND_SURFACE,                            0,                      "A low wooden fence.")
+FEATURE(GATE,      '[',  "gate",        "Gate",         1,  3,   0, 0, 0, 0,  ON_LAND_SURFACE,                            T_DOOR,                 "A closed wooden gate in a fence. Opens when you walk into it.")
+FEATURE(GATEOPEN,  '<',  "gate_open",   "Open gate",    4,  3,   0, 0, 0, 0,  ON_LAND_SURFACE,                            T_WALK | T_DOOR,        "An open fence gate.")
 FEATURE(BRIDGE,    '=',  "bridge",      "Bridge",      16,  5,   0, 0, 0, 0,  ON(WATER) | ON(LAVA),                       T_WALK | T_SPAN,        "Wooden planks spanning water or lava.")

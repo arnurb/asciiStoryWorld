@@ -8,7 +8,7 @@
 #define ON(b) (1u << TER_##b)
 #define ON_LAND_BASE (ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE))
 #define ON_GROUND (ON(DIRT) | ON(SAND) | ON(STONE) | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS))
-#define ON_LAND_SURFACE (ON_LAND_BASE | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS) | ON(SOIL) | ON(FLOOR))
+#define ON_LAND_SURFACE (ON_LAND_BASE | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS) | ON(SOIL) | ON(FLOOR) | ON(COBBLE))
 
 const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
 #define BASE(id, g, s, n, c, r, R, G, B, f, d) { g, s, n, LAYER_BASE, c, r, { R, G, B, 255 }, 0, f, d },

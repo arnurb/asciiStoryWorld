@@ -97,6 +97,15 @@ bool gfx_init(Gfx *g, const char *title, const char *asset_dir)
     if (!tiles || !font) return false;
     compute_sprite_colors(g, tiles);
     g->tiles = SDL_CreateTextureFromSurface(g->renderer, tiles);
+    SDL_LockSurface(tiles); /* turn the surface into a white silhouette mask */
+    for (int y = 0; y < tiles->h; y++) {
+        Uint8 *row = (Uint8 *)tiles->pixels + y * tiles->pitch;
+        for (int x = 0; x < tiles->w; x++)
+            if (row[x * 4 + 3]) row[x * 4] = row[x * 4 + 1] = row[x * 4 + 2] = 255;
+    }
+    SDL_UnlockSurface(tiles);
+    g->tiles_mask = SDL_CreateTextureFromSurface(g->renderer, tiles);
+    if (g->tiles_mask) SDL_SetTextureBlendMode(g->tiles_mask, SDL_BLENDMODE_BLEND);
     g->font = SDL_CreateTextureFromSurface(g->renderer, font);
     SDL_FreeSurface(tiles);
     SDL_FreeSurface(font);
@@ -112,6 +121,7 @@ bool gfx_init(Gfx *g, const char *title, const char *asset_dir)
 void gfx_shutdown(Gfx *g)
 {
     if (g->tiles) SDL_DestroyTexture(g->tiles);
+    if (g->tiles_mask) SDL_DestroyTexture(g->tiles_mask);
     if (g->font) SDL_DestroyTexture(g->font);
     if (g->renderer) SDL_DestroyRenderer(g->renderer);
     if (g->window) SDL_DestroyWindow(g->window);
@@ -155,6 +165,16 @@ void gfx_sprite(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha)
     SDL_Rect dst = { x, y, size, size };
     SDL_SetTextureAlphaMod(g->tiles, alpha);
     SDL_RenderCopy(g->renderer, g->tiles, &src, &dst);
+}
+
+void gfx_sprite_tinted(Gfx *g, int col, int row, int x, int y, int size, SDL_Color c)
+{
+    if (!g->tiles_mask) { gfx_sprite(g, col, row, x, y, size, c.a); return; }
+    SDL_Rect src = { col * SHEET_TILE, row * SHEET_TILE, SHEET_TILE, SHEET_TILE };
+    SDL_Rect dst = { x, y, size, size };
+    SDL_SetTextureColorMod(g->tiles_mask, c.r, c.g, c.b);
+    SDL_SetTextureAlphaMod(g->tiles_mask, c.a);
+    SDL_RenderCopy(g->renderer, g->tiles_mask, &src, &dst);
 }
 
 static const int OUTLINE_DIRS[8][2] = { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 } };

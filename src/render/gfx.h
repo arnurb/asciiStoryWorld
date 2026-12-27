@@ -19,6 +19,7 @@ typedef struct {
     SDL_Window *window;
     SDL_Renderer *renderer;
     SDL_Texture *tiles;
+    SDL_Texture *tiles_mask; /* every opaque pixel white: for tinted silhouettes */
     SDL_Texture *font;
     int sheet_cols, sheet_rows;
     SDL_Color *sprite_color; /* average colour per sheet cell (for ASCII view) */
@@ -43,6 +44,8 @@ void gfx_outline(Gfx *g, int x, int y, int w, int h, SDL_Color c);
 
 /* Draw sheet cell (col,row) into a size x size square. alpha 0..255. */
 void gfx_sprite(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha);
+/* Draw only the sprite's shape, filled with colour c (transparent elsewhere). */
+void gfx_sprite_tinted(Gfx *g, int col, int row, int x, int y, int size, SDL_Color c);
 /* Same, with a black outline (1 source pixel wide) so it reads on any background. */
 void gfx_sprite_outlined(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha);
 SDL_Color gfx_sprite_color(const Gfx *g, int col, int row);

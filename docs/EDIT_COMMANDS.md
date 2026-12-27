@@ -36,6 +36,7 @@ bridge → water/lava. They are always enforced:
 | `remove <x> <y>` | remove entity at tile |
 | `erase <x> <y> <radius> [layers]` | clear layers in a square; `layers` = comma list of `cover`, `feature`, `entity`, or `all` (default) |
 | `clear <x0> <y0> <x1> <y1> [layers]` | same over a rectangle |
+| `replace <x0> <y0> <x1> <y1> <from\|any\|none> <to\|none>` | on one layer, turn every `from` in the rectangle into `to` (`any` = every tile, `none` = empty tiles; `to=none` deletes, e.g. `replace 0 0 49 49 tree none`) |
 | `move <x0> <y0> <x1> <y1>` | move an entity |
 | `prop <x> <y> <key> <value>` | set entity property (`""` clears) |
 | `spawn <x> <y>` | set player start |
