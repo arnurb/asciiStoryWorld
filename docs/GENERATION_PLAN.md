@@ -21,8 +21,8 @@ they meet Programmer 1's standard of interest.
    interface (`exec` boundary), with a fixed evaluation set of prompts/seeds
    (narrative intents, neighbouring terrain, player-history snippets).
 2. Give it a **tool configuration** and a **prompt variant**; it generates regions.
-3. **Judge**: Claude scores each region against the rubric, combined with
-   automatic measures (`validate`: placement rules, reachability, lock/key
+3. **Judge**: Claude scores each region against the rubric **and its own
+   judgment of Programmer 1's intent**, combined with automatic measures (`validate`: placement rules, reachability, lock/key
    deadlocks; variety metrics: terrain entropy, openness, chokepoints, dead
    ends, distance of points of interest, similarity to previous regions).
 4. Systematically introduce / swap tool options and prompts until the model
@@ -30,6 +30,14 @@ they meet Programmer 1's standard of interest.
    paper result: expressive range vs. tool authority).
 5. **Calibration**: Programmer 1 blind-scores a sample before the judge is
    trusted, and spot-checks during the search.
+6. **Judge agency**: the rubric is a floor, not a ceiling. The smaller model
+   will fail in ways the reference layouts never did (valid but incoherent,
+   repetitive, illogical placements, narratively unhelpful, ...). The judge
+   reasons from the *principles* behind Programmer 1's critiques, not only
+   the literal criteria, and may reject a region for an unlisted reason. Each
+   such verdict states the inferred principle, is logged as a **proposed**
+   criterion, and is confirmed or overruled by Programmer 1 at the next
+   review; confirmed ones join the rubric.
    Known risk: judge self-preference for Claude-like layouts; mitigated by the
    explicit rubric + automatic metrics + human spot checks.
 
