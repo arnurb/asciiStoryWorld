@@ -1,53 +1,54 @@
-# The Hollow Crypt — a dungeon dug into rock: entrance hall, corridors,
-# cells, crypt, library, armoury, flooded chamber, locked vault, boss shrine.
+# The Hollow Crypt — rooms cut into rock: entrance hall, round ossuary,
+# cells, library, armoury, flooded chamber, pillared shrine; corridors;
+# remains of earlier adventurers.
 meta name The Hollow Crypt
 meta biome dungeon
-meta description Torchlit halls cut into the rock beneath an old abbey. Something waits in the shrine.
+meta description Torchlit halls cut into the rock beneath an old abbey. Something waits in the pillared shrine.
 rect 0 0 49 49 stone
 rect 0 0 49 49 rock_wall
-# rooms (carve rock, lay flagstones)
 clear 20 40 29 48 feature
 rect 20 40 29 48 stone_floor
-clear 21 26 28 34 feature
-rect 21 26 28 34 stone_floor
+building circle:24,30,5 walls=stone_wall floor=tile_floor door=s windows=0
 clear 3 30 12 40 feature
 rect 3 30 12 40 stone_floor
 clear 37 30 46 40 feature
-rect 37 30 46 40 stone_floor
+rect 37 30 46 40 brick_floor
 clear 4 4 15 14 feature
-rect 4 4 15 14 stone_floor
+rect 4 4 15 14 carpet
 clear 34 4 45 14 feature
-blob 39 9 5 water jitter=0.2
-clear 19 3 30 13 feature
-rect 19 3 30 13 carpet
-# corridors
+blob 39 9 5 water jitter=0.3
+blob 39 9 3 deep_water jitter=0.3
+building 18 2 31 13 shape=T walls=stone_wall floor=stone_floor door=s windows=0 seed=9
+rect 24 3 25 12 carpet
+rows 21 4 21 11 pillar dir=v every=2
+rows 28 4 28 11 pillar dir=v every=2
 path 24,49 24,40 type=stone_floor width=2 clear
-path 24,40 24,34 type=stone_floor width=2 clear
-path 21,30 12,35 type=stone_floor width=1 clear
-path 28,30 37,35 type=stone_floor width=1 clear
-path 24,26 24,13 type=stone_floor width=2 clear
-path 19,8 15,8 type=stone_floor width=1 clear
-path 30,8 34,9 type=stone_floor width=1 clear
+path 24,40 24,36 type=stone_floor width=2 clear
+path 19,30 12,35 type=stone_floor width=1 clear
+path 29,30 37,35 type=stone_floor width=1 clear
+path 24,24 24,13 type=stone_floor width=2 clear
+path 18,8 15,8 type=stone_floor width=1 clear
+path 31,8 34,9 type=stone_floor width=1 clear
 path 8,30 8,14 type=stone_floor width=1 clear wobble=1
-# cells off the entrance hall
-building 13 41 19 47 walls=stone_wall floor=stone_floor door=e furnish=none
-building 30 41 36 47 walls=stone_wall floor=stone_floor door=w locked
-# room contents
-furnish 4 4 15 14 library
-furnish 37 30 46 40 smithy
-scatter grave 0.25 in=rect:4,31,11,39 spacing=1
-scatter torch 0.06 on=stone_floor spacing=4
+building 13 41 19 47 walls=stone_wall floor=straw door=e
+building 30 41 36 47 walls=stone_wall floor=straw door=w locked
+dress 4 4 15 14 bookshelf:8@wall table:1@center chair:2@near candelabra:1@corner
+dress 37 30 46 40 anvil:1@center barrel:2@corner crate:3@wall sword:2@any
+scatter grave 0.2 in=rect:4,31,11,39 spacing=1
+dress 20 26 28 34 skull:4@wall skeleton:2@any
+scatter torch 0.05 on=stone_floor spacing=4
 scatter mushrooms 0.05 on=stone
-place altar 24 5 name="Shrine of the Hollow King" text="An empty crown rests on the altar."
-place ghost 24 7 name="The Hollow King" dialogue="Return... what was taken." hook=mystery
-place candelabra 20 4
-place candelabra 29 4
+scatter blood 0.03 on=stone_floor
+scatter skeleton 0.004 on=stone_floor max=4
+place altar 24 4 name="Shrine of the Hollow King" text="An empty crown rests on the altar."
+place ghost 24 6 name="The Hollow King" dialogue="Return... what was taken." hook=mystery
+place candelabra 22 3
+place candelabra 27 3
 place chest 33 44 contains="gem,gem,key" locked=yes hook=explore
 place key 7 36 opens="33,44" hook=mystery
 place note 23 44 text="Abbey records: 'We sealed the crown below. God forgive us.'" hook=mystery
 place bat 40 6
 place slime 38 11
 place rat 9 34
-place rat 25 30
-place bone 16 44
 spawn 24 47
+connect

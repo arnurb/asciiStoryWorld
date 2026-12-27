@@ -1,28 +1,33 @@
-# Example worlds (round 2)
+# Example worlds (round 3)
 
 Ten 50×50 regions written as **edit-command scripts** (`*.cmds`) using only
-the engine's tools — exactly what a director model would emit. Build them
-with `sh tools/build_worlds.sh` (writes `*.txt` + a validation line each);
-explore with `./run.sh --region data/worlds/01_castle.txt` (P to play, T for
-the Tools panel, Tab for ASCII).
+the engine's tools — what a director model would emit. Build with
+`sh tools/build_worlds.sh`; explore with `./run.sh --region data/worlds/01_castle.txt`
+(P play, T tools, Tab ASCII).
 
-| # | World | Built with | Hooks |
-|---|---|---|---|
-| 01 | Ravenhold Castle — moat, curtain wall, 4 towers, keep (throne hall + quarters), barracks, smithy, kitchen garden, well | rect, frame, building×7, floorplan, scatter, blob, ring, line, path | king's missing daughter, smith trade, tower ledger |
-| 02 | Ashford — walled river city, street grid, gates, bridges, plaza, guildhall, temple, library, tavern | river, path×4, line (bridges), frame + gates, building×9, floorplan×2 | missing charter, river spirit, merchants |
-| 03 | The Hollow Crypt — rock-cut dungeon: hall, cells, crypt, library, armoury, flooded room, carpeted shrine | rect (rock), clear+rect rooms, path corridors, building cells, furnish, scatter | locked vault + key, the Hollow King |
-| 04 | Glowroot Caverns — CA caves, underground lake, moss/mushroom groves, crystal grotto, mine | cave, blob, cover_noise, scatter, building, path tunnels, populate | singing lake, foreman's log |
-| 05 | The Queen's Garden — axial walks, fountain, flower parterres, orchard, glasshouse with crops, labyrinth, pond | path, ring, blob, frame, scatter, building, maze, line | lost shears in the maze |
-| 06 | Greypeak Pass — cliff-ringed highlands, snowfields, pine slopes, alpine lake, pass road, hut | field + bands×4, scatter, path (clear), building, populate | wolves, the old mine |
-| 07 | Field of Ashen Banners — craters, trench + palisade, ruined fort, burned hamlet, siege camp, field hospital, graves | cover/feature_noise, blob, ring, path, line, ruin×4, building, floorplan, scatter | fallen captain's banner, surgeon's letters |
-| 08 | Barleywick — fenced crop fields, orchard, road of cottages (doors face the road), barn, well, pond | path, rect, scatter, frame + gate, building×5, floorplan, blob, ring | gossip, peddler, orchard |
-| 09 | Saltmere Harbor — sea (deep/shallow), beach, piers, lighthouse on a point, warehouses, tavern, fish market | rect, blob, line (piers), building, floorplan×2, path, scatter | crewless ship, lamp oil |
-| 10 | Temple of Ixa — oasis, statue-lined processional, outer court, side shrines, labyrinth sanctum | bands, blob, scatter (statues in lines), path, frame, building, maze (entrance far from the goal) | missing gem of the sun disc |
+Round 3 changes (from your review): footprints of any shape (L, T, U, cross,
+round, unions), interior `partition`s, explicit `dress` lists instead of
+furniture presets, `connect` for guaranteed reachability, `rows`, `mirror`,
+`edge` (plateau cliffs), hedges, brick/plaster/sandstone walls and floors,
+ash/embers/blood, skulls/skeletons/pillars/banners, a real statue, furniture
+variants.
 
-All ten validate: spawn reachable, 0 unreachable entities except the locked
-dungeon cell (intended).
+| # | World | Notable round-3 elements |
+|---|---|---|
+| 01 | Ravenhold Castle | round towers on the curtain wall, cross-shaped keep with pillared throne hall + partitions, brick L barracks, plaster chapel, kitchen garden in rows, busy courtyard, `connect` |
+| 02 | Ashford | plaster/brick/timber/stone houses, L/T/U/cross/round footprints, varied floors, market stalls, street lamps in rows, sandstone cross temple |
+| 03 | The Hollow Crypt | round ossuary, T-shaped pillared shrine, skulls/skeletons/blood, locked cell (intended) |
+| 04 | Glowroot Caverns | caves + mine with a partition, miners' bones |
+| 05 | The Queen's Garden | hedge parterres with flower rows mirrored across the axis, orchard grid, statue colonnade, organic hedge labyrinth |
+| 06 | Greypeak Pass | cliffs ring each elevation tier (`edge`), snow on top, ramps from `connect` and the pass road |
+| 07 | Field of Ashen Banners | burned hamlet on ash with embers, skeletons, skulls, blood, banners, graves in a grid |
+| 08 | Barleywick | L/T/round cottages in plaster/brick/timber, crops in rows, statue on the green |
+| 09 | Saltmere Harbor | round lighthouse, partitioned warehouses, L tavern, brick customs house, dressed quay |
+| 10 | Temple of Ixa | mirrored shrines, pillared processional, sandstone labyrinth |
 
-## Self-critique (judge pass before your review)
+All ten validate (only the dungeon's locked cell is unreachable, by design).
+
+## Earlier self-critique (round 2; most items now addressed)
 
 Fixed during this round (tool bugs found by building the worlds):
 * floorplan outer doors could open into an inner wall → doors now chosen after

@@ -10,6 +10,8 @@
 #include "registry.h"
 
 #define IMIN(a, b) ((a) < (b) ? (a) : (b))
+#define SDL_MIN_I(a, b) ((a) < (b) ? (a) : (b))
+#define SDL_MAX_I(a, b) ((a) > (b) ? (a) : (b))
 #define IMAX(a, b) ((a) > (b) ? (a) : (b))
 
 static float frand(uint32_t *s) { return (float)(rng_next(s) % 1000000u) / 1000000.0f; }
@@ -400,20 +402,18 @@ DoorSide gen_door_side_parse(const char *s)
     return (DoorSide)-1;
 }
 
-static const char *FURN_NAMES[FURN_COUNT] = { "none", "house", "tavern", "library", "smithy", "storage",
-                                              "barracks", "throne", "kitchen", "shrine", "auto" };
-FurnishPreset gen_furnish_parse(const char *s)
-{
-    for (int i = 0; i < FURN_COUNT; i++)
-        if (strcmp(s, FURN_NAMES[i]) == 0) return (FurnishPreset)i;
-    return (FurnishPreset)-1;
-}
-const char *gen_furnish_name(FurnishPreset p) { return p >= 0 && p < FURN_COUNT ? FURN_NAMES[p] : "?"; }
+char gen_last_error[160];
 
 static bool is_wallish(int f)
 {
-    return f == TER_WALL || f == TER_WOODWALL || f == TER_WALLBRK || f == TER_WOODBRK || f == TER_WINDOW ||
-           f == TER_WOODWIN || f == TER_CLIFF || f == TER_CAVEWALL || f == TER_FENCE;
+    switch (f) {
+    case TER_WALL: case TER_WOODWALL: case TER_WALLBRK: case TER_WOODBRK: case TER_WINDOW: case TER_WOODWIN:
+    case TER_CLIFF: case TER_CAVEWALL: case TER_FENCE: case TER_HEDGE: case TER_BRICKWALL: case TER_BRICKWIN:
+    case TER_PLASTER: case TER_PLASTWIN: case TER_SANDWALL: case TER_SANDWIN:
+        return true;
+    default:
+        return false;
+    }
 }
 
 static bool is_pathlike(const Region *r, int x, int y)
@@ -450,175 +450,208 @@ static float door_score(const Region *r, int x, int y, int nx, int ny, int x0, i
     return sc;
 }
 
-static void choose_door(const Region *r, int x0, int y0, int x1, int y1, DoorSide side, uint32_t *s, int *dx, int *dy)
+static int window_for(int wall)
 {
-    float best = -1e9f;
-    *dx = -1;
-    *dy = -1;
-    struct { DoorSide sd; int nx, ny; } sides[4] = { { DOOR_N, 0, -1 }, { DOOR_S, 0, 1 }, { DOOR_W, -1, 0 }, { DOOR_E, 1, 0 } };
-    for (int k = 0; k < 4; k++) {
-        if (side != DOOR_AUTO && side != sides[k].sd) continue;
-        int nx = sides[k].nx, ny = sides[k].ny;
-        if (ny) {
-            int y = ny < 0 ? y0 : y1;
-            for (int x = x0 + 1; x < x1; x++) {
-                float sc = door_score(r, x, y, nx, ny, x0, y0, x1, y1) + frand(s) * 0.5f;
-                if (sc > best) { best = sc; *dx = x; *dy = y; }
-            }
-        } else {
-            int x = nx < 0 ? x0 : x1;
-            for (int y = y0 + 1; y < y1; y++) {
-                float sc = door_score(r, x, y, nx, ny, x0, y0, x1, y1) + frand(s) * 0.5f;
-                if (sc > best) { best = sc; *dx = x; *dy = y; }
-            }
-        }
+    switch (wall) {
+    case TER_WOODWALL: return TER_WOODWIN;
+    case TER_BRICKWALL: return TER_BRICKWIN;
+    case TER_PLASTER: return TER_PLASTWIN;
+    case TER_SANDWALL: return TER_SANDWIN;
+    case TER_WALL: return TER_WINDOW;
+    default: return -1; /* hedges, fences ... have no windows */
     }
 }
 
-static int window_for(int wall) { return wall == TER_WOODWALL ? TER_WOODWIN : TER_WINDOW; }
-
-static void add_windows(Region *r, int x0, int y0, int x1, int y1, int wall, int n, int doorx, int doory, uint32_t *s)
+static void clear_mask_area(Region *r, bool in[REGION_H][REGION_W])
 {
-    for (int tries = 0; n > 0 && tries < 200; tries++) {
-        int side = irand(s, 0, 3), x, y;
-        if (side < 2) { x = irand(s, x0 + 1, x1 - 1); y = side ? y1 : y0; }
-        else { y = irand(s, y0 + 1, y1 - 1); x = side == 2 ? x0 : x1; }
-        if (abs(x - doorx) + abs(y - doory) <= 1 || r->feature[y][x] != wall) continue;
-        bool near = false; /* no two windows adjacent */
-        for (int k = -1; k <= 1; k += 2)
-            near |= (region_in_bounds(x + k, y) && r->feature[y][x + k] == window_for(wall)) ||
-                    (region_in_bounds(x, y + k) && r->feature[y + k][x] == window_for(wall));
-        if (near) continue;
-        r->feature[y][x] = TERRAIN_NONE;
-        edit_put(r, x, y, window_for(wall));
-        n--;
-    }
-}
-
-static void clear_rect(Region *r, int x0, int y0, int x1, int y1)
-{
-    for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++) {
-            if (!region_in_bounds(x, y)) continue;
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++) {
+            if (!in[y][x]) continue;
             r->feature[y][x] = TERRAIN_NONE;
-            int e;
-            while ((e = region_entity_at(r, x, y)) >= 0) edit_remove_entity_at(r, x, y);
+            while (region_entity_at(r, x, y) >= 0) edit_remove_entity_at(r, x, y);
         }
 }
 
-EditResult gen_building(Region *r, int x0, int y0, int x1, int y1, int wall, int floor, DoorSide door, bool locked,
-                        int windows, FurnishPreset furnish, uint32_t seed, int *door_x, int *door_y)
+/* ---- footprints ------------------------------------------------------------ */
+void gen_shape_preset(GenShape *out, int *n, int x0, int y0, int x1, int y1, const char *preset, uint32_t seed)
 {
     order_rect(&x0, &y0, &x1, &y1);
-    if (x1 - x0 < 2 || y1 - y0 < 2) return EDIT_ERR_BAD_ARG;
     uint32_t s = seed_init(seed);
+    int w = x1 - x0, h = y1 - y0, xm = x0 + w / 2, ym = y0 + h / 2;
+    int rot = irand(&s, 0, 3);
+    *n = 0;
+#define RECT(a, b, c, d) out[(*n)++] = (GenShape){ 0, a, b, c, d, 0, 0, 0 }
+    if (strcmp(preset, "L") == 0) {
+        int sx = x0 + SDL_MAX_I(4, (w * 5) / 9), sy = y0 + SDL_MAX_I(4, (h * 4) / 9); /* arms >= 4 wide: room inside */
+        switch (rot) {
+        case 0: RECT(x0, y0, x1, sy); RECT(x0, y0, sx, y1); break;
+        case 1: RECT(x0, y0, x1, sy); RECT(x1 - (sx - x0), y0, x1, y1); break;
+        case 2: RECT(x0, y1 - (sy - y0), x1, y1); RECT(x0, y0, sx, y1); break;
+        default: RECT(x0, y1 - (sy - y0), x1, y1); RECT(x1 - (sx - x0), y0, x1, y1); break;
+        }
+    } else if (strcmp(preset, "T") == 0) {
+        int t = SDL_MAX_I(4, h * 4 / 9), a = SDL_MAX_I(2, w / 5);
+        if (rot % 2 == 0) { RECT(x0, rot ? y1 - t : y0, x1, rot ? y1 : y0 + t); RECT(xm - a, y0, xm + a, y1); }
+        else { int tt = SDL_MAX_I(4, w * 4 / 9), aa = SDL_MAX_I(2, h / 5);
+               RECT(rot == 1 ? x0 : x1 - tt, y0, rot == 1 ? x0 + tt : x1, y1); RECT(x0, ym - aa, x1, ym + aa); }
+    } else if (strcmp(preset, "U") == 0) {
+        int t = SDL_MAX_I(4, SDL_MIN_I(w, h) / 3);
+        RECT(x0, y0, x0 + t, y1); RECT(x1 - t, y0, x1, y1);
+        if (rot % 2) RECT(x0, y0, x1, y0 + t); else RECT(x0, y1 - t, x1, y1);
+    } else if (strcmp(preset, "cross") == 0) {
+        int a = SDL_MAX_I(2, w / 5), b = SDL_MAX_I(2, h / 5);
+        RECT(x0, ym - b, x1, ym + b); RECT(xm - a, y0, xm + a, y1);
+    } else if (strcmp(preset, "round") == 0) {
+        out[(*n)++] = (GenShape){ 1, 0, 0, 0, 0, xm, ym, SDL_MIN_I(w, h) / 2 };
+    } else {
+        RECT(x0, y0, x1, y1);
+    }
+#undef RECT
+}
+
+static void shape_mask(const GenShape *sh, int n, bool in[REGION_H][REGION_W], int *bx0, int *by0, int *bx1, int *by1)
+{
+    memset(in, 0, sizeof(bool) * REGION_H * REGION_W);
+    *bx0 = REGION_W; *by0 = REGION_H; *bx1 = -1; *by1 = -1;
+    for (int i = 0; i < n; i++)
+        for (int y = 0; y < REGION_H; y++)
+            for (int x = 0; x < REGION_W; x++) {
+                const GenShape *g = &sh[i];
+                bool hit = g->kind == 0 ? (x >= SDL_MIN_I(g->x0, g->x1) && x <= SDL_MAX_I(g->x0, g->x1) &&
+                                           y >= SDL_MIN_I(g->y0, g->y1) && y <= SDL_MAX_I(g->y0, g->y1))
+                                        : ((x - g->cx) * (x - g->cx) + (y - g->cy) * (y - g->cy) <= g->r * g->r + g->r);
+                if (!hit) continue;
+                in[y][x] = true;
+                if (x < *bx0) *bx0 = x;
+                if (y < *by0) *by0 = y;
+                if (x > *bx1) *bx1 = x;
+                if (y > *by1) *by1 = y;
+            }
+}
+
+static bool mask_at(bool in[REGION_H][REGION_W], int x, int y) { return region_in_bounds(x, y) && in[y][x]; }
+
+EditResult gen_building_shapes(Region *r, const GenShape *shapes, int n, int wall, int floor, DoorSide door,
+                               bool locked, int windows, uint32_t seed, int *door_x, int *door_y)
+{
+    static bool in[REGION_H][REGION_W], per[REGION_H][REGION_W];
+    int bx0, by0, bx1, by1;
+    shape_mask(shapes, n, in, &bx0, &by0, &bx1, &by1);
+    if (bx1 < 0) return EDIT_ERR_BOUNDS;
+    uint32_t s = seed_init(seed);
+    gen_last_error[0] = '\0';
+    /* perimeter = footprint tiles touching the outside (8-neighbourhood -> closed corners) */
+    int interior = 0;
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++) {
+            per[y][x] = false;
+            if (!in[y][x]) continue;
+            for (int dy = -1; dy <= 1 && !per[y][x]; dy++)
+                for (int dx = -1; dx <= 1 && !per[y][x]; dx++)
+                    if (!mask_at(in, x + dx, y + dy)) per[y][x] = true;
+            interior += !per[y][x];
+        }
+    if (!interior) return EDIT_ERR_BAD_ARG;
+    clear_mask_area(r, in);
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++)
+            if (in[y][x] && floor >= 0) edit_put(r, x, y, floor);
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++)
+            if (per[y][x] && !edit_put(r, x, y, wall) && !gen_last_error[0])
+                snprintf(gen_last_error, sizeof gen_last_error,
+                         "a wall could not stand at %d,%d (%s): move or shrink the footprint", x, y,
+                         TERRAIN_DEFS[region_surface(r, x, y)].id);
+    /* door: perimeter tile with interior on one side, outside on the opposite side */
+    static const struct { DoorSide sd; int nx, ny; } SIDES[4] = { { DOOR_N, 0, -1 }, { DOOR_S, 0, 1 }, { DOOR_W, -1, 0 }, { DOOR_E, 1, 0 } };
+    float best = -1e9f;
     int dx = -1, dy = -1;
-    clear_rect(r, x0, y0, x1, y1);
-    for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++)
-            if (region_in_bounds(x, y) && floor >= 0) edit_put(r, x, y, floor);
-    gen_frame(r, x0, y0, x1, y1, wall);
-    if (door != DOOR_NONE) choose_door(r, x0, y0, x1, y1, door, &s, &dx, &dy); /* scores the outside + inside */
+    if (door != DOOR_NONE)
+        for (int y = by0; y <= by1; y++)
+            for (int x = bx0; x <= bx1; x++) {
+                if (!per[y][x]) continue;
+                for (int k = 0; k < 4; k++) {
+                    if (door != DOOR_AUTO && door != SIDES[k].sd) continue;
+                    int nx = SIDES[k].nx, ny = SIDES[k].ny;
+                    if (mask_at(in, x + nx, y + ny) || !mask_at(in, x - nx, y - ny) || per[y - ny][x - nx]) continue;
+                    float sc = door_score(r, x, y, nx, ny, bx0, by0, bx1, by1) + frand(&s) * 0.5f;
+                    if (sc > best) { best = sc; dx = x; dy = y; }
+                }
+            }
     if (dx >= 0) {
         r->feature[dy][dx] = TERRAIN_NONE;
         edit_put(r, dx, dy, locked ? TER_DOORLOCK : TER_DOOR);
     }
-    add_windows(r, x0, y0, x1, y1, wall, windows, dx, dy, &s);
-    if (furnish != FURN_NONE) gen_furnish(r, x0 + 1, y0 + 1, x1 - 1, y1 - 1, furnish, rng_next(&s));
+    /* windows: straight wall runs facing outside, not next to the door or each other */
+    int win = window_for(wall);
+    for (int tries = 0; win >= 0 && windows > 0 && tries < 400; tries++) {
+        int x = irand(&s, bx0, bx1), y = irand(&s, by0, by1);
+        if (!per[y][x] || r->feature[y][x] != wall || abs(x - dx) + abs(y - dy) <= 1) continue;
+        bool horiz = mask_at(per, x - 1, y) && mask_at(per, x + 1, y);
+        bool vert = mask_at(per, x, y - 1) && mask_at(per, x, y + 1);
+        if (horiz == vert) continue; /* corners and junctions */
+        bool open_out = horiz ? (!mask_at(in, x, y - 1) || !mask_at(in, x, y + 1)) : (!mask_at(in, x - 1, y) || !mask_at(in, x + 1, y));
+        bool near = false;
+        for (int k = -1; k <= 1; k += 2)
+            near |= (region_in_bounds(x + k, y) && r->feature[y][x + k] == win) || (region_in_bounds(x, y + k) && r->feature[y + k][x] == win);
+        if (!open_out || near) continue;
+        r->feature[y][x] = TERRAIN_NONE;
+        edit_put(r, x, y, win);
+        windows--;
+    }
     if (door_x) *door_x = dx;
     if (door_y) *door_y = dy;
+    return gen_last_error[0] ? EDIT_ERR_CONSTRAINT : EDIT_OK;
+}
+
+EditResult gen_building(Region *r, int x0, int y0, int x1, int y1, int wall, int floor, DoorSide door, bool locked,
+                        int windows, uint32_t seed, int *door_x, int *door_y)
+{
+    GenShape sh = { 0, x0, y0, x1, y1, 0, 0, 0 };
+    return gen_building_shapes(r, &sh, 1, wall, floor, door, locked, windows, seed, door_x, door_y);
+}
+
+/* ---- partitions --------------------------------------------------------------- */
+EditResult gen_partition(Region *r, int x0, int y0, int x1, int y1, int wall, int doors, uint32_t seed)
+{
+    uint32_t s = seed_init(seed);
+    static int px[128], py[128];
+    int n = 0;
+    /* 4-connected line so the wall has no diagonal leaks */
+    int x = x0, y = y0, dxs = x1 > x0 ? 1 : -1, dys = y1 > y0 ? 1 : -1;
+    int ax = abs(x1 - x0), ay = abs(y1 - y0), err = ax - ay;
+    while (n < 128) {
+        px[n] = x; py[n] = y; n++;
+        if (x == x1 && y == y1) break;
+        if (2 * err > -ay) { err -= ay; x += dxs; }
+        else { err += ax; y += dys; }
+    }
+    for (int i = 0; i < n; i++)
+        if (region_in_bounds(px[i], py[i]) && !is_wallish(r->feature[py[i]][px[i]])) {
+            while (region_entity_at(r, px[i], py[i]) >= 0) edit_remove_entity_at(r, px[i], py[i]);
+            r->feature[py[i]][px[i]] = TERRAIN_NONE;
+            edit_put(r, px[i], py[i], wall);
+        }
+    for (int d = 0; d < doors; d++) { /* a door where both sides are open floor */
+        int cand[128], nc = 0;
+        for (int i = 1; i + 1 < n; i++) {
+            int cx = px[i], cy = py[i];
+            if (!region_in_bounds(cx, cy) || r->feature[cy][cx] != wall) continue;
+            bool lr = region_in_bounds(cx - 1, cy) && region_in_bounds(cx + 1, cy) && region_walkable(r, cx - 1, cy) &&
+                      region_walkable(r, cx + 1, cy) && !is_wallish(r->feature[cy][cx - 1]) && !is_wallish(r->feature[cy][cx + 1]);
+            bool ud = region_in_bounds(cx, cy - 1) && region_in_bounds(cx, cy + 1) && region_walkable(r, cx, cy - 1) &&
+                      region_walkable(r, cx, cy + 1) && !is_wallish(r->feature[cy - 1][cx]) && !is_wallish(r->feature[cy + 1][cx]);
+            if (lr != ud) cand[nc++] = i;
+        }
+        if (!nc) break;
+        int i = cand[irand(&s, 0, nc - 1)];
+        r->feature[py[i]][px[i]] = TERRAIN_NONE;
+        edit_put(r, px[i], py[i], TER_DOOR);
+    }
     return EDIT_OK;
 }
 
-/* ---- floorplan (binary space partition) --------------------------------- */
-typedef struct { int x0, y0, x1, y1; } Rect;
-typedef struct { bool vertical; int pos, a, b; } Split; /* wall line at pos, spanning a..b */
-
-static void bsp(Rect rc, int min_room, uint32_t *s, Rect *rooms, int *nr, Split *splits, int *ns, int depth)
-{
-    int w = rc.x1 - rc.x0, h = rc.y1 - rc.y0; /* wall-to-wall distances */
-    bool can_v = w >= 2 * min_room + 2, can_h = h >= 2 * min_room + 2;
-    if ((!can_v && !can_h) || *nr >= 30 || (depth > 1 && frand(s) < 0.12f)) {
-        rooms[(*nr)++] = rc;
-        return;
-    }
-    bool vertical = can_v && (!can_h || w > h || (w == h && frand(s) < 0.5f));
-    if (vertical) {
-        int p = irand(s, rc.x0 + min_room + 1, rc.x1 - min_room - 1);
-        splits[(*ns)++] = (Split){ true, p, rc.y0, rc.y1 };
-        bsp((Rect){ rc.x0, rc.y0, p, rc.y1 }, min_room, s, rooms, nr, splits, ns, depth + 1);
-        bsp((Rect){ p, rc.y0, rc.x1, rc.y1 }, min_room, s, rooms, nr, splits, ns, depth + 1);
-    } else {
-        int p = irand(s, rc.y0 + min_room + 1, rc.y1 - min_room - 1);
-        splits[(*ns)++] = (Split){ false, p, rc.x0, rc.x1 };
-        bsp((Rect){ rc.x0, rc.y0, rc.x1, p }, min_room, s, rooms, nr, splits, ns, depth + 1);
-        bsp((Rect){ rc.x0, p, rc.x1, rc.y1 }, min_room, s, rooms, nr, splits, ns, depth + 1);
-    }
-}
-
-int gen_floorplan(Region *r, int x0, int y0, int x1, int y1, int wall, int floor, int min_room, DoorSide door,
-                  FurnishPreset furnish, uint32_t seed)
-{
-    order_rect(&x0, &y0, &x1, &y1);
-    if (min_room < 2) min_room = 2;
-    if (x1 - x0 < 4 || y1 - y0 < 4) return 0;
-    uint32_t s = seed_init(seed);
-    int odx = -1, ody = -1;
-    clear_rect(r, x0, y0, x1, y1);
-    for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++)
-            if (region_in_bounds(x, y) && floor >= 0) edit_put(r, x, y, floor);
-    gen_frame(r, x0, y0, x1, y1, wall);
-    static Rect rooms[32];
-    static Split splits[32];
-    int nr = 0, ns = 0;
-    bsp((Rect){ x0, y0, x1, y1 }, min_room, &s, rooms, &nr, splits, &ns, 0);
-    for (int i = 0; i < ns; i++) { /* draw all partition walls first */
-        Split sp = splits[i];
-        for (int k = sp.a; k <= sp.b; k++) {
-            int x = sp.vertical ? sp.pos : k, y = sp.vertical ? k : sp.pos;
-            if (region_in_bounds(x, y)) edit_put(r, x, y, wall);
-        }
-    }
-    for (int i = 0; i < ns; i++) { /* then one door per split where both sides are open floor */
-        Split sp = splits[i];
-        int cand[64], nc = 0;
-        for (int k = sp.a + 1; k < sp.b && nc < 64; k++) {
-            int x = sp.vertical ? sp.pos : k, y = sp.vertical ? k : sp.pos;
-            int ax = sp.vertical ? x - 1 : x, ay = sp.vertical ? y : y - 1;
-            int bx = sp.vertical ? x + 1 : x, by = sp.vertical ? y : y + 1;
-            if (!region_in_bounds(ax, ay) || !region_in_bounds(bx, by)) continue;
-            if (is_wallish(r->feature[ay][ax]) || is_wallish(r->feature[by][bx])) continue;
-            cand[nc++] = k;
-        }
-        if (!nc) continue;
-        int k = cand[irand(&s, 0, nc - 1)];
-        int x = sp.vertical ? sp.pos : k, y = sp.vertical ? k : sp.pos;
-        r->feature[y][x] = TERRAIN_NONE;
-        edit_put(r, x, y, frand(&s) < 0.5f ? TER_DOOROPEN : TER_DOOR);
-    }
-    if (door != DOOR_NONE) choose_door(r, x0, y0, x1, y1, door, &s, &odx, &ody); /* after inner walls exist */
-    if (odx >= 0) {
-        r->feature[ody][odx] = TERRAIN_NONE;
-        edit_put(r, odx, ody, TER_DOOR);
-    }
-    add_windows(r, x0, y0, x1, y1, wall, (x1 - x0 + y1 - y0) / 6, odx, ody, &s);
-    if (furnish != FURN_NONE) {
-        int big = 0; /* the largest room gets the "main" preset */
-        for (int i = 1; i < nr; i++)
-            if ((rooms[i].x1 - rooms[i].x0) * (rooms[i].y1 - rooms[i].y0) >
-                (rooms[big].x1 - rooms[big].x0) * (rooms[big].y1 - rooms[big].y0)) big = i;
-        static const FurnishPreset small_rooms[] = { FURN_HOUSE, FURN_STORAGE, FURN_LIBRARY, FURN_KITCHEN, FURN_BARRACKS };
-        for (int i = 0; i < nr; i++) {
-            FurnishPreset p = furnish;
-            if (furnish == FURN_AUTO) p = i == big ? FURN_TAVERN : small_rooms[irand(&s, 0, 4)];
-            gen_furnish(r, rooms[i].x0 + 1, rooms[i].y0 + 1, rooms[i].x1 - 1, rooms[i].y1 - 1, p, rng_next(&s));
-        }
-    }
-    return nr;
-}
-
-/* ---- furnishing --------------------------------------------------------- */
+/* ---- dressing (decoration placement) ------------------------------------------ */
 static bool near_door(const Region *r, int x, int y)
 {
     static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
@@ -631,25 +664,24 @@ static bool near_door(const Region *r, int x, int y)
     return false;
 }
 
-static bool against_wall(const Region *r, int x, int y)
+static int wall_neighbours(const Region *r, int x, int y)
 {
     static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+    int n = 0;
     for (int i = 0; i < 4; i++) {
         int nx = x + D[i][0], ny = y + D[i][1];
-        if (region_in_bounds(nx, ny) && is_wallish(r->feature[ny][nx])) return true;
+        if (region_in_bounds(nx, ny) && is_wallish(r->feature[ny][nx])) n++;
     }
-    return false;
+    return n;
 }
 
 static bool free_tile(const Region *r, int x, int y)
 {
-    return region_in_bounds(x, y) && region_walkable(r, x, y) && region_entity_at(r, x, y) < 0 && !near_door(r, x, y) &&
+    return region_in_bounds(x, y) && region_passable(r, x, y) && region_entity_at(r, x, y) < 0 && !near_door(r, x, y) &&
            !(x == r->spawn_x && y == r->spawn_y);
 }
 
-/* Is the free floor inside the rectangle still one connected area? (Doors
- * sit on the walls around it and their neighbours are kept free, so this
- * keeps every door reachable from every other.) */
+/* Is the free floor inside the rectangle still one connected area? */
 static bool room_connected(const Region *r, int x0, int y0, int x1, int y1)
 {
     static bool seen[REGION_H][REGION_W];
@@ -657,8 +689,9 @@ static bool room_connected(const Region *r, int x0, int y0, int x1, int y1)
     int total = 0, qh = 0, qt = 0;
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++) {
+            if (!region_in_bounds(x, y)) continue;
             seen[y][x] = false;
-            if (region_in_bounds(x, y) && region_passable(r, x, y)) {
+            if (region_passable(r, x, y)) {
                 if (!total) { q[qt][0] = (int16_t)x; q[qt][1] = (int16_t)y; qt++; seen[y][x] = true; }
                 total++;
             }
@@ -669,7 +702,8 @@ static bool room_connected(const Region *r, int x0, int y0, int x1, int y1)
         static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
         for (int i = 0; i < 4; i++) {
             int nx = x + D[i][0], ny = y + D[i][1];
-            if (nx < x0 || ny < y0 || nx > x1 || ny > y1 || seen[ny][nx] || !region_passable(r, nx, ny)) continue;
+            if (nx < x0 || ny < y0 || nx > x1 || ny > y1 || !region_in_bounds(nx, ny) || seen[ny][nx] || !region_passable(r, nx, ny))
+                continue;
             seen[ny][nx] = true;
             q[qt][0] = (int16_t)nx; q[qt][1] = (int16_t)ny; qt++;
         }
@@ -677,131 +711,302 @@ static bool room_connected(const Region *r, int x0, int y0, int x1, int y1)
     return qt == total;
 }
 
-/* Place an entity unless doing so would cut the room in two. */
-static bool place_keep_open(Region *r, int type, int x, int y, const char *props, int x0, int y0, int x1, int y1)
+/* Every object in the area still has a free tile beside it (so it can be reached). */
+static bool objects_reachable(const Region *r, int x0, int y0, int x1, int y1)
 {
-    if (edit_place_entity(r, type, x, y, props) != EDIT_OK) return false;
-    if (!(ENTITY_DEFS[type].flags & E_BLOCKS) || room_connected(r, x0, y0, x1, y1)) return true;
-    edit_remove_entity_at(r, x, y);
-    return false;
-}
-
-/* Place `count` of entity type along walls (wall) or in the open middle. */
-static int put_items(Region *r, int x0, int y0, int x1, int y1, int type, int count, bool wall, uint32_t *s)
-{
-    int placed = 0;
-    for (int tries = 0; placed < count && tries < 120; tries++) {
-        int x = irand(s, x0, x1), y = irand(s, y0, y1);
-        if (!free_tile(r, x, y)) continue;
-        if (wall != against_wall(r, x, y)) continue;
-        if (!wall) { /* keep middles airy: nothing blocking right next to it */
-            bool crowded = false;
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++) {
-                    int e = region_in_bounds(x + dx, y + dy) ? region_entity_at(r, x + dx, y + dy) : -1;
-                    if ((dx || dy) && e >= 0 && (ENTITY_DEFS[r->entities[e].type].flags & E_BLOCKS)) crowded = true;
-                }
-            if (crowded && (ENTITY_DEFS[type].flags & E_BLOCKS)) continue;
+    static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+    for (int i = 0; i < r->n_entities; i++) {
+        const Entity *e = &r->entities[i];
+        if (e->x < x0 - 1 || e->x > x1 + 1 || e->y < y0 - 1 || e->y > y1 + 1) continue;
+        if (!(ENTITY_DEFS[e->type].flags & E_BLOCKS)) continue;
+        bool ok = false;
+        for (int k = 0; k < 4 && !ok; k++) {
+            int nx = e->x + D[k][0], ny = e->y + D[k][1];
+            ok = region_in_bounds(nx, ny) && region_passable(r, nx, ny);
         }
-        if (place_keep_open(r, type, x, y, NULL, x0, y0, x1, y1)) placed++;
+        if (!ok) return false;
     }
-    return placed;
+    return true;
 }
 
-/* Table with chairs on free sides. */
-static void table_set(Region *r, int x0, int y0, int x1, int y1, uint32_t *s)
+DressWhere gen_dress_where_parse(const char *s)
 {
-    for (int tries = 0; tries < 40; tries++) {
-        int x = irand(s, x0 + 1, x1 - 1), y = irand(s, y0 + 1, y1 - 1);
-        if (!free_tile(r, x, y) || against_wall(r, x, y)) continue;
-        if (!place_keep_open(r, ENT_TABLE, x, y, NULL, x0, y0, x1, y1)) continue;
-        static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
-        int chairs = 0, start = irand(s, 0, 3);
-        for (int k = 0; k < 4 && chairs < 2; k++) {
-            int i = (start + k) % 4;
-            if (free_tile(r, x + D[i][0], y + D[i][1]) && frand(s) < 0.75f) {
-                edit_place_entity(r, ENT_CHAIR, x + D[i][0], y + D[i][1], NULL);
-                chairs++;
-            }
-        }
-        return;
-    }
+    if (!s || !*s || strcmp(s, "any") == 0) return DRESS_ANY;
+    if (strcmp(s, "wall") == 0) return DRESS_WALL;
+    if (strcmp(s, "center") == 0 || strcmp(s, "centre") == 0) return DRESS_CENTER;
+    if (strcmp(s, "corner") == 0) return DRESS_CORNER;
+    if (strcmp(s, "near") == 0) return DRESS_NEAR;
+    return (DressWhere)-1;
 }
 
-EditResult gen_furnish(Region *r, int x0, int y0, int x1, int y1, FurnishPreset p, uint32_t seed)
+EditResult gen_dress(Region *r, int x0, int y0, int x1, int y1, const DressItem *items, int n, uint32_t seed, int *placed)
 {
     order_rect(&x0, &y0, &x1, &y1);
     uint32_t s = seed_init(seed);
-    int area = (x1 - x0 + 1) * (y1 - y0 + 1);
-    int k = area / 16 + 1; /* scale counts with room size */
-    if (area < 9) { /* closets get one thing at most */
-        static const int small[] = { ENT_CRATE, ENT_BARREL, ENT_CHEST, ENT_DRESSER };
-        if (p != FURN_NONE) put_items(r, x0, y0, x1, y1, small[irand(&s, 0, 3)], 1, true, &s);
-        return EDIT_OK;
-    }
-    switch (p) {
-    case FURN_NONE: case FURN_AUTO: case FURN_COUNT: break;
-    case FURN_HOUSE:
-        put_items(r, x0, y0, x1, y1, ENT_BED, 1, true, &s);
-        put_items(r, x0, y0, x1, y1, frand(&s) < 0.5f ? ENT_WARDROBE : ENT_DRESSER, 1, true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_CHEST, 1, true, &s);
-        if (area >= 12) table_set(r, x0, y0, x1, y1, &s);
-        put_items(r, x0, y0, x1, y1, ENT_FIREPLACE, area > 30 ? 1 : 0, true, &s);
-        break;
-    case FURN_TAVERN:
-        for (int i = 0; i < IMAX(1, IMIN(4, area / 24)); i++) table_set(r, x0, y0, x1, y1, &s);
-        put_items(r, x0, y0, x1, y1, ENT_BARREL, IMIN(3, k), true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_FIREPLACE, area > 24 ? 1 : 0, true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_BENCH, area > 24 ? 2 : 0, true, &s);
-        break;
-    case FURN_LIBRARY:
-        put_items(r, x0, y0, x1, y1, ENT_BOOKSHELF, IMIN(8, area / 4), true, &s);
-        table_set(r, x0, y0, x1, y1, &s);
-        put_items(r, x0, y0, x1, y1, ENT_CANDELABRA, 1, false, &s);
-        break;
-    case FURN_SMITHY:
-        put_items(r, x0, y0, x1, y1, ENT_ANVIL, 1, false, &s);
-        put_items(r, x0, y0, x1, y1, ENT_FIREPLACE, 1, true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_BARREL, 2, true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_CRATE, 2, true, &s);
-        break;
-    case FURN_STORAGE:
-        put_items(r, x0, y0, x1, y1, ENT_CRATE, IMIN(6, area / 4), true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_BARREL, IMIN(4, area / 6), true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_CHEST, 1, true, &s);
-        break;
-    case FURN_BARRACKS:
-        put_items(r, x0, y0, x1, y1, ENT_BED, IMIN(6, area / 6), true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_CHEST, 2, true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_TORCH, 1, true, &s);
-        break;
-    case FURN_THRONE: {
-        int cx = (x0 + x1) / 2;
-        for (int y = y0; y <= y1; y++)
-            if (region_in_bounds(cx, y)) edit_put(r, cx, y, TER_CARPET);
-        if (free_tile(r, cx, y0)) edit_place_entity(r, ENT_CHAIR, cx, y0, "name=\"Throne\"");
-        for (int y = y0 + 1; y <= y1; y += 3) {
-            if (free_tile(r, x0, y)) edit_place_entity(r, ENT_CANDELABRA, x0, y, NULL);
-            if (free_tile(r, x1, y)) edit_place_entity(r, ENT_CANDELABRA, x1, y, NULL);
+    int total = 0, prev_type = -1;
+    for (int i = 0; i < n; i++) {
+        const DressItem *it = &items[i];
+        int got = 0;
+        for (int tries = 0; got < it->count && tries < 300; tries++) {
+            int x = irand(&s, x0, x1), y = irand(&s, y0, y1);
+            if (!free_tile(r, x, y)) continue;
+            int wn = wall_neighbours(r, x, y);
+            bool ok = true;
+            switch (it->where) {
+            case DRESS_WALL: ok = wn >= 1; break;
+            case DRESS_CENTER: ok = wn == 0; break;
+            case DRESS_CORNER: ok = wn >= 2; break;
+            case DRESS_NEAR: {
+                ok = false;
+                int want = it->near_type >= 0 ? it->near_type : prev_type;
+                for (int k = 0; k < 4 && !ok; k++) {
+                    static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+                    int e = region_in_bounds(x + D[k][0], y + D[k][1]) ? region_entity_at(r, x + D[k][0], y + D[k][1]) : -1;
+                    ok = e >= 0 && (want < 0 || r->entities[e].type == want);
+                }
+                break;
+            }
+            case DRESS_ANY: break;
+            }
+            if (!ok) continue;
+            if (edit_place_entity(r, it->type, x, y, NULL) != EDIT_OK) continue;
+            if ((ENTITY_DEFS[it->type].flags & E_BLOCKS) &&
+                (!room_connected(r, x0, y0, x1, y1) || !objects_reachable(r, x0, y0, x1, y1))) {
+                edit_remove_entity_at(r, x, y); /* never cut the room in two or box an object in */
+                continue;
+            }
+            got++;
         }
-        put_items(r, x0, y0, x1, y1, ENT_STATUE, 2, true, &s);
-        break;
+        total += got;
+        prev_type = it->type;
     }
-    case FURN_KITCHEN:
-        put_items(r, x0, y0, x1, y1, ENT_FIREPLACE, 1, true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_BARREL, 2, true, &s);
-        table_set(r, x0, y0, x1, y1, &s);
-        put_items(r, x0, y0, x1, y1, ENT_CRATE, 1, true, &s);
-        break;
-    case FURN_SHRINE: {
-        int cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-        if (free_tile(r, cx, cy)) edit_place_entity(r, ENT_ALTAR, cx, cy, NULL);
-        put_items(r, x0, y0, x1, y1, ENT_CANDELABRA, 2, true, &s);
-        put_items(r, x0, y0, x1, y1, ENT_STATUE, 2, true, &s);
-        break;
-    }
+    if (placed) *placed = total;
+    return EDIT_OK;
+}
+
+/* ---- rows, mirror, edge ---------------------------------------------------------- */
+EditResult gen_rows(Region *r, int x0, int y0, int x1, int y1, int type, bool is_entity, char dir, int every, int offset)
+{
+    order_rect(&x0, &y0, &x1, &y1);
+    if (every < 1) every = 1;
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
+            if (!region_in_bounds(x, y)) continue;
+            int dx = x - x0 - offset, dy = y - y0 - offset;
+            bool on = dir == 'h' ? (dy >= 0 && dy % every == 0) : dir == 'v' ? (dx >= 0 && dx % every == 0)
+                    : (dx >= 0 && dy >= 0 && dx % every == 0 && dy % every == 0); /* grid */
+            if (!on) continue;
+            if (is_entity) {
+                if (region_entity_at(r, x, y) < 0 && region_walkable(r, x, y)) edit_place_entity(r, type, x, y, NULL);
+            } else {
+                edit_put(r, x, y, type);
+            }
+        }
+    return EDIT_OK;
+}
+
+EditResult gen_mirror(Region *r, int x0, int y0, int x1, int y1, char axis)
+{
+    order_rect(&x0, &y0, &x1, &y1);
+    x0 = SDL_MAX_I(x0, 0); y0 = SDL_MAX_I(y0, 0); x1 = SDL_MIN_I(x1, REGION_W - 1); y1 = SDL_MIN_I(y1, REGION_H - 1);
+    for (int pass = 0; pass < 2; pass++) {
+        bool mx = pass == 0 && (axis == 'x' || axis == 'b'), my = pass == 1 && (axis == 'y' || axis == 'b');
+        if (!mx && !my) continue;
+        /* drop entities in the target half, then copy tiles and entities from the source half */
+        for (int i = r->n_entities - 1; i >= 0; i--) {
+            const Entity *e = &r->entities[i];
+            if (e->x < x0 || e->x > x1 || e->y < y0 || e->y > y1) continue;
+            if ((mx && e->x > (x0 + x1) / 2 + ((x1 - x0) % 2 == 0 ? 0 : 0)) && e->x > x0 + (x1 - x0) / 2) edit_remove_entity_at(r, e->x, e->y);
+            else if (my && e->y > y0 + (y1 - y0) / 2) edit_remove_entity_at(r, e->x, e->y);
+        }
+        int n0 = r->n_entities;
+        for (int y = y0; y <= y1; y++)
+            for (int x = x0; x <= x1; x++) {
+                int tx = mx ? x1 - (x - x0) : x, ty = my ? y1 - (y - y0) : y;
+                bool source = mx ? x < tx : y < ty;
+                if (!source) continue;
+                r->base[ty][tx] = r->base[y][x];
+                r->cover[ty][tx] = r->cover[y][x];
+                r->feature[ty][tx] = r->feature[y][x];
+            }
+        for (int i = 0; i < n0; i++) {
+            Entity e = r->entities[i];
+            if (e.x < x0 || e.x > x1 || e.y < y0 || e.y > y1) continue;
+            int tx = mx ? x1 - (e.x - x0) : e.x, ty = my ? y1 - (e.y - y0) : e.y;
+            if ((mx && e.x < tx) || (my && e.y < ty)) edit_place_entity(r, e.type, tx, ty, e.props);
+        }
     }
     return EDIT_OK;
+}
+
+EditResult gen_edge(Region *r, int field, float th, int type, bool outer, const GenFilter *flt)
+{
+    if (field < 0 || field >= g_n_fields) return EDIT_ERR_BAD_ARG;
+    static bool mark[REGION_H][REGION_W];
+    memset(mark, 0, sizeof mark);
+    static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++) {
+            bool hi = g_field[field][y][x] >= th;
+            if (hi == outer) continue; /* inner: high tiles at the rim; outer: low tiles at the rim */
+            for (int k = 0; k < 4; k++) {
+                int nx = x + D[k][0], ny = y + D[k][1];
+                if (region_in_bounds(nx, ny) && (g_field[field][ny][nx] >= th) != hi) { mark[y][x] = true; break; }
+            }
+        }
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++)
+            if (mark[y][x] && gen_filter_match(r, flt, x, y)) edit_put(r, x, y, type);
+    return EDIT_OK;
+}
+
+/* ---- connect: make every walkable area reachable ------------------------------------ */
+/* A fixed object (furniture, barrel, statue ...) stands here and blocks.
+ * NPCs and creatures are not counted: they move. */
+static bool static_blocker(const Region *r, int x, int y)
+{
+    for (int i = 0; i < r->n_entities; i++) {
+        const Entity *e = &r->entities[i];
+        if (e->x == x && e->y == y && (ENTITY_DEFS[e->type].flags & E_BLOCKS) &&
+            (ENTITY_DEFS[e->type].cls == EC_FEATURE || ENTITY_DEFS[e->type].cls == EC_ITEM))
+            return true;
+    }
+    return false;
+}
+
+/* Passable for area analysis: walkable terrain without a fixed object, or any
+ * door/gate (locked doors count: an intentionally locked area is still "connected"). */
+static bool area_pass(const Region *r, int x, int y)
+{
+    int f = r->feature[y][x];
+    if (f != TERRAIN_NONE && (TERRAIN_DEFS[f].flags & T_DOOR)) return true;
+    return region_walkable(r, x, y) && !static_blocker(r, x, y);
+}
+
+/* Cost to break through a tile (or -1: never). */
+static int breach_cost(const Region *r, int x, int y)
+{
+    if (area_pass(r, x, y)) return 1;
+    int f = r->feature[y][x], b = r->base[y][x];
+    if (region_walkable(r, x, y)) return 3; /* only an object in the way: move it */
+    if (f == TER_FENCE || f == TER_HEDGE) return 5;
+    if (is_wallish(f) && f != TER_CLIFF && f != TER_CAVEWALL) return 6;
+    if (f == TER_CLIFF || f == TER_CAVEWALL) return 12;
+    if (b == TER_DEEP) return 9;
+    if (b == TER_LAVA) return 14;
+    if (f != TERRAIN_NONE) return 4; /* other blocking features */
+    return 20;
+}
+
+static void breach(Region *r, int x, int y)
+{
+    if (area_pass(r, x, y)) return;
+    while (static_blocker(r, x, y)) {
+        int e = region_entity_at(r, x, y);
+        if (e < 0) break;
+        edit_remove_entity_at(r, x, y);
+    }
+    if (area_pass(r, x, y)) return;
+    int f = r->feature[y][x], b = r->base[y][x];
+    if (f == TER_FENCE) { r->feature[y][x] = TERRAIN_NONE; edit_put(r, x, y, TER_GATE); return; }
+    if (f == TER_HEDGE || f == TER_CLIFF || f == TER_CAVEWALL || f == TER_WALLBRK || f == TER_WOODBRK) {
+        r->feature[y][x] = TERRAIN_NONE;
+        if (f == TER_WALLBRK || f == TER_WOODBRK) edit_put(r, x, y, TER_RUBBLE);
+        return;
+    }
+    if (is_wallish(f)) { r->feature[y][x] = TERRAIN_NONE; edit_put(r, x, y, TER_DOOR); return; }
+    if (b == TER_DEEP || b == TER_LAVA) { r->feature[y][x] = TERRAIN_NONE; edit_put(r, x, y, TER_BRIDGE); return; }
+    r->feature[y][x] = TERRAIN_NONE;
+}
+
+int gen_connect(Region *r, int min_area)
+{
+    static int comp[REGION_H][REGION_W];
+    static int16_t q[REGION_W * REGION_H][2];
+    static int dist[REGION_H][REGION_W], prev[REGION_H][REGION_W];
+    int breaches = 0;
+    if (min_area < 1) min_area = 1;
+    /* clear blocking entities that stand right in front of or behind a door */
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++) {
+            int f = r->feature[y][x];
+            if (f == TERRAIN_NONE || !(TERRAIN_DEFS[f].flags & T_DOOR)) continue;
+            static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+            for (int k = 0; k < 4; k++) {
+                int nx = x + D[k][0], ny = y + D[k][1];
+                if (!region_in_bounds(nx, ny) || is_wallish(r->feature[ny][nx])) continue;
+                int e = region_entity_at(r, nx, ny);
+                if (e >= 0 && (ENTITY_DEFS[r->entities[e].type].flags & E_BLOCKS) && ENTITY_DEFS[r->entities[e].type].cls == EC_FEATURE) {
+                    edit_remove_entity_at(r, nx, ny);
+                    breaches++;
+                }
+            }
+        }
+    for (int round = 0; round < 64; round++) {
+        /* label areas (4-connected) */
+        int nc = 0, main = -1;
+        for (int y = 0; y < REGION_H; y++)
+            for (int x = 0; x < REGION_W; x++) comp[y][x] = -1;
+        int size[2600];
+        for (int y = 0; y < REGION_H; y++)
+            for (int x = 0; x < REGION_W; x++) {
+                if (comp[y][x] >= 0 || !area_pass(r, x, y)) continue;
+                int qh = 0, qt = 0, c = nc++;
+                q[qt][0] = (int16_t)x; q[qt][1] = (int16_t)y; qt++;
+                comp[y][x] = c;
+                while (qh < qt) {
+                    int px = q[qh][0], py = q[qh][1];
+                    qh++;
+                    static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+                    for (int k = 0; k < 4; k++) {
+                        int nx = px + D[k][0], ny = py + D[k][1];
+                        if (!region_in_bounds(nx, ny) || comp[ny][nx] >= 0 || !area_pass(r, nx, ny)) continue;
+                        comp[ny][nx] = c;
+                        q[qt][0] = (int16_t)nx; q[qt][1] = (int16_t)ny; qt++;
+                    }
+                }
+                size[c] = qt;
+            }
+        if (region_in_bounds(r->spawn_x, r->spawn_y)) main = comp[r->spawn_y][r->spawn_x];
+        if (main < 0) { /* spawn blocked: use the largest area */
+            for (int c = 0; c < nc; c++)
+                if (main < 0 || size[c] > size[main]) main = c;
+        }
+        if (main < 0) return breaches;
+        /* find the cheapest breach path from the main area to any other sizeable area (Dijkstra, small grid) */
+        for (int y = 0; y < REGION_H; y++)
+            for (int x = 0; x < REGION_W; x++) { dist[y][x] = 1 << 28; prev[y][x] = -1; }
+        static bool done[REGION_H][REGION_W];
+        memset(done, 0, sizeof done);
+        for (int y = 0; y < REGION_H; y++)
+            for (int x = 0; x < REGION_W; x++)
+                if (comp[y][x] == main) dist[y][x] = 0;
+        int target = -1;
+        for (int it = 0; it < REGION_W * REGION_H; it++) {
+            int bx = -1, by = -1, bd = 1 << 28;
+            for (int y = 0; y < REGION_H; y++)
+                for (int x = 0; x < REGION_W; x++)
+                    if (!done[y][x] && dist[y][x] < bd) { bd = dist[y][x]; bx = x; by = y; }
+            if (bx < 0) break;
+            done[by][bx] = true;
+            int c = comp[by][bx];
+            if (c >= 0 && c != main && size[c] >= min_area) { target = by * REGION_W + bx; break; }
+            static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+            for (int k = 0; k < 4; k++) {
+                int nx = bx + D[k][0], ny = by + D[k][1];
+                if (!region_in_bounds(nx, ny) || done[ny][nx]) continue;
+                int cst = breach_cost(r, nx, ny);
+                if (comp[ny][nx] == main) cst = 0;
+                if (bd + cst < dist[ny][nx]) { dist[ny][nx] = bd + cst; prev[ny][nx] = by * REGION_W + bx; }
+            }
+        }
+        if (target < 0) return breaches; /* everything sizeable is connected */
+        for (int at = target; at >= 0; at = prev[at / REGION_W][at % REGION_W]) {
+            int x = at % REGION_W, y = at / REGION_W;
+            if (!area_pass(r, x, y)) { breach(r, x, y); breaches++; }
+        }
+    }
+    return breaches;
 }
 
 /* ---- ruins -------------------------------------------------------------- */
@@ -1021,11 +1226,41 @@ void gen_validate(const Region *r, ValidateReport *rep)
                 if (!region_in_bounds(nx, ny) || reach[ny][nx]) continue;
                 int f = r->feature[ny][nx];
                 bool openable = f == TER_DOOR || f == TER_GATE;
-                if (!openable && !region_passable(r, nx, ny)) continue;
+                if (!openable && (!region_walkable(r, nx, ny) || static_blocker(r, nx, ny))) continue;
                 reach[ny][nx] = true;
                 q[qt][0] = (int16_t)nx; q[qt][1] = (int16_t)ny; qt++;
             }
     }
+    /* walkable areas the player can't reach (doors count as passable) */
+    static bool seen2[REGION_H][REGION_W];
+    memset(seen2, 0, sizeof seen2);
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++) {
+            if (reach[y][x] || seen2[y][x] || !region_walkable(r, x, y) || static_blocker(r, x, y)) continue;
+            int qh2 = 0, qt2 = 0;
+            q[qt2][0] = (int16_t)x; q[qt2][1] = (int16_t)y; qt2++;
+            seen2[y][x] = true;
+            while (qh2 < qt2) {
+                int px = q[qh2][0], py = q[qh2][1];
+                qh2++;
+                static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+                for (int k = 0; k < 4; k++) {
+                    int nx = px + D[k][0], ny = py + D[k][1];
+                    if (!region_in_bounds(nx, ny) || seen2[ny][nx] || reach[ny][nx] || !region_walkable(r, nx, ny) ||
+                        static_blocker(r, nx, ny)) continue;
+                    seen2[ny][nx] = true;
+                    q[qt2][0] = (int16_t)nx; q[qt2][1] = (int16_t)ny; qt2++;
+                }
+            }
+            if (qt2 >= 4) {
+                if (!rep->unreachable_areas || qt2 > rep->largest_area) {
+                    rep->largest_area = qt2;
+                    rep->area_x = x;
+                    rep->area_y = y;
+                }
+                rep->unreachable_areas++;
+            }
+        }
     for (int i = 0; i < r->n_entities; i++) {
         const Entity *e = &r->entities[i];
         bool ok = false;
@@ -1047,11 +1282,12 @@ void gen_validate_text(const Region *r, char *out, size_t cap)
 {
     ValidateReport v;
     gen_validate(r, &v);
-    snprintf(out, cap, "spawn %s; reachable %d/%d walkable tiles; %d unreachable entities%s%s",
+    char areas[96] = "";
+    if (v.unreachable_areas)
+        snprintf(areas, sizeof areas, "; %d unreachable areas (largest %d tiles at %d,%d)", v.unreachable_areas,
+                 v.largest_area, v.area_x, v.area_y);
+    snprintf(out, cap, "spawn %s; reachable %d/%d walkable tiles; %d unreachable entities%s%s%s%s",
              v.spawn_ok ? "ok" : "BLOCKED", v.reachable, v.walkable, v.unreachable_entities,
-             v.unreachable_entities ? " (first: " : "", v.unreachable_entities ? v.first_unreachable : "");
-    if (v.unreachable_entities) {
-        size_t n = strlen(out);
-        if (n + 2 < cap) strcat(out, ")");
-    }
+             v.unreachable_entities ? " (first: " : "", v.unreachable_entities ? v.first_unreachable : "",
+             v.unreachable_entities ? ")" : "", areas);
 }

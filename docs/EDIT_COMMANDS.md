@@ -65,9 +65,14 @@ text; `seed=N` overrides) and are available in the editor's **Tools** panel
 | `ring <cx> <cy> <r> <terrain> [gaps=0]` | circle outline with gaps |
 | `frame <x0> <y0> <x1> <y1> <terrain>` | rectangle outline |
 | `frame_region <x> <y> <terrain> [outer]` | outline of the contiguous area at (x,y) (inner edge, or the ring outside) |
-| `building <x0> <y0> <x1> <y1> [walls=] [floor=] [door=auto\|n\|s\|e\|w\|none] [locked] [windows=N] [furnish=preset]` | one-room building; `auto` door faces open ground / roads / the map centre, never a wall |
-| `floorplan <x0> <y0> <x1> <y1> [walls=] [floor=] [room=4] [door=auto] [furnish=auto]` | many-roomed building (recursive subdivision), interior doors, furnished |
-| `furnish <x0> <y0> <x1> <y1> <preset>` | presets: house tavern library smithy storage barracks throne kitchen shrine; never blocks a room |
+| `building <x0> <y0> <x1> <y1> [shape=rect\|L\|T\|U\|cross\|round] [walls=] [floor=] [door=auto\|n\|s\|e\|w\|none] [locked] [windows=N]` | building on a footprint; walls trace the outline, `auto` door faces open ground / roads, windows on straight runs. Fails with an explanation if a wall can't stand (e.g. over water) |
+| `building rect:x0,y0,x1,y1 [rect:...] [circle:cx,cy,r] ... [options]` | any footprint as a union of rectangles and circles |
+| `partition <x0> <y0> <x1> <y1> [walls=] [doors=1]` | interior wall along a line; doors where both sides are open |
+| `dress <x0> <y0> <x1> <y1> <entity>[:n][@wall\|@center\|@corner\|@near[:entity]\|@any] ...` | place objects by placement hint; never blocks a door, splits the room, or boxes an object in |
+| `rows <x0> <y0> <x1> <y1> <terrain\|entity> [dir=h\|v\|grid] [every=2] [offset=0]` | patterned placement: flower/crop rows, orchard grids, pillar colonnades, street lamps |
+| `mirror <x0> <y0> <x1> <y1> [axis=x\|y\|both]` | copy the first half of the area onto the second (all layers + entities) |
+| `edge <field> <level> <terrain> [outer] [in=] [on=]` | rim of a field level: cliffs ringing plateaus, beaches around lakes, hedges around beds |
+| `connect [min=4]` | make every walkable area (≥ min tiles) reachable from the spawn with the cheapest openings: wall→door, fence→gate, hedge/cliff→gap, deep water→bridge, objects moved aside; also clears objects in front of doors |
 | `ruin <x0> <y0> <x1> <y1> [walls=] [floor=] [decay=0.4]` | broken walls, rubble, gaps |
 | `maze <x0> <y0> <x1> <y1> [cell=3] [walls=] [floor=] [braid=0.05] [entrance=auto\|n\|s\|e\|w]` | labyrinth with one entrance placed as far from the central goal as possible |
 | `cave <x0> <y0> <x1> <y1> [walls=rock_wall] [floor=stone] [fill=0.45] [steps=4]` | cellular-automata caves, single connected system |
@@ -76,7 +81,12 @@ Filters: `in=all|rect:x0,y0,x1,y1|disk:cx,cy,r`, `on=a|b` (tile has one of
 these terrains on any layer), `field=name>v|name<v|name:lo..hi`.
 
 Check a result: `build/asciigame --validate --region R.txt` (spawn,
-reachability, unreachable entities) or the **Validate** tool in the editor.
+reachability, unreachable entities and areas) or the **Validate** tool in the
+editor. Ending a script with `connect` guarantees reachability.
+
+There are deliberately **no preset generators** (no fixed floorplans or
+furniture sets): structures are composed from footprints, partitions and
+dressing lists so the designer — or a model — decides the layout.
 
 ## Noise
 

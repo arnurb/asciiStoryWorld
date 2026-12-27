@@ -44,17 +44,20 @@ typedef struct {
     ToolParam p[TOOL_MAX_PARAMS];
 } ToolDef;
 
+#define MAX_BANDS 8
+#define BAND_P0 4 /* bands tool: params 0-2 field, 3 = band count, then (terrain, threshold) pairs */
+
 static const ToolDef TOOLS[] = {
-    { "Bands", "bands", G_GLOBAL, "Noise field -> terrain by value band (whole map, or the selection). Click Apply.", 10,
+    { "Bands", "bands", G_GLOBAL, "Noise field -> terrain by value band (whole map or selection). Any number of bands. Apply.", 4,
       { { "scale", TP_INT, 12, 3, 40, 1, 0 }, { "octaves", TP_INT, 3, 1, 6, 1, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 },
-        { "t1", TP_TERRAIN, TER_DEEP, 0, 0, 0, "keep" }, { "th1", TP_FLOAT, 0.2f, 0, 1, 0.05f, 0 },
-        { "t2", TP_TERRAIN, TER_WATER, 0, 0, 0, "keep" }, { "th2", TP_FLOAT, 0.32f, 0, 1, 0.05f, 0 },
-        { "t3", TP_TERRAIN, TER_SAND, 0, 0, 0, "keep" }, { "th3", TP_FLOAT, 0.4f, 0, 1, 0.05f, 0 },
-        { "t4", TP_TERRAIN, TV_KEEP, 0, 0, 0, "keep" } } },
+        { "bands", TP_INT, 4, 1, MAX_BANDS, 1, 0 } } },
     { "Scatter", "scatter", G_GLOBAL, "Scatter a terrain or entity (whole map or selection), optionally only on a terrain.", 6,
       { { "what", TP_ANY, TER_TREE, 0, 0, 0, 0 }, { "prob", TP_FLOAT, 0.1f, 0, 1, 0.02f, 0 },
         { "on", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" }, { "spacing", TP_INT, 0, 0, 10, 1, 0 },
         { "max", TP_INT, 0, 0, 300, 5, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
+    { "Rows", "rows", G_RECT, "Drag an area: rows, columns or a grid of a terrain/entity (flower rows, orchards, torches).", 4,
+      { { "what", TP_ANY, TER_FLOWERS, 0, 0, 0, 0 }, { "dir", TP_ENUM, 0, 0, 2, 1, "h|v|grid" },
+        { "every", TP_INT, 2, 1, 8, 1, 0 }, { "offset", TP_INT, 0, 0, 7, 1, 0 } } },
     { "River", "river", G_LINE, "Drag from source to mouth. Bridges are laid at 'crossings' points.", 7,
       { { "kind", TP_TERRAIN, TER_WATER, 0, 0, 0, 0 }, { "width", TP_INT, 3, 1, 9, 1, 0 }, { "wobble", TP_INT, 4, 0, 12, 1, 0 },
         { "bank", TP_TERRAIN, TER_SAND, 0, 0, 0, "none" }, { "bank_width", TP_INT, 1, 0, 3, 1, 0 },
@@ -74,33 +77,41 @@ static const ToolDef TOOLS[] = {
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Frame", "frame", G_RECT, "Drag a rectangle; its outline becomes the material.", 1,
       { { "type", TP_TERRAIN, TER_FENCE, 0, 0, 0, 0 } } },
-    { "Frame area", "frame_region", G_POINT, "Click inside an area: its edge (or the ring outside it) becomes the material.", 2,
+    { "Outline", "frame_region", G_POINT, "Click inside an area: its edge (or the ring outside it) becomes the material.", 2,
       { { "type", TP_TERRAIN, TER_WALL, 0, 0, 0, 0 }, { "outer", TP_BOOL, 0, 0, 1, 1, 0 } } },
-    { "Building", "building", G_RECT, "Drag the footprint. Door 'auto' faces open ground / roads / the map centre.", 7,
-      { { "walls", TP_TERRAIN, TER_WOODWALL, 0, 0, 0, 0 }, { "floor", TP_TERRAIN, TER_FLOOR, 0, 0, 0, "none" },
-        { "door", TP_ENUM, 0, 0, 5, 1, "auto|n|s|e|w|none" }, { "locked", TP_BOOL, 0, 0, 1, 1, 0 },
-        { "windows", TP_INT, 2, 0, 10, 1, 0 }, { "furnish", TP_ENUM, 1, 0, 10, 1, "none|house|tavern|library|smithy|storage|barracks|throne|kitchen|shrine|auto" },
+    { "Edge", "edge", G_GLOBAL, "Rim of a noise level (cliffs around plateaus, shores, hedges). Apply.", 7,
+      { { "scale", TP_INT, 18, 3, 40, 1, 0 }, { "octaves", TP_INT, 3, 1, 6, 1, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 },
+        { "level", TP_FLOAT, 0.6f, 0, 1, 0.05f, 0 }, { "type", TP_TERRAIN, TER_CLIFF, 0, 0, 0, 0 },
+        { "outer", TP_BOOL, 0, 0, 1, 1, 0 }, { "fill", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" } } },
+    { "Building", "building", G_RECT, "Drag the bounding box; pick a footprint shape. Door 'auto' faces open ground / roads.", 7,
+      { { "shape", TP_ENUM, 0, 0, 5, 1, "rect|L|T|U|cross|round" }, { "walls", TP_TERRAIN, TER_WOODWALL, 0, 0, 0, 0 },
+        { "floor", TP_TERRAIN, TER_FLOOR, 0, 0, 0, "none" }, { "door", TP_ENUM, 0, 0, 5, 1, "auto|n|s|e|w|none" },
+        { "locked", TP_BOOL, 0, 0, 1, 1, 0 }, { "windows", TP_INT, 2, 0, 12, 1, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
+    { "Partition", "partition", G_LINE, "Drag an interior wall line inside a building; doors go where both sides are open.", 3,
+      { { "walls", TP_TERRAIN, TER_WOODWALL, 0, 0, 0, 0 }, { "doors", TP_INT, 1, 0, 3, 1, 0 },
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
-    { "Floorplan", "floorplan", G_RECT, "Drag a large footprint: split into rooms with doors, furnished.", 6,
-      { { "walls", TP_TERRAIN, TER_WALL, 0, 0, 0, 0 }, { "floor", TP_TERRAIN, TER_FLOOR, 0, 0, 0, "none" },
-        { "room", TP_INT, 4, 2, 10, 1, 0 }, { "door", TP_ENUM, 0, 0, 5, 1, "auto|n|s|e|w|none" },
-        { "furnish", TP_ENUM, 10, 0, 10, 1, "none|house|tavern|library|smithy|storage|barracks|throne|kitchen|shrine|auto" },
+    { "Dress", "dress", G_RECT, "Drag over a room: place up to 4 kinds of object, each with a count and a placement hint.", 13,
+      { { "item1", TP_ANY, TV_ENT + ENT_BED, 0, 0, 0, "none" }, { "count1", TP_INT, 1, 0, 12, 1, 0 }, { "at1", TP_ENUM, 1, 0, 4, 1, "any|wall|center|corner|near" },
+        { "item2", TP_ANY, TV_ENT + ENT_TABLE, 0, 0, 0, "none" }, { "count2", TP_INT, 1, 0, 12, 1, 0 }, { "at2", TP_ENUM, 2, 0, 4, 1, "any|wall|center|corner|near" },
+        { "item3", TP_ANY, TV_ENT + ENT_CHAIR, 0, 0, 0, "none" }, { "count3", TP_INT, 2, 0, 12, 1, 0 }, { "at3", TP_ENUM, 4, 0, 4, 1, "any|wall|center|corner|near" },
+        { "item4", TP_ANY, TV_NONE, 0, 0, 0, "none" }, { "count4", TP_INT, 1, 0, 12, 1, 0 }, { "at4", TP_ENUM, 3, 0, 4, 1, "any|wall|center|corner|near" },
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
+    { "Mirror", "mirror", G_RECT, "Drag an area: copy its first half onto the second (symmetry).", 1,
+      { { "axis", TP_ENUM, 0, 0, 2, 1, "x|y|both" } } },
     { "Ruin", "ruin", G_RECT, "Drag a footprint: decayed walls, broken sections, rubble.", 4,
       { { "walls", TP_TERRAIN, TER_WALL, 0, 0, 0, 0 }, { "floor", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" },
         { "decay", TP_FLOAT, 0.4f, 0, 1, 0.05f, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Maze", "maze", G_RECT, "Drag the area. One entrance, as far as possible from the centre goal.", 6,
-      { { "cell", TP_INT, 3, 2, 6, 1, 0 }, { "walls", TP_TERRAIN, TER_WALL, 0, 0, 0, 0 },
+      { { "cell", TP_INT, 3, 2, 6, 1, 0 }, { "walls", TP_TERRAIN, TER_HEDGE, 0, 0, 0, 0 },
         { "floor", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" }, { "braid", TP_FLOAT, 0.05f, 0, 0.5f, 0.05f, 0 },
         { "entrance", TP_ENUM, 0, 0, 4, 1, "auto|n|s|e|w" }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Cave", "cave", G_RECT, "Drag the area: cellular-automata caverns, one connected cave.", 5,
       { { "walls", TP_TERRAIN, TER_CAVEWALL, 0, 0, 0, 0 }, { "floor", TP_TERRAIN, TER_STONE, 0, 0, 0, "none" },
         { "fill", TP_FLOAT, 0.45f, 0.3f, 0.6f, 0.01f, 0 }, { "steps", TP_INT, 4, 1, 8, 1, 0 },
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
-    { "Furnish", "furnish", G_RECT, "Drag over a room's interior: place furniture by preset.", 2,
-      { { "preset", TP_ENUM, 1, 0, 10, 1, "none|house|tavern|library|smithy|storage|barracks|throne|kitchen|shrine|auto" },
-        { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
-    { "Validate", "validate", G_GLOBAL, "Reachability from the spawn and entities you can't get to. Click Apply.", 0, { { 0 } } },
+    { "Connect", "connect", G_GLOBAL, "Make every walkable area reachable from the spawn (doors, gates, gaps, bridges). Apply.", 1,
+      { { "min", TP_INT, 4, 1, 50, 1, 0 } } },
+    { "Validate", "validate", G_GLOBAL, "Reachability from the spawn; unreachable entities and areas. Apply.", 0, { { 0 } } },
 };
 #define N_TOOLS ((int)(sizeof TOOLS / sizeof TOOLS[0]))
 _Static_assert(sizeof TOOLS / sizeof TOOLS[0] <= TOOL_MAX, "TOOL_MAX too small");
@@ -111,6 +122,13 @@ void tools_init(Editor *e)
     e->tool_pick = -1;
     for (int t = 0; t < N_TOOLS; t++)
         for (int i = 0; i < TOOLS[t].n; i++) e->tool_val[t][i] = TOOLS[t].p[i].def;
+    /* bands tool: default bands deep water / water / sand / keep */
+    static const int bt[MAX_BANDS] = { TER_DEEP, TER_WATER, TER_SAND, TV_KEEP, TV_KEEP, TV_KEEP, TV_KEEP, TV_KEEP };
+    static const float bth[MAX_BANDS] = { 0.2f, 0.32f, 0.4f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+    for (int i = 0; i < MAX_BANDS; i++) {
+        e->tool_val[0][BAND_P0 + 2 * i] = (float)bt[i];
+        e->tool_val[0][BAND_P0 + 2 * i + 1] = bth[i];
+    }
 }
 
 /* ---- value formatting ---------------------------------------------------- */
@@ -183,7 +201,7 @@ static void run_tool(App *a)
     const ToolDef *td = &TOOLS[e->tool];
     const float *val = e->tool_val[e->tool];
     static char c1[1024], c2[1024];
-    const char *cmds[2] = { c1, c2 };
+    const char *cmds[3] = { c1, c2, NULL };
     int n = 1;
     char buf[64], in[64];
     int x0 = SDL_min(e->g_x0, e->g_x1), x1 = SDL_max(e->g_x0, e->g_x1);
@@ -196,14 +214,34 @@ static void run_tool(App *a)
         app_set_status(a, false, "%s", msg);
         return;
     }
-    if (strcmp(td->cmd, "bands") == 0) {
-        char b1[32], b2[32], b3[32], b4[32];
+    if (strcmp(td->cmd, "bands") == 0 || strcmp(td->cmd, "edge") == 0) {
         snprintf(c1, sizeof c1, "field tool %d octaves=%d", (int)val[0], (int)val[1]);
         if ((int)val[2]) { size_t k = strlen(c1); snprintf(c1 + k, sizeof c1 - k, " seed=%d", (int)val[2]); }
-        snprintf(c2, sizeof c2, "bands tool %.2f:%s %.2f:%s %.2f:%s 1.0:%s%s", val[4], val_name((int)val[3], b1, sizeof b1),
-                 val[6], val_name((int)val[5], b2, sizeof b2), val[8], val_name((int)val[7], b3, sizeof b3),
-                 val_name((int)val[9], b4, sizeof b4), in);
-        n = 2;
+        if (strcmp(td->cmd, "edge") == 0) {
+            static char c3[256];
+            char tn[32];
+            snprintf(c2, sizeof c2, "edge tool %.2f %s%s%s", val[3], val_name((int)val[4], buf, sizeof buf), val[5] != 0 ? " outer" : "", in);
+            if ((int)val[6] == TV_NONE) {
+                n = 2;
+            } else { /* also fill the high ground with a terrain before drawing its rim */
+                snprintf(c3, sizeof c3, "bands tool %.2f:keep 1.0:%s%s", val[3], val_name((int)val[6], tn, sizeof tn), in);
+                cmds[1] = c3;
+                cmds[2] = c2;
+                n = 3;
+            }
+        } else {
+            int nb = (int)val[3];
+            snprintf(c2, sizeof c2, "bands tool");
+            for (int i = 0; i < nb; i++) {
+                char bn[32];
+                size_t k = strlen(c2);
+                snprintf(c2 + k, sizeof c2 - k, " %.2f:%s", i == nb - 1 ? 1.0f : val[BAND_P0 + 2 * i + 1],
+                         val_name((int)val[BAND_P0 + 2 * i], bn, sizeof bn));
+            }
+            size_t k = strlen(c2);
+            snprintf(c2 + k, sizeof c2 - k, "%s", in);
+            n = 2;
+        }
     } else if (strcmp(td->cmd, "scatter") == 0) {
         snprintf(c1, sizeof c1, "scatter %s %.3f", val_name((int)val[0], buf, sizeof buf), val[1]);
         append_params(c1, sizeof c1, td, val, "what prob on");
@@ -239,9 +277,29 @@ static void run_tool(App *a)
         append_params(c1, sizeof c1, td, val, "type");
     } else if (strcmp(td->cmd, "frame") == 0) {
         snprintf(c1, sizeof c1, "frame %d %d %d %d %s", x0, y0, x1, y1, val_name((int)val[0], buf, sizeof buf));
-    } else if (strcmp(td->cmd, "furnish") == 0) {
-        snprintf(c1, sizeof c1, "furnish %d %d %d %d %s", x0, y0, x1, y1, enum_opt(td->p[0].opts, (int)val[0], buf, sizeof buf));
-        append_params(c1, sizeof c1, td, val, "preset");
+    } else if (strcmp(td->cmd, "connect") == 0) {
+        snprintf(c1, sizeof c1, "connect min=%d", (int)val[0]);
+    } else if (strcmp(td->cmd, "dress") == 0) {
+        snprintf(c1, sizeof c1, "dress %d %d %d %d", x0, y0, x1, y1);
+        int items = 0;
+        for (int i = 0; i < 4; i++) {
+            int it = (int)val[3 * i];
+            if (it < TV_ENT || (int)val[3 * i + 1] <= 0) continue;
+            char w[16];
+            size_t k = strlen(c1);
+            snprintf(c1 + k, sizeof c1 - k, " %s:%d@%s", ENTITY_DEFS[it - TV_ENT].id, (int)val[3 * i + 1],
+                     enum_opt(td->p[3 * i + 2].opts, (int)val[3 * i + 2], w, sizeof w));
+            items++;
+        }
+        if (!items) { app_set_status(a, true, "Dress: pick at least one entity item."); return; }
+        if ((int)val[12]) { size_t k = strlen(c1); snprintf(c1 + k, sizeof c1 - k, " seed=%d", (int)val[12]); }
+    } else if (strcmp(td->cmd, "rows") == 0) {
+        char w[16];
+        snprintf(c1, sizeof c1, "rows %d %d %d %d %s dir=%s every=%d offset=%d", x0, y0, x1, y1, val_name((int)val[0], buf, sizeof buf),
+                 enum_opt(td->p[1].opts, (int)val[1], w, sizeof w), (int)val[2], (int)val[3]);
+    } else if (strcmp(td->cmd, "mirror") == 0) {
+        char w[16];
+        snprintf(c1, sizeof c1, "mirror %d %d %d %d axis=%s", x0, y0, x1, y1, enum_opt(td->p[0].opts, (int)val[0], w, sizeof w));
     } else { /* rect tools */
         snprintf(c1, sizeof c1, "%s %d %d %d %d", td->cmd, x0, y0, x1, y1);
         append_params(c1, sizeof c1, td, val, NULL);
@@ -257,19 +315,41 @@ void tools_draw_panel(App *a, int y)
     char buf[96];
     /* tool buttons: 4 per row */
     for (int t = 0; t < N_TOOLS; t++) {
-        int bx = PX0 + (t % 4) * 113, by = y + (t / 4) * 24;
-        if (editor_ui_button(a, bx, by, 109, 21, TOOLS[t].label, e->tool == t)) {
+        int bx = PX0 + (t % 5) * 90, by = y + (t / 5) * 23;
+        if (editor_ui_button(a, bx, by, 87, 21, TOOLS[t].label, e->tool == t)) {
             e->tool = t;
             e->tool_pick = -1;
             e->g_active = false;
             e->g_n = 0;
         }
     }
-    y += ((N_TOOLS + 3) / 4) * 24 + 4;
+    y += ((N_TOOLS + 4) / 5) * 23 + 4;
     const ToolDef *td = &TOOLS[e->tool];
     float *val = e->tool_val[e->tool];
     y += gfx_text_wrap(g, PX0, y, PANEL_W - 28, td->help, COL_DIM) + 4;
-    for (int i = 0; i < td->n; i++) {
+    bool dress = strcmp(td->cmd, "dress") == 0;
+    if (dress) { /* one compact row per item: entity, count, placement */
+        for (int k = 0; k < 4; k++) {
+            float *it = &val[3 * k], *cnt = &val[3 * k + 1], *at = &val[3 * k + 2];
+            if ((int)*it >= TV_ENT) {
+                PaletteEntry pe = { PAL_ENTITY, (int)*it - TV_ENT };
+                editor_draw_palette_icon(a, &pe, PX0, y, 20);
+            }
+            bool picking = e->tool_pick == 3 * k;
+            if (editor_ui_button(a, PX0 + 24, y, 136, 20, picking ? "click entity..." : val_name((int)*it, buf, sizeof buf), picking))
+                e->tool_pick = picking ? -1 : 3 * k;
+            if (editor_ui_button(a, PX0 + 164, y, 20, 20, "-", false) && *cnt > 0) *cnt -= 1;
+            snprintf(buf, sizeof buf, "%d", (int)*cnt);
+            gfx_text(g, PX0 + 190, y + 1, buf, COL_ACCENT);
+            if (editor_ui_button(a, PX0 + 214, y, 20, 20, "+", false) && *cnt < 12) *cnt += 1;
+            char w[16];
+            if (editor_ui_button(a, PX0 + 240, y, 90, 20, enum_opt(td->p[3 * k + 2].opts, (int)*at, w, sizeof w), false))
+                *at = (int)*at + 1 > 4 ? 0 : (int)*at + 1;
+            if (editor_ui_button(a, PX0 + 334, y, 50, 20, "none", false)) *it = TV_NONE;
+            y += 22;
+        }
+    }
+    for (int i = dress ? 12 : 0; i < td->n; i++) {
         const ToolParam *p = &td->p[i];
         gfx_text(g, PX0, y + 1, p->key, COL_TEXT);
         param_text(p, val[i], buf, sizeof buf);
@@ -300,6 +380,31 @@ void tools_draw_panel(App *a, int y)
         }
         y += 22;
     }
+    if (strcmp(td->cmd, "bands") == 0) { /* band list: terrain + upper threshold per band */
+        int nb = (int)val[3];
+        for (int i = 0; i < nb; i++) {
+            float *tv = &val[BAND_P0 + 2 * i], *th = &val[BAND_P0 + 2 * i + 1];
+            snprintf(buf, sizeof buf, "band %d", i + 1);
+            gfx_text(g, PX0, y + 1, buf, COL_TEXT);
+            if ((int)*tv >= 0) {
+                PaletteEntry pe = { PAL_TERRAIN, (int)*tv };
+                editor_draw_palette_icon(a, &pe, PX0 + 70, y, 20);
+            }
+            bool picking = e->tool_pick == BAND_P0 + 2 * i;
+            if (editor_ui_button(a, PX0 + 96, y, 140, 20, picking ? "click palette..." : val_name((int)*tv, buf, sizeof buf), picking))
+                e->tool_pick = picking ? -1 : BAND_P0 + 2 * i;
+            if (editor_ui_button(a, PX0 + 240, y, 46, 20, "keep", false)) *tv = TV_KEEP;
+            if (i < nb - 1) {
+                if (editor_ui_button(a, PX0 + 292, y, 20, 20, "-", false)) *th = SDL_max(0.0f, *th - 0.02f);
+                snprintf(buf, sizeof buf, "<=%.2f", *th);
+                gfx_text(g, PX0 + 318, y + 1, buf, COL_ACCENT);
+                if (editor_ui_button(a, PX0 + 384, y, 20, 20, "+", false)) *th = SDL_min(1.0f, *th + 0.02f);
+            } else {
+                gfx_text(g, PX0 + 318, y + 1, "rest", COL_DIM);
+            }
+            y += 22;
+        }
+    }
     y += 4;
     if (td->g == G_GLOBAL) {
         if (editor_ui_button(a, PX0, y, 120, 22, "Apply", false)) run_tool(a);
@@ -317,9 +422,11 @@ bool tools_palette_pick(App *a, const PaletteEntry *p)
 {
     Editor *e = &a->editor;
     if (!e->tools_open || e->tool_pick < 0) return false;
-    const ToolParam *tp = &TOOLS[e->tool].p[e->tool_pick];
+    bool band = strcmp(TOOLS[e->tool].cmd, "bands") == 0 && e->tool_pick >= BAND_P0;
+    const ToolParam *tp = band ? NULL : &TOOLS[e->tool].p[e->tool_pick];
+    if (band && p->kind != PAL_TERRAIN) { app_set_status(a, true, "Bands take terrain."); return true; }
     if (p->kind == PAL_TERRAIN) e->tool_val[e->tool][e->tool_pick] = (float)p->id;
-    else if (p->kind == PAL_ENTITY && tp->kind == TP_ANY) e->tool_val[e->tool][e->tool_pick] = (float)(TV_ENT + p->id);
+    else if (p->kind == PAL_ENTITY && tp && tp->kind == TP_ANY) e->tool_val[e->tool][e->tool_pick] = (float)(TV_ENT + p->id);
     else { app_set_status(a, true, "This parameter takes a terrain."); return true; }
     e->tool_pick = -1;
     return true;
@@ -419,4 +526,13 @@ void tools_draw_overlay(App *a, int px)
             }
         }
     }
+}
+
+/* Does the panel want the entity palette visible (picking an entity value)? */
+bool tools_picking_entity(const Editor *e)
+{
+    if (!e->tools_open || e->tool_pick < 0) return false;
+    const ToolDef *td = &TOOLS[e->tool];
+    if (strcmp(td->cmd, "bands") == 0 && e->tool_pick >= BAND_P0) return false;
+    return e->tool_pick < td->n && td->p[e->tool_pick].kind == TP_ANY;
 }

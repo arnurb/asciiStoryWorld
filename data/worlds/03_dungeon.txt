@@ -1,24 +1,24 @@
 REGION v1
 name: The Hollow Crypt
 biome: dungeon
-description: Torchlit halls cut into the rock beneath an old abbey. Something waits in the shrine.
+description: Torchlit halls cut into the rock beneath an old abbey. Something waits in the pillared shrine.
 spawn: 24 47
 base:
 00000000000000000000000000000000000000000000000000
 00000000000000000000000000000000000000000000000000
 00000000000000000000000000000000000000000000000000
 00000000000000000000000000000000000000000000000000
-00000000000000000000000000000000000000000000000000
-000000000000000000000000000000000000000~~~00000000
-000000000000000000000000000000000000~~~~~~~0000000
-00000000000000000000000000000000000~~~~~~~~~000000
-0000000000000000000000000000000000~~~~~~~~~~000000
-0000000000000000000000000000000000~~~~~~~~~~000000
-0000000000000000000000000000000000~~~~~~~~~~000000
-0000000000000000000000000000000000~~~~~~~~~~000000
-0000000000000000000000000000000000~~~~~~~~~~000000
-00000000000000000000000000000000000~~~~~~000000000
-000000000000000000000000000000000000~~~00000000000
+00000000000000000000000000000000000000~~~~00000000
+00000000000000000000000000000000000000~~~~~0000000
+0000000000000000000000000000000000000~~88~~0000000
+00000000000000000000000000000000000~~~888~~0000000
+0000000000000000000000000000000000~~~88888~0000000
+000000000000000000000000000000000~~~~8888880000000
+000000000000000000000000000000000~~~888888~~000000
+000000000000000000000000000000000~~~888888~~000000
+0000000000000000000000000000000000~~~~~~~~~0000000
+0000000000000000000000000000000000~~~~~~~000000000
+00000000000000000000000000000000000~~~~00000000000
 00000000000000000000000000000000000000000000000000
 00000000000000000000000000000000000000000000000000
 00000000000000000000000000000000000000000000000000
@@ -57,19 +57,19 @@ base:
 cover:
 
 
-
-                   EEEEEEEEEEEE
-    KKKKKKKKKKKK   EEEEEEEEEEEE
-    KKKKKKKKKKKK   EEEEEEEEEEEE
-    KKKKKKKKKKKK   EEEEEEEEEEEE
-    KKKKKKKKKKKK   EEEEEEEEEEEE
-    KKKKKKKKKKKKKKKKEEEEEEEEEEKK
-    KKKKKKKKKKKK   EEEEEEEEEEEEKKK
-    KKKKKKKKKKKK   EEEEEEEEEEEE
-    KKKKKKKKKKKK   EEEEEEEEEEEE
-    KKKKKKKKKKKK   EEEEKKEEEEEE
-    KKKKKKKKKKKK   EEEEKKEEEEEE
-    KKKKKKKKKKKK       KK
+                  KKKKKKKKKKKKKK
+                  KKKKKKEEKKKKKK
+    EEEEEEEEEEEE  KKKKKKEEKKKKKK
+    EEEEEEEEEEEE  KKKKKKEEKKKKKK
+    EEEEEEEEEEEE  KKKKKKEEKKKKKK
+    EEEEEEEEEEEE      KKEEK
+    EEEEEEEEEEEKKKK   KKEEK    KK
+    EEEEEEEEEEEE      KKEEK     K
+    EEEEEEEEEEEE      KKEEK
+    EEEEEEEEEEEE      KKEEK
+    EEEEEEEEEEEE      KKKEK
+    EEEEEEEEEEEE      KKKKK
+    EEEEKEEEEEEE       KK
         K              KK
         KK             KK
          K             KK
@@ -80,134 +80,137 @@ cover:
         K              KK
         K              KK
         K              KK
-        K              KK
-        K            KKKKKKKK
-        K            KKKKKKKK
-        K            KKKKKKKK
-        K            KKKKKKKK
-   KKKKKKKKKK        KKKKKKKK        KKKKKKKKKK
-   KKKKKKKKKK      KKKKKKKKKKKK      KKKKKKKKKK
-   KKKKKKKKKK    KKK KKKKKKKK KKK    KKKKKKKKKK
-   KKKKKKKKKK  KKK   KKKKKKKK   KKK  KKKKKKKKKK
-   KKKKKKKKKKKKK     KKKKKKKK     KKKKKKKKKKKKK
-   KKKKKKKKKKK         KK           KKKKKKKKKKK
-   KKKKKKKKKK          KK            KKKKKKKKKK
-   KKKKKKKKKK          KK            KKKKKKKKKK
-   KKKKKKKKKK          KK            KKKKKKKKKK
-   KKKKKKKKKK          KK            KKKKKKKKKK
-   KKKKKKKKKK       KKKKKKKKKK       KKKKKKKKKK
-             KKKKKKKKKKKKKKKKKKKKKKKK
-             KKKKKKKKKKKKKKKKKKKKKKKK
-             KKKKKKKKKKKKKKKKKKKKKKKK
-             KKKKKKKKKKKKKKKKKKKKKKKK
-             KKKKKKKKKKKKKKKKKKKKKKKK
-             KKKKKKKKKKKKKKKKKKKKKKKK
-             KKKKKKKKKKKKKKKKKKKKKKKK
+        K             qqqqq
+        K            qqqqqqq
+        K           qqqqqqqqq
+        K          qqqqqqqqqqq
+        K          qqqqqqqqqqq
+   KKKKKKKKKK      KqqqqqqqqqK       kkkkkkkkkk
+   KKKKKKKKKK    KKKqqqqqqqqqKKK     kkkkkkkkkk
+   KKKKKKKKKK   KK qqqqqqqqqqq KK    kkkkkkkkkk
+   KKKKKKKKKK  KK   qqqqqqqqq   KKK  kkkkkkkkkk
+   KKKKKKKKKKKKK     qqqqqqq      KKKkkkkkkkkkk
+   KKKKKKKKKKK        qKKqq         KKkkkkkkkkk
+   KKKKKKKKKK          KK            kkkkkkkkkk
+   KKKKKKKKKK          KK            kkkkkkkkkk
+   KKKKKKKKKK          KK            kkkkkkkkkk
+   KKKKKKKKKK          KK            kkkkkkkkkk
+   KKKKKKKKKK       KKKKKKKKKK       kkkkkkkkkk
+             xxxxxxxKKKKKKKKKKxxxxxxx
+             xxxxxxxKKKKKKKKKKxxxxxxx
+             xxxxxxxKKKKKKKKKKxxxxxxx
+             xxxxxxxKKKKKKKKKKxxxxxxx
+             xxxxxxxKKKKKKKKKKxxxxxxx
+             xxxxxxxKKKKKKKKKKxxxxxxx
+             xxxxxxxKKKKKKKKKKxxxxxxx
                     KKKKKKKKKK
                        KK
 features:
-ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9Z
-ZZZZZZZZZZZ9ZZZZZZZZZZZ9ZZZZZZZZZZZZZZZZZZZZ9ZZZZZ
-ZZZZZZZZZZZZZZZZZZZZZZZ99ZZZZZZZZZZZZZZZZZZZZZZZZZ
-ZZZZZZZZZZZZZZZZZZZ            ZZZZZZ9ZZZZZZZZZZZZ
-ZZZZ            ZZZ            ZZZ            ZZZZ
-ZZZZ            ZZZ            ZZZ            ZZ9Z
-ZZZZ            ZZZ            Z9Z9           ZZZZ
-ZZZZ            ZZZ            Z9Z            ZZZZ
-ZZZZ                            ZZ            ZZZZ
-ZZZZ            ZZZ                           ZZZZ
-ZZZZ            ZZZ            ZZZ            ZZZZ
-ZZZZ            ZZZ            ZZZ            ZZZZ
-ZZZZ            ZZZ            ZZZ            ZZZZ
-ZZZZ            ZZZ            ZZZ            ZZZZ
-ZZZZ            ZZZZZZZ  9ZZZZZZZZ       9    ZZZZ
-ZZZZZZZZ ZZZZZZZZZZZZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
-ZZ99ZZZZ  ZZZZZZZZZZZZZ  ZZZZZZZZZZZZZ9ZZZZZZZZZZZ
-ZZZZZZZZZ ZZZZZZZZZZZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
-ZZZZZZZZZ ZZZZZZZZZZZZZ  ZZZZZZZZZZ9Z9ZZZ9ZZ9ZZZZZ
-ZZZZZZZZZ ZZZZZ9ZZZZZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
-ZZZZZZ9Z  ZZZ9ZZZ9ZZZZZ  ZZZZZZZZZZZZZZZZZZ9ZZZZZ9
-ZZZZZZZZ ZZZZZZZZZZ9ZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
-ZZZZZZZZ ZZZZZZZ9ZZZZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
-ZZZZZZZZ ZZZZZZZZZZ99Z9  ZZZZZZZ9ZZZZZZZZZZ9ZZZZ9Z
-Z9ZZZZZZ ZZZZZZZZ9ZZZZZ  ZZZZZZZZZZ9ZZZZZZZZZZZZZZ
-Z9Z99ZZZ ZZZ9ZZZZZZZZZZ  ZZZZZZZZZZZZZ99ZZZZZZZZZZ
-ZZZZZZZZ ZZZZZZZZZZZZ        ZZZ9ZZZZZZZZZZZZZZZZZ
-ZZZZZZZZ ZZZZZZZ9ZZZZ        Z9ZZZZZZZZZZZZZZZZZ9Z
-ZZZZZZZZ ZZZZZZZZZZZZ        ZZZZZZZZZZZZZZZZZZZZZ
-9ZZZZ9ZZ ZZ9Z9ZZZZZZZ        ZZZZZZZZZZZZZZZZZZZZZ
-ZZZ          ZZZZZZZZ        9ZZZZZZZ          ZZZ
-ZZZ          ZZZZZZ            ZZZZZZ          ZZZ
-9ZZ          ZZZZ   Z        Z   ZZZZ          Z9Z
-ZZZ          ZZ   ZZZ        ZZZ   ZZ          ZZZ
-ZZZ             ZZZZZ        ZZZZZ             ZZZ
-ZZZ           ZZZZZZZZZ  ZZZ9ZZZZZZZ           Z9Z
-ZZZ          ZZZZZZZZZZ  9ZZZZZZZZZZZ          ZZZ
-ZZZ          ZZZZZZZZZZ  9ZZZZZZZZZZZ          ZZZ
-ZZZ          ZZZZZZZ9ZZ  ZZZZZZZZZZZZ          ZZZ
+ZZZZZZZZZZZZZZZZZZZZZZZ9ZZZZZZZZZZZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZZZZZZZ9ZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+Z9ZZZZZ9ZZZZZZZZZZ##############ZZZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZZZ#            #ZZZZZZ9ZZZZZZZZZZZ
+ZZZZ            ZZ#            #ZZ            ZZZZ
+ZZZZ            ZZ#       l  l +ZZ            ZZZZ
+ZZZZ            ZZ#l###   #####+ Z            ZZZ9
+ZZZZ            ZZZZZZ#   #ZZZZZ9Z            ZZZZ
+ZZ9Z               ZZZ#   #ZZZZ  Z         9 9ZZZZ
+ZZZZ            ZZZZZZ#   #ZZZZZ              9ZZZ
+ZZZZ            ZZZZZZ#   #ZZZZZZ             ZZZ9
+ZZZZ            ZZZZZZ#   #Z9Z9ZZ             ZZZZ
+ZZZZ            ZZZZZZ#   #Z9ZZZZZ            Z9Z9
+ZZZZ            ZZZZZZl  ##ZZZ9ZZZ            ZZZZ
+ZZZZ            ZZZZZZZ  ZZZZZZZZZ9      9    ZZZZ
+ZZZ9ZZZZ ZZZZZ9ZZZZZZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
+ZZZZZZZZ  ZZZZZZZZZZZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
+ZZZ9ZZZZZ Z9ZZZZZZZZZZ9  ZZZZZZZZZZZ9ZZ9ZZZZZZZZZZ
+ZZZZZZZZ9 ZZZZZZZZZZZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
+ZZZZZZZZZ ZZZZZZZ9ZZZZZ  ZZZZZZZZZZZZ9ZZZZZZ9ZZZZZ
+ZZZZZZZZ lZZZZZZZZZZZZZ  ZZZZZZZZZZZZZZZZ9ZZZZ9Z9Z
+ZZZZZZZZ ZZ9ZZZZZZZZ9ZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
+ZZZZZZZZ ZZZZZZZ9ZZ9ZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
+ZZZZ9ZZZ ZZZZZZZZZZZZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
+ZZZZZZZZ ZZZZZZZZZZZZZZ  ZZZZ9ZZZZZZZZZZZZZ9ZZZZZZ
+ZZZZZZZZ ZZZZZZZZZZZZZ#+###ZZZZZZZZZZZZZZZZZ9ZZZ9Z
+ZZZZZZZZlZZZZZZZZZZZZ##   ##ZZZZZZZZZZZZZZZZZZZZZZ
+ZZZ9ZZZZlZ9ZZZZZZZZZ##     ##Z9ZZZZZZZZZZZZZZZZZZZ
+ZZZZZZZZ ZZZZZZZZZZ##       ##ZZZZZZZZZZZZZZZZZZZZ
+ZZ9ZZZZZ ZZZZZZZZZZ#         #ZZZZZZ9ZZZZZZZZZZZZZ
+ZZZ          ZZZZZZ           ZZ9ZZZZ          ZZZ
+ZZZ          ZZZZ               ZZZZZ          9ZZ
+ZZ9          ZZZ  Z##       ##Z  ZZ9Z          ZZZ
+ZZZ          ZZ  ZZZ##     ##9ZZ   ZZ          ZZZ
+9ZZ             ZZ9ZZ##   ##ZZZZZZ l           ZZZ
+Z9Z           ZZZZZZZ9#  ##ZZZZZZZZZ           ZZZ
 ZZZ          ZZZZZZZZZZ  ZZZZZZZZZZZZ          ZZZ
-Z9Z          ZZZZZZZ          ZZZZZZZ          ZZZ
-ZZZ9ZZZZZZZZZ#######          #######9ZZZZZZZZZZZZ
-ZZZZZZZZZZZZZ#     #          #     #ZZZZZZZZZZZZZ
-9ZZZZZZZZZZZZ#     #          #     #ZZZZZZZZZ9ZZZ
-ZZZZZZZZZZZZZ#     +          D     #ZZZZZZZZZZZZZ
-ZZZZZZZZZZZZZ#     #          #     #ZZZZ9ZZZZZZZZ
-ZZZZZZZZZZZZZ#     #          #     #ZZ9ZZZZZZZZZZ
-ZZZZZZZZZZZZZ#######          #######ZZZZZZZZZZZ9Z
-ZZZZZZZZZZZZZZZZ9ZZZ          ZZZZZZZZZZ9ZZZZZZ9ZZ
-ZZZZZZZZZ9ZZZZZZZZZZZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
+ZZZ          ZZZZZZZZZZ  ZZZZZZZZZZZZ          ZZZ
+ZZZ          ZZZZZZZZ9Z  9ZZZZZZZZZZZ          ZZZ
+ZZZ       l  ZZZZZZZZZZ  ZZZZZZZ9ZZZZ          ZZZ
+ZZZ          ZZZZ9ZZ          ZZZZZZZ          ZZZ
+ZZZZZZZZZZZZZ#######          #######ZZZZZZ9ZZZZZZ
+9ZZZZZ9ZZZZZZ#     #          #     #ZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZ#     #          #     #9ZZZZZZZZZZZZ
+ZZZZZZZZZZZ9Z#     +   l      D     #ZZZZZZZ9Z9ZZZ
+ZZ9ZZZZZZZZZZ#     #       l  #     #ZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZ#     #       l  #     #ZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZ#######        l #######ZZZZZZ9ZZZZZZ
+ZZZZZZZZZZZZZZZZZ99Z          ZZZZZ9ZZZZZZZZZ9ZZZ9
+ZZZZZZZZZ9ZZZZZZ9ZZZZZZ  ZZZZZZZZZZZZZZZZZZZZZZZZZ
 entities:
-f 6 4 type=bookshelf
-f 15 6 type=bookshelf
-f 4 5 type=bookshelf
-f 15 10 type=bookshelf
+c 21 4 type=pillar
+c 21 5 type=pillar
+c 28 4 type=pillar
+c 28 5 type=pillar
+f 15 9 type=bookshelf
+f 6 14 type=bookshelf
+f 4 12 type=bookshelf
 f 9 14 type=bookshelf
-f 5 14 type=bookshelf
-f 11 14 type=bookshelf
-f 12 4 type=bookshelf
-f 9 8 type=table
-f 10 8 type=chair
-f 9 9 type=chair
-i 8 12 type=candelabra
-c 41 35 type=anvil
-i 44 40 type=fireplace
-c 44 30 type=barrel
-c 37 36 type=barrel
-c 46 31 type=crate
-c 38 30 type=crate
-G 8 32 type=grave
-G 10 33 type=grave
-G 4 37 type=grave
-G 11 31 type=grave
-G 10 38 type=grave
-G 6 32 type=grave
-G 11 36 type=grave
-G 7 35 type=grave
-G 5 39 type=grave
-i 42 33 type=torch
-i 24 22 type=torch
-i 5 7 type=torch
-i 15 5 type=torch
-i 30 8 type=torch
-i 21 29 type=torch
-i 9 33 type=torch
-i 34 43 type=torch
-i 18 43 type=torch
-i 3 30 type=torch
-i 24 43 type=torch
-i 43 40 type=torch
-i 21 34 type=torch
-i 31 32 type=torch
-A 24 5 type=altar name="Shrine of the Hollow King" text="An empty crown rests on the altar."
-g 24 7 type=ghost name="The Hollow King" dialogue="Return... what was taken." hook="mystery"
-i 20 4 type=candelabra
-i 29 4 type=candelabra
+f 13 14 type=bookshelf
+f 9 4 type=bookshelf
+f 15 13 type=bookshelf
+f 13 4 type=bookshelf
+f 13 6 type=table
+f 13 5 type=chair
+f 14 6 type=chair
+i 4 4 type=candelabra
+c 45 34 type=anvil
+c 37 30 type=barrel
+c 37 40 type=barrel
+c 46 37 type=crate
+c 46 34 type=crate
+c 37 36 type=crate
+) 42 34 type=sword
+) 42 31 type=sword
+G 9 38 type=grave
+G 5 35 type=grave
+G 11 34 type=grave
+G 5 38 type=grave
+G 10 31 type=grave
+G 8 31 type=grave
+G 6 31 type=grave
+c 27 28 type=skull
+c 21 28 type=skull
+c 22 33 type=skull
+c 25 34 type=skull
+c 22 32 type=skeleton
+c 27 31 type=skeleton
+i 21 45 type=torch
+i 36 35 type=torch
+i 20 40 type=torch
+i 4 31 type=torch
+i 29 45 type=torch
+i 10 40 type=torch
+i 13 34 type=torch
+i 19 4 type=torch
+i 30 3 type=torch
+i 4 36 type=torch
+i 24 14 type=torch
+A 24 4 type=altar name="Shrine of the Hollow King" text="An empty crown rests on the altar."
+g 24 6 type=ghost name="The Hollow King" dialogue="Return... what was taken." hook="mystery"
 C 33 44 type=chest contains="gem,gem,key" locked="yes" hook="explore"
 - 7 36 type=key opens="33,44" hook="mystery"
 ? 23 44 type=note text="Abbey records: 'We sealed the crown below. God forgive us.'" hook="mystery"
 b 40 6 type=bat
 s 38 11 type=slime
 r 9 34 type=rat
-r 25 30 type=rat
-o 16 44 type=bone
 end

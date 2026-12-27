@@ -1,25 +1,30 @@
-# Greypeak Pass — mountains: one continuous cliff band rings the high ground,
-# bare rock and snowfields above it, pine forest on the slopes, a lake in the
-# lowest basin, a gravel pass road cut through the cliffs, a shepherd's hut.
+# Greypeak Pass — terraced mountains: cliffs ring each level of high ground
+# (plateaus you climb onto), snow on the top tier, pine slopes below, an
+# alpine lake, a pass road with ramps through the cliffs, a shepherd's hut.
 meta name Greypeak Pass
 meta biome mountains
-meta description A high pass between grey peaks. Cliffs, snowfields, an alpine lake and a lonely hut.
-field h 24 octaves=3 seed=12
-bands h 0.56:keep 1.0:stone
-bands h 0.6:keep 0.71:cliff 1.0:keep
+meta description Terraced grey peaks ringed by cliffs. Snowfields on top, an alpine lake below, a lonely hut on the pass.
+field h 22 octaves=3 seed=12
+bands h 0.52:keep 1.0:stone
 bands h 0.74:keep 1.0:snow
-bands h 0.10:deep_water 0.15:water 0.18:sand 1.0:keep
+edge h 0.52 cliff
+edge h 0.52 cliff outer
+edge h 0.66 cliff
+edge h 0.8 cliff
+bands h 0.12:deep_water 0.17:water 0.2:sand 1.0:keep
 scatter grass 1.0 on=dirt
-scatter pine 0.55 field=h:0.36..0.6
-scatter tree 0.25 field=h:0.2..0.38
+scatter pine 0.55 field=h:0.32..0.51 on=grass
+scatter tree 0.25 field=h:0.2..0.35 on=grass
+scatter pine 0.15 on=snow
 scatter boulder 0.06 on=stone
-scatter stones 0.04 on=stone
-scatter flowers 0.05 on=grass field=h:0.18..0.34
-# the pass road cuts through the cliff band
+scatter stones 0.05 on=stone
+scatter flowers 0.06 on=grass field=h:0.2..0.32
 path 0,40 14,34 24,26 36,18 49,10 type=gravel width=2 wobble=1 clear
-building 40 20 46 25 walls=wood_wall floor=floor door=auto windows=2 furnish=house
+building 40 20 46 25 shape=L walls=wood_wall floor=floor door=auto windows=2 seed=3
+dress 41 21 45 24 bed:1@wall fireplace:1@wall table:1@center chair:1@near
 place elder 43 23 name="Shepherd Mael" dialogue="Wolves took three ewes.|There's an old mine up on the north face." hook=social
 place sign 22 28 text="Greypeak Pass. Inn: 2 days east."
 place campfire 38 22
 populate 5
 spawn 1 39
+connect

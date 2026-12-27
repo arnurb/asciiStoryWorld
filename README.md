@@ -26,7 +26,7 @@ make test                    # headless tests
 | `B` / `C` / `F` / `E` (or the Show buttons) | show/hide the base, cover, feature and entity layers |
 | `R` (or the dashed-box icon) | rectangle select: drag a box, choose a brush (the "to"), right-click a palette tile to set "from" (or click the from button for any/none), then **Apply** (`A`) to swap from→to on that layer, or **Erase** (`Del`) with the eraser's layer toggles. `Esc` deselects |
 | `X` (or the eraser icon) | eraser; the toggles next to it choose which layers it clears (cover / feature / entity, any combination) |
-| `T` | **Tools** panel: field/bands, scatter, river, path, exits, blob, ring, frame, frame area, building, floorplan, ruin, maze, cave, furnish, validate — set parameters, then use the map gesture (drag a rectangle / line / circle, click points). Terrain parameters: click the value, then a palette tile |
+| `T` | **Tools** panel: bands (any number), scatter, rows, river, path, exits, blob, ring, frame, outline, edge, building (shapes), partition, dress, mirror, ruin, maze, cave, connect, validate — set parameters, then use the map gesture (drag a rectangle / line / circle, click points). Terrain parameters: click the value, then a palette tile |
 | `N` | noise panel with **Base / Cover / Feature** tabs (ground, then grass/snow/moss, then trees/cacti/boulders — each only where allowed) and a **Creatures** tab that spawns wildlife by trophic level from `spawns.def` |
 | `Ctrl+Z` / `Ctrl+S` | undo / save |
 | `:` or Enter | command line (same language as `docs/EDIT_COMMANDS.md`), e.g. `prop 24 24 name "Old Gardener"` |

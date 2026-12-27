@@ -111,6 +111,8 @@ int terrain_variants(int t, const Spr **out);
 /* Sprite to draw for terrain t at (x,y): main sprite or a variant, chosen by
  * a hash of the position. */
 Spr terrain_sprite_at(int t, int x, int y);
+/* Sprite for an entity type at (x,y): main sprite or a variant (variants.def). */
+Spr entity_sprite_at(int e, int x, int y);
 /* Deterministic per-tile hash (used for variants and colour jitter). */
 unsigned tile_hash(int x, int y, unsigned salt);
 

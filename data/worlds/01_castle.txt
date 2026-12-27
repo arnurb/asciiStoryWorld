@@ -1,55 +1,55 @@
 REGION v1
 name: Ravenhold Castle
 biome: castle
-description: A moated stone castle. Guards at the gate, a king in the hall, a smith at the forge.
+description: A moated stone castle. Guards at the gate, a king in the pillared hall, a smith at the forge.
 spawn: 24 47
 base:
 ..................................................
 ..................................................
 ..................................................
 ..................................................
-..................................................
-.....8888888888888888888888888888888888888888.....
-.....8888888888888888888888888888888888888888.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88..................~.................88.....
-.....88.................~~~................88.....
-.....88..................~.................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....88....................................88.....
-.....8888888888888888888888888888888888888888.....
-.....888888888888888888..88888888888888888888.....
-..................................................
+....888888888888888888888888888888888888888888....
+....888888888888888888888888888888888888888888....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88..................~...................88....
+....88.................~~~..................88....
+....88..................~...................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....88......................................88....
+....888888888888888888888888888888888888888888....
+....8888888888888888888..888888888888888888888....
 ..................................................
 ..................................................
 ..................................................
@@ -59,48 +59,48 @@ cover:
 ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,
-,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,                                        ,,,,,
-,,,,,                                        ,,,,,
-,,,,,  KKKKKK                        KKKKKK  ,,,,,
-,,,,,  KKKKKKQQQQQQQQQQQQQQQQQQQQQQQQKKKKKK  ,,,,,
-,,,,,  KKKKKKQQQQQQQQQQQQQQQQQQQQQQQQKKKKKK  ,,,,,
-,,,,,  KKKKKKQQQQQQQQQQQQQQQQQQQQQQQQKKKKKK  ,,,,
-,,, ,  KKKKKKQQQKKKKKKKKKKKKKKKKKKQQQKKKKKK  ,,,,,
-,,,,   KKKKKKQQQKKKKKKKKEKKKKKKKKKQQQKKKKKK  ,,,,,
-,,,,,   QQQQQQQQKKKKKKKKEKKKKKKKKKQQQQQQQQ   ,,,,,
-,,,,,   Q;;;;;;QKKKKKKKKEKKKKKKKKKQQQQQQQQ   ,,,,,
-,,,,,   Q;;;;;;QKKKKKKKKEKKKKKKKKKQQQQQQQQ   ,, ,,
-,,,,,   Q;;;;;;QKKKKKKKKEKKKKKKKKKQQQQQQQQ      ,,
-  ,,,   Q;;;;;;QKKKKKKKKEKKKKKKKKKQQQQQQQQ     ,,,
-  ,,,   Q;;;;;;QKKKKKKKKEKKKKKKKKKQQQQQQQQ     ,,,
-,,,,,   Q;;;;;;QKKKKKKKKKKKKKKKKKKQQQQQQQQ     ,,,
-,,,,,   Q;;;;;;Q__________________QQQQQQQQ   ,  ,,
-,,,,,   Q;;;;;;Q__________________QQQQQQQQ      ,,
-,,,,,   Q;;;;;;Q__________________QQQQQQQQ     ,,,
-,,,,,   Q;;;;;;Q__________________QQQQQQQQ    ,,,,
-,,,,,   Q;;;;;;Q__________________QQQQQQQQ   ,,,,,
-,,,,,   Q;;;;;;Q__________________QQQQQQQQ   ,,,,,
-,,,,,   QQQQQQQQ_________________________Q   ,,,,,
-,,,,,   QQQQQQQQ_________________________Q   ,,,,,
-,,,,,   Q_______QQQQQQQQQQQQQQQQQQ_______Q   ,,,,,
-,,,,,   Q_______QQQQQQQQQQQQQQQQQQ_______Q   ,,,,,
-,,,,,   Q_______QQQQQQQQQQQQQQQQQQ_______Q   ,,,,,
-,,,,,   Q_______QQQQQQQQQQQQQQQQQQ_______Q   ,,,,,
-,   ,   Q_______QQQQQQQQQQQQQQQQQQ_______Q   ,,,,,
-,,,,,   Q_______QQQQQQQQQ QQQQQQQQ_______Q   ,,,,,
-,,,,,   Q_______QQQQQQQQ   QQQQQQQ_______Q   ,,,,,
-,,,,,   QQQQQQQQQQQQQQQQQ QQQQQQQQQQQQQQQQ   ,,,,,
-,,,,,   QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ   ,,,,,
-,,,,,  KKKKKKQQQQQQQQQQQQQQQQQQQQQQQQKKKKKK  ,, ,,
-,,,,,  KKKKKKQQQQQQQQQQQQQQQQQQQQQQQQKKKKKK  ,,,,,
-,,,,,  KKKKKKQQQQQQQQQQQQQQQQQQQQQQQQKKKKKK  ,,,,,
-,,,,,  KKKKKKQQQQQQQQQQQQQQQQQQQQQQQQKKKKKK  ,,,,,
-,,,,,  KKKKKKQQQQQQQQQQQQQQQQQQQQQQQQKKKKKK  ,,,,,
-,,,,,  KKKKKK                        KKKKKK  ,,,,,
-,,,,,                                        ,,,,,
-,,,,,                                        ,,,,,
-,,,,,,,,,,,,,,,,,,,   ,  ,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,                                          ,,,,
+,,,,                                          ,,,,
+,,,,                                          ,,,,
+,,,,   QQKKKQQQQQQQQQQQQQQQQQQQQQQQQQQKKKQQ   ,,,,
+,,,,   QKKKKKQQQQQQQQQQQQQQQQQQQQQQQQKKKKKQ   ,,,,
+,,,,   KKKKKKKQQQQQQQQQQQQQQQQQQQQQQKKKKKKK   ,,,,
+,,,,   KKKKKKKQQQQQQQQQQQQQQQQQQQQQQKKKKKKK   ,,,
+,,,    KKKKKKKQQQQQQQQQQQQQQQQQQQQQQKKKKKKK   ,,,,
+,,,,   QKKKKKQQQQQQQQQQQQQQQQQQQQQQQQKKKKKQ   ,,,,
+,,,,   QQKKKQQQQQQQQQKKKKKKKQQQQQqqqqqqKKQQ   ,,,,
+,,,,   QQQQ;;;;;QQQQQKKKEEKKQQQQQqqqqqqQQQQ   ,,,,
+,,,,   QQQQ;;;;;QQQQQKKKEEKKQQQQQqqqqqqQQQQ   , ,,
+,,,,   QQQQ;;;;;QQQQQKKKEEKKQQQQQqqqqqqQQQQ     ,,
+  ,,   QQQQ;;;;;KKKKKKKKEEKKKKKKKqqqqqqQQQQ    ,,,
+  ,,   QQQQ;;;;;KKKKKKKKEEKKKKKKKqqqqqqQQQQ    ,,,
+,,,,   QQQQ;;;;;KKKKKKKKEEKKKKKKKKQQQQQQQQQ    ,,,
+,,,,   QQQQ;;;;;KKKKKKKKEEKKKKKKKKQQQQQQQQQ     ,,
+,,,,   QQQQ;;;;;KKKKKKKKEEKKKKKKKKQQQQQQQQQ     ,,
+,,,,   QQQQ;;;;;QQQQQKKKEEKKQQQQQQQQQQQQQQQ    ,,,
+,,,,   QQQQ;;;;;QQQQQKKKEEKKQQQQQQQQQQQQQQQ   ,,,,
+,,,,   QQQQ;;;;;QQQQQKKKEEKKQQQQQQQQQQQQQQQ   ,,,,
+,,,,   QQQQ;;;;;QQQQQKKKEEKKQQQQQQQQQQQQQQQ   ,,,,
+,,,,   QQQQ;;;;;QQQQQKKKKKKKQQQQQQQQQQQQQQQ   ,,,,
+,,,,   QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ   ,,,,
+,,,,   QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ   ,,,,
+,,,,   QQQQxxxxxxxQQQQQQQQQQQQQkkkkkkkkQQQQ   ,,,,
+,,,,   QQQQxxxxxxxQQQQQQ QQQQQQkkkkkkkkQQQQ   ,,,,
+,,,,   QQQQxxxxxxxQQQQQ   QQQQQkkkkkkkkQQQQ   ,,,,
+,      QQQQxxxxxxxQQQQQQ QQQQQQkkkkkkkkQQQQ   ,,,,
+,,,,   QQQQxxxxxxxQQQQQQQQQQQQQkkkkkkkkQQQQ   ,,,,
+,,,,   QQQQxxxxxxxQQQQQQQQQQQQQkkkkkQQQQQQQ   ,,,,
+,,,,   QQQQxxxxxxxQQQQQQQQQQQQQkkkkkQQQQQQQ   ,,,,
+,,,,   QQKKKQQQQQQQQQQQQQQQQQQQQQQQQQQKKKQQ   ,,,,
+,,,,   QKKKKKQQQQQQQQKKKKKKKKQQQQQQQQKKKKKQ   , ,,
+,,,,   KKKKKKKQQQQQQQKKKKKKKKQQQQQQQKKKKKKK   ,,,,
+,,,,   KKKKKKKQQQQQQQKKKKKKKKQQQQQQQKKKKKKK   ,,,,
+,,,,   KKKKKKKQQQQQQQKKKKKKKKQQQQQQQKKKKKKK   ,,,,
+,,,,   QKKKKKQQQQQQQQKKKKKKKKQQQQQQQQKKKKKQ   ,,,,
+,,,,   QQKKKQQQQQQQQQKKKKKKKKQQQQQQQQQKKKQQ   ,,,,
+,,,,                                          ,,,,
+,,,,                                          ,,,,
+,,,,                                          ,,,,
 ,,,,,,,,,,,,,,,,,,,,,    ,,,,,,,,,,,,,,,,,,,,,,,,,
  ,,,,,,,,,,,,,,,,,,,,,   ,,,,,,,,, ,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,   ,,,,,,,,,    ,,,,,,,,,,,,
@@ -110,136 +110,87 @@ features:
    TT*     TT    TT
    T&&    TT**T                       T  T  **T
   TT&T     T*&T                       T*** T&&T
- T***     T *&           T          TT&&&&*T*T
-    T
+ T**
+
  T
-T           #                        #
-  TTT       #########################4        TT
-   TT       #                        #        T**&
-   &*       4                        #         *T*
-  T&&       #   ##################   4
- T&&&  ##+#4#   #                #   ###+##
- T&&&   #       #                #       #
-  &&&   #|||||| #                4       #
-  *T    #|76 6| #                #       #
-        #|767 | #                #       #     *TT
-        #|  66| #                #       #   TT&&&
- T      #|6666| #                #       #   T&&&&
-        #|66 7| ##4###4#+#4#######       #   T&&*T
-  T     #| 777[ #      #    +    #       #     T
-   T    #|766 | #      #    #    #       #
-        #|767 | #      #    #    #       #
-        #|66  | #      #    #    #       #
-    T   #|7 67| 4      /    #    #       #
-        #|||||| #      #    #    #       #
-        #       4      #    #    #####4###     *TT
-        #       #########+#########     ##    *T T
-        #WWWWWWW                  #     ##   TT
-        #W     W                  #     ##   TT
-        #W     W                  +     ##
-        #W     +                  #     ##
-        #W     W        |||       #     ##
-        #W     W       || |       #     ##
-   TT   #WWWWW5W       |   |      ########
- T*TT   #               | ||             #
-T*T**   #               |||              #
- T T*  4#+###                        ###+##
- T  T       #                        4           T
-    *       #                        #
-    *       #                        #
-            ############//############
-            4                        4
-                        ==
-*T                       =                      T
-&&             TT         *&T
+T        #4#                          ###
+  TT    ## ##                        ## ##    TT
+   T   ##   ##########################   ##   T**&
+   &   4     +                      4     4    *T*
+  T&   ##   ##                      ##   ##
+ T&&    ## ##                        ## ##
+ T&&     #|||[|||    #4###4#     IIIIII+#
+  &&     #|77777|    #     #     I    I #
+  *T     #|66666|    #     #     +    I #
+         #|77777|    #     #     I    I #      *TT
+         #|     |#####     ######p    p #     T&&&
+ T       #|77777|                IIIIII #     &&&&
+         #|66666|                #      #     &&*T
+  T      #|77777[                #      #      T
+   T     #|     |#4###+#######4#4#      #
+         #|77777|    #     #            #
+         #|66666|    #     4            #
+         #|77777|    #     #            #
+         #|     |    #     #            #
+         #|77777|    ####+##            #      *TT
+         #|||||||                       #     *T T
+         #                              #     T
+         # WWWWWWW     [||     JJJJJJjJ #     T
+         # W     W    |  ||    J      j #
+         # W     W    |   |    J      J #
+         # W     +    ||  |    +      J #
+         # W     W     |||     J   JJJJ #
+   T     # W     W             J   J    #
+ T*T     # WWWW5WW             JJJJJ    #
+T*T*     #4#                          #4#
+ T T    ## ##        ###+####        ## ##
+ T     ##   ##       #      #       ##   ##      T
+       #     +       #      #       +     4
+       ##   ##########      ##########   ##
+        ## ##        #      #        ## ##
+         #4#         ##4//###         ###
+
+*T                      ==                      T
+&&                       =
 *T            T&&        T**&T         T
               T*&T           T        T*         T
              T*&T                   ***&         T
                  TTTT               T*TT
 entities:
-c 11 8 type=crate
-c 10 11 type=crate
-c 11 9 type=crate
-c 7 11 type=crate
-c 8 11 type=crate
-c 11 11 type=crate
-c 11 7 type=barrel
-c 11 10 type=barrel
-H 38 11 type=bed
-H 41 11 type=bed
-H 42 11 type=bed
-H 38 7 type=bed
-C 38 10 type=chest
-i 38 8 type=torch
-c 11 41 type=crate
-c 10 38 type=crate
-c 11 42 type=crate
-c 7 38 type=crate
-c 8 38 type=crate
-c 11 40 type=crate
-c 11 38 type=barrel
-c 11 39 type=barrel
-H 39 38 type=bed
-H 38 42 type=bed
-H 41 38 type=bed
-H 38 40 type=bed
-C 38 41 type=chest
-C 38 38 type=chest
-i 42 38 type=torch
-f 18 22 type=table
-f 19 22 type=chair
-f 17 22 type=chair
-c 18 20 type=barrel
-c 19 20 type=barrel
-c 22 22 type=barrel
-i 20 26 type=fireplace
-f 17 26 type=bench
-f 22 26 type=bench
-H 27 25 type=bed
-H 24 21 type=bed
-H 27 24 type=bed
-H 26 20 type=bed
-C 24 20 type=chest
-C 24 22 type=chest
-i 27 23 type=torch
-f 31 20 type=bookshelf
-f 30 20 type=bookshelf
-f 32 23 type=bookshelf
-f 29 26 type=bookshelf
-f 30 26 type=bookshelf
-f 31 26 type=bookshelf
-f 32 22 type=bookshelf
-f 30 25 type=table
-f 31 25 type=chair
-f 29 25 type=chair
-i 30 23 type=candelabra
-i 17 13 type=candelabra
-i 32 13 type=candelabra
-i 17 16 type=candelabra
-i 32 16 type=candelabra
-c 32 15 type=statue
-c 23 12 type=statue
-H 39 29 type=bed
-H 39 30 type=bed
-H 39 28 type=bed
-H 39 32 type=bed
-H 37 33 type=bed
-C 35 27 type=chest
-C 36 33 type=chest
-i 37 27 type=torch
-c 11 30 type=anvil
-i 12 29 type=fireplace
-c 11 33 type=barrel
-c 13 29 type=barrel
-c 10 33 type=crate
-c 12 33 type=crate
-N 23 40 type=guard name="Sir Aldo" dialogue="Halt! State your business at Ravenhold.|The king sees petitioners at noon."
-N 26 40 type=guard name="Bren" dialogue="Quiet day.|Rats in the north tower again."
-N 24 12 type=elder name="King Osric" dialogue="Welcome to Ravenhold.|My daughter rode north three days ago and has not returned." hook="social"
-N 12 31 type=villager name="Smith Garrow" dialogue="Need a blade? Bring me iron." wants="gem" gives="sword" hook="social"
-N 11 20 type=villager name="Gardener Pell" dialogue="The beans won't grow this year." wants="seed" hook="garden"
-C 38 9 type=chest contains="sword,potion" locked="yes" hook="explore"
-r 40 8 type=rat
-r 41 10 type=rat
-? 9 10 type=note text="Tower ledger: 'grain stores short by a third.'" hook="mystery"
+c 21 19 type=pillar
+c 21 20 type=pillar
+c 28 15 type=pillar
+c 28 16 type=pillar
+c 28 19 type=pillar
+c 28 20 type=pillar
+c 28 22 type=pillar
+c 28 23 type=pillar
+c 28 24 type=pillar
+i 23 14 type=candelabra
+i 26 14 type=candelabra
+c 22 14 type=statue
+c 22 16 type=banner
+c 26 15 type=banner
+f 24 15 type=chair name="Throne"
+i 37 32 type=torch
+c 15 33 type=anvil
+c 12 30 type=barrel
+c 16 34 type=barrel
+c 12 31 type=crate
+c 16 33 type=crate
+i 16 30 type=fireplace
+A 35 15 type=altar
+i 34 14 type=candelabra
+i 37 14 type=candelabra
+c 24 32 type=banner
+c 18 30 type=banner
+c 20 31 type=statue name="Training dummy"
+c 28 31 type=statue name="Statue of Osric the Elder"
+N 23 36 type=guard name="Sir Aldo" dialogue="Halt! State your business at Ravenhold.|The king sees petitioners at noon."
+N 26 36 type=guard name="Bren" dialogue="Quiet day.|Rats in the north tower again."
+N 24 16 type=elder name="King Osric" dialogue="Welcome to Ravenhold.|My daughter rode north three days ago and has not returned." hook="social"
+N 14 32 type=villager name="Smith Garrow" dialogue="Need a blade? Bring me iron." wants="gem" gives="sword" hook="social"
+N 13 20 type=villager name="Gardener Pell" dialogue="The beans won't grow this year." wants="seed" hook="garden"
+r 39 9 type=rat
+? 10 9 type=note text="Tower ledger: 'grain stores short by a third.'" hook="mystery"
 end

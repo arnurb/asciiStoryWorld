@@ -9,7 +9,8 @@
 #define ON_LAND_BASE (ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE))
 #define ON_GROUND (ON(DIRT) | ON(SAND) | ON(STONE) | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS))
 #define ON_LAND_SURFACE (ON_LAND_BASE | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS) | ON(SOIL) | ON(FLOOR) | \
-                         ON(COBBLE) | ON(TILEFLR) | ON(CARPET))
+                         ON(COBBLE) | ON(TILEFLR) | ON(CARPET) | ON(BRICKFLR) | ON(TILES) | ON(SANDFLR) | \
+                         ON(STRAW) | ON(ASH))
 
 const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
 #define BASE(id, g, s, n, spr, R, G, B, f, d) { g, s, n, LAYER_BASE, spr, { R, G, B, 255 }, 0, f, d },
@@ -41,9 +42,35 @@ _Static_assert(TER_COVER_END <= 32, "allowed_on bitmask holds at most 32 base+co
 typedef struct { int t; Spr spr; } VariantRow;
 static const VariantRow VARIANT_ROWS[] = {
 #define VARIANT(id, spr) { TER_##id, spr },
+#define ENTITY_VARIANT(id, spr)
 #include "variants.def"
 #undef VARIANT
+#undef ENTITY_VARIANT
 };
+static const VariantRow ENTITY_VARIANT_ROWS[] = {
+#define VARIANT(id, spr)
+#define ENTITY_VARIANT(id, spr) { ENT_##id, spr },
+#include "variants.def"
+#undef VARIANT
+#undef ENTITY_VARIANT
+};
+
+Spr entity_sprite_at(int e, int x, int y)
+{
+    static Spr table[ENT_COUNT][6];
+    static int count[ENT_COUNT];
+    static bool built = false;
+    if (!built) {
+        for (size_t i = 0; i < sizeof ENTITY_VARIANT_ROWS / sizeof ENTITY_VARIANT_ROWS[0]; i++) {
+            int id = ENTITY_VARIANT_ROWS[i].t;
+            if (count[id] < 6) table[id][count[id]++] = ENTITY_VARIANT_ROWS[i].spr;
+        }
+        built = true;
+    }
+    if (e < 0 || e >= ENT_COUNT || count[e] == 0) return ENTITY_DEFS[e].spr;
+    unsigned k = tile_hash(x, y, 1000u + (unsigned)e) % (unsigned)(count[e] + 1);
+    return k == 0 ? ENTITY_DEFS[e].spr : table[e][k - 1];
+}
 
 int terrain_variants(int t, const Spr **out)
 {

@@ -1,22 +1,21 @@
-# Ashford — a walled market city split by a river: cobbled street grid with
-# gates, bridges, a plaza, guildhall, tavern, temple, houses and alleys.
+# Ashford — a walled river city with a street grid, gates and bridges; houses
+# in plaster, brick, timber and stone, several shapes; a market plaza, a
+# sandstone temple, an inn, a library, workshops; street lamps.
 meta name Ashford
 meta biome city
-meta description A walled river city. Bridges, a busy plaza, a guildhall, a temple and crooked alleys.
+meta description A walled river city. Bridges, a busy market, a sandstone temple and crooked half-timbered houses.
 clear 0 0 49 49 cover
 river 0 22 49 26 width=4 wobble=2 bank=cobblestone bank_width=1 crossings=0
-# streets
 path 0,10 49,10 type=cobblestone width=3
 path 0,39 49,39 type=cobblestone width=3
 path 12,0 12,49 type=cobblestone width=3
 path 37,0 37,49 type=cobblestone width=3
-line 11 17 13 32 0 bridge
+line 11 17 11 32 0 bridge
 line 12 17 12 32 0 bridge
 line 13 17 13 32 0 bridge
 line 36 17 36 32 0 bridge
 line 37 17 37 32 0 bridge
 line 38 17 38 32 0 bridge
-# city wall with gates where the streets leave
 frame 0 0 49 49 stone_wall
 terrain 11 0 gate_open
 terrain 12 0 gate_open
@@ -27,34 +26,47 @@ terrain 38 49 gate_open
 terrain 0 9 gate_open
 terrain 0 10 gate_open
 terrain 0 11 gate_open
-# plaza
+# market plaza with stalls
 rect 17 12 32 20 cobblestone
 place statue 24 16 name="Founder's statue" text="ASHFORD, BUILT ON THE FORD. 412 YEARS."
-place bench 22 18
-place bench 26 18
+dress 17 12 32 20 barrel:4@any crate:5@any banner:3@any bench:2@any
 place merchant 19 14 name="Fruit seller Dara" dialogue="Apples, two a copper!" wants=coins gives=apple hook=social
 place merchant 30 14 name="Old Ink" dialogue="Maps, scrolls, rumours." wants=coins gives=note hook=social
-place barrel 18 13
-place crate 31 13
-place crate 31 19
-# north blocks
-floorplan 15 1 34 8 walls=stone_wall floor=floor room=4 door=s furnish=auto
-building 2 1 9 8 walls=wood_wall floor=floor door=auto windows=2 furnish=house
-building 40 1 47 8 walls=wood_wall floor=floor door=auto windows=2 furnish=house
-building 2 12 9 19 walls=wood_wall floor=floor door=auto windows=2 furnish=kitchen
-building 40 12 47 19 walls=stone_wall floor=stone_floor door=auto windows=3 furnish=library
-# south blocks
-building 15 29 34 37 walls=stone_wall floor=stone_floor door=auto windows=4 furnish=shrine
-building 2 29 9 36 walls=wood_wall floor=floor door=auto windows=2 furnish=house
-building 40 29 47 36 walls=wood_wall floor=floor door=auto windows=2 furnish=smithy
-floorplan 15 41 34 48 walls=wood_wall floor=floor room=3 door=n furnish=auto
-building 2 42 9 48 walls=wood_wall floor=floor door=auto windows=1 furnish=storage
-building 40 42 47 48 walls=wood_wall floor=floor door=auto windows=2 furnish=house
+rows 3 11 47 11 torch dir=h every=7
+rows 3 38 47 38 torch dir=h every=7
+# north side: half-timbered terrace, brick guildhall (L), stone library
+building 2 1 9 8 shape=L walls=plaster_wall floor=floor door=auto windows=2
+dress 3 2 8 7 bed:1@wall dresser:1@wall table:1@center chair:2@near
+building 15 1 23 8 walls=brick_wall floor=tile_floor door=s windows=3
+partition 19 1 19 8 walls=brick_wall doors=1
+dress 16 2 18 7 table:1@center chair:3@near bookshelf:1@wall
+dress 20 2 22 7 chest:2@wall crate:1@corner
+building 25 1 34 8 shape=T walls=plaster_wall floor=brick_floor door=s windows=3 seed=5
+dress 26 2 33 7 table:2@center chair:3@near barrel:2@corner fireplace:1@wall
+building 40 1 47 8 walls=wood_wall floor=straw door=auto windows=1
+dress 41 2 46 7 barrel:2@corner crate:2@wall bed:1@wall
+building 2 12 9 19 walls=brick_wall floor=brick_floor door=auto windows=2
+dress 3 13 8 18 fireplace:1@wall barrel:2@corner table:1@center chair:2@near
+building 40 12 47 19 walls=stone_wall floor=carpet door=auto windows=3
+dress 41 13 46 18 bookshelf:6@wall table:1@center candelabra:1@corner
+# south side: sandstone temple (cross), inn (U), workshops
+building 15 28 34 37 shape=cross walls=sandstone_wall floor=sandstone_floor door=n windows=4
+dress 16 29 33 36 altar:1@center pillar:4@any candelabra:2@corner statue:2@wall
+building 2 28 9 36 shape=round walls=stone_wall floor=stone_floor door=auto windows=2
+dress 3 29 8 35 barrel:2@wall crate:2@wall torch:1@wall
+building 40 30 47 37 walls=wood_wall floor=straw door=auto windows=2
+dress 41 31 46 36 anvil:1@center fireplace:1@wall barrel:2@corner
+building 15 41 34 48 shape=U walls=plaster_wall floor=floor door=n windows=4 seed=2
+dress 16 42 33 47 bed:4@wall table:2@center chair:4@near barrel:2@corner
+building 2 42 9 48 walls=brick_wall floor=tile_floor door=auto windows=1
+dress 3 43 8 47 crate:3@wall chest:1@corner
+building 40 42 47 48 shape=L walls=plaster_wall floor=floor door=auto windows=2 seed=7
+dress 41 43 46 47 bed:1@wall table:1@center chair:1@near wardrobe:1@wall
 place villager 24 33 name="Priestess Ama" dialogue="The river spirit is restless." hook=mystery
 place villager 24 44 name="Innkeep Rolf" dialogue="Bed's two coins. Stew's free if you hear me out." hook=social
 place guard 12 3 name="Gatewarden" dialogue="Gates close at dusk."
 place villager 43 15 name="Archivist Pell" dialogue="The founding charter is missing from the stacks." hook=mystery
 place rat 46 37
-place rat 3 37
-place key 44 33 hidden=yes opens="archive" hook=mystery
+place key 44 32 hidden=yes opens="archive" hook=mystery
 spawn 12 46
+connect

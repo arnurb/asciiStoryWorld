@@ -27,6 +27,12 @@ under *Proposed* until Programmer 1 confirms or overrules them.
   the neighbouring wall.)
 * **P4 Challenge is real.** A labyrinth must make you work for its centre; an
   obstacle must not be trivially bypassed. (From: labyrinth with a direct path.)
+* **P6 Tools must not narrow the design space.** Prefer composable
+  primitives over preset generators; variety comes from composition. (From:
+  doubts about floorplan and furnish presets.)
+* **P7 Every place is reachable as intended.** Rooms, fields and courtyards
+  connect; objects never block a door; locks are deliberate. (From: castle
+  towers open to the moat, blocked throne-room door, unreachable farm.)
 * **P5 Terrain tells you what it is.** A canyon has cliffs, not brick walls;
   farms have crops; snow looks like snow. (From: cliff and snow critiques.)
 
@@ -38,7 +44,11 @@ under *Proposed* until Programmer 1 confirms or overrules them.
 | C2 | Every door has open, walkable ground on both sides and does not face a wall within 2 tiles | P3 | auto (test) + judge |
 | C3 | A maze/labyrinth goal is ≥ N steps from its single entrance; no bypass around it | P4 | auto (partially) |
 | C4 | Walls are visually distinct from the floor beside them | P1 | judge |
-| C5 | No structure overlaps water/lava/cliffs unless it is meant to (bridge, pier) | P3 | judge / auto later |
+| C5 | No structure overlaps water/lava/cliffs unless it is meant to (bridge, pier) | P3 | auto: building fails if a wall can't stand |
+| C6 | No unreachable walkable area ≥ 4 tiles (except behind deliberate locks) | P7 | auto: `--validate` areas; `connect` |
+| C7 | Buildings vary in footprint and material; no settlement made only of rectangles of one material | P2 | judge |
+| C8 | Symmetric compositions where the place calls for it (formal gardens, temples) | P2 | judge |
+| C9 | Elevation reads as enclosed higher ground (rims around plateaus), not thin walls | P5 | judge |
 
 ## Proposed (awaiting confirmation)
 
@@ -56,3 +66,12 @@ under *Proposed* until Programmer 1 confirms or overrules them.
 | 2026-12-27 | round 1, all | revise | ruins too neat; flowers one huge flower; grass too sparse; sand blobs; one water depth; trees one colour; buildings similar/boring; no crops; brick walls used as cliffs; snow tile poor | P1, P2, P5 → new tileset, generated tiles, variants, jitter, density |
 | 2026-12-27 | 01 crossroads | revise | door faces the wall of the next house | P3 → C2 |
 | 2026-12-27 | 08 labyrinth | revise | no complex path: walk straight to the entrance | P4 → C3 |
+| 2026-12-27 | tools | — | floorplan and furnish presets may constrain designs | P6 → removed; compositional tools |
+| 2026-12-27 | 01 castle (r2) | revise | corner rooms open onto the moat; items block the throne-room door; farm unreachable | P3, P7 → C5, C6, connect |
+| 2026-12-27 | 02 city (r2) | good, revise | rooms look alike: need wall/floor materials and decoration | P2 → C7, new materials, dress |
+| 2026-12-27 | 04 caves, 05 garden (r2) | good | garden: add impassable hedge, symmetry, rows of flowers | P2 → C8, hedge, mirror, rows |
+| 2026-12-27 | 06 mountain (r2) | revise | cliffs form thin walls instead of enclosing higher ground | P5 → C9, edge tool |
+| 2026-12-27 | 07 battlefield (r2) | revise | missing skulls, skeletons, blood, embers/charcoal | P5 → new decals |
+| 2026-12-27 | 08 village (r2) | good, revise | non-square homes; a proper statue | P2 → C7, shapes, statue |
+| 2026-12-27 | tools | revise | bands limited to a few entries | → any number of bands |
+| 2026-12-27 | all (r2) | revise | structures not complex enough, similar rectangles, similar interiors | P2, P6 → shapes, partition, dress, materials |

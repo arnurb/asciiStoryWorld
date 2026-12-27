@@ -127,7 +127,15 @@ static void palette_rect(int i, int *x, int *y)
     *x = *y = -1000;
 }
 
-static int palette_visible(const Editor *e) { return e->n_palette; }
+/* While the Tools panel is open the entity section is hidden (room for
+ * parameters) unless a parameter is waiting for an entity pick. */
+static bool show_entities(const Editor *e) { return !e->tools_open || tools_picking_entity(e); }
+static int palette_visible(const Editor *e) { return show_entities(e) ? e->n_palette : g_sections[SEC_ENTITY].first; }
+static int palette_bottom_for(const Editor *e)
+{
+    const Section *s = &g_sections[show_entities(e) ? SEC_ENTITY : SEC_FEATURE];
+    return s->y + palette_rows(s->count) * PAL_STEP;
+}
 
 static void relayout(Editor *e) { layout_palette(e->noise_open || e->tools_open); }
 
@@ -871,7 +879,8 @@ static void draw_bars(App *a)
 static void draw_palette(App *a)
 {
     Editor *e = &a->editor;
-    for (int s = 0; s < SEC_COUNT; s++) gfx_text(&a->gfx, PX0, g_sections[s].y - SECTION_HEAD, g_sections[s].title, COL_DIM);
+    for (int s = 0; s < (show_entities(e) ? SEC_COUNT : SEC_ENTITY); s++)
+        gfx_text(&a->gfx, PX0, g_sections[s].y - SECTION_HEAD, g_sections[s].title, COL_DIM);
     for (int i = 0; i < palette_visible(e); i++) {
         int x, y;
         palette_rect(i, &x, &y);
@@ -1016,7 +1025,7 @@ void editor_draw(App *a)
     if (e->noise_open) {
         draw_noise_panel(a, palette_bottom() + 6);
     } else if (e->tools_open) {
-        tools_draw_panel(a, palette_bottom() + 6);
+        tools_draw_panel(a, palette_bottom_for(e) + 6);
     } else {
         draw_info(a, palette_bottom() + 6);
         draw_help(a);

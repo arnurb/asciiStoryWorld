@@ -329,30 +329,105 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
         if (!terrain_arg(a->argv[3], &t, err, errcap)) return 0;
         return result(gen_frame_region(r, v[0], v[1], t, flag(a, 4, "outer")), cmd, err, errcap);
     }
-    if (strcmp(cmd, "building") == 0 || strcmp(cmd, "floorplan") == 0) {
-        bool fp = cmd[0] == 'f';
-        if (!want(a, 5, fp ? "floorplan <x0> <y0> <x1> <y1> [walls=stone_wall] [floor=floor] [room=4] [door=auto] [furnish=auto] [seed=N]"
-                           : "building <x0> <y0> <x1> <y1> [walls=wood_wall] [floor=floor] [door=auto|n|s|e|w|none] [locked] "
-                             "[windows=0] [furnish=none] [seed=N]", err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
-        int wall = opt_terrain(a, 5, "walls", fp ? TER_WALL : TER_WOODWALL), floor = opt_terrain(a, 5, "floor", TER_FLOOR);
-        if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
-        DoorSide d = gen_door_side_parse(opt(a, 5, "door"));
-        FurnishPreset fu = gen_furnish_parse(opt(a, 5, "furnish") ? opt(a, 5, "furnish") : (fp ? "auto" : "none"));
-        if ((int)d < 0) return set_err(err, errcap, "door= must be auto, n, s, e, w or none"), 0;
-        if ((int)fu < 0) return set_err(err, errcap, "furnish= must be none, auto, house, tavern, library, smithy, storage, "
-                                                     "barracks, throne, kitchen or shrine"), 0;
-        if (fp) {
-            int rooms = gen_floorplan(r, v[0], v[1], v[2], v[3], wall, floor, opt_int(a, 5, "room", 4), d, fu, cmd_seed(a, 5, line));
-            return rooms > 0 ? 1 : (set_err(err, errcap, "floorplan: area too small"), 0);
+    if (strcmp(cmd, "building") == 0) {
+        const char *usage = "building <x0> <y0> <x1> <y1> [shape=rect|L|T|U|cross|round]  or  building rect:x0,y0,x1,y1 "
+                            "[rect:..] [circle:cx,cy,r] ...  then [walls=wood_wall] [floor=floor] [door=auto|n|s|e|w|none] "
+                            "[locked] [windows=0] [seed=N]";
+        GenShape sh[GEN_MAX_SHAPES];
+        int ns = 0, opt_from = 1;
+        if (a->argc >= 5 && to_int(a->argv[1], &v[0]) && to_int(a->argv[2], &v[1]) && to_int(a->argv[3], &v[2]) &&
+            to_int(a->argv[4], &v[3])) {
+            const char *shp = opt(a, 5, "shape");
+            gen_shape_preset(sh, &ns, v[0], v[1], v[2], v[3], shp ? shp : "rect", cmd_seed(a, 5, line));
+            opt_from = 5;
+        } else {
+            for (int i = 1; i < a->argc && ns < GEN_MAX_SHAPES; i++) {
+                GenShape g = { 0 };
+                if (sscanf(a->argv[i], "rect:%d,%d,%d,%d", &g.x0, &g.y0, &g.x1, &g.y1) == 4) g.kind = 0;
+                else if (sscanf(a->argv[i], "circle:%d,%d,%d", &g.cx, &g.cy, &g.r) == 3) g.kind = 1;
+                else continue;
+                sh[ns++] = g;
+                opt_from = i + 1;
+            }
+            if (!ns) return set_err(err, errcap, "usage: %s", usage), 0;
         }
-        return result(gen_building(r, v[0], v[1], v[2], v[3], wall, floor, d, flag(a, 5, "locked"), opt_int(a, 5, "windows", 0),
-                                   fu, cmd_seed(a, 5, line), NULL, NULL), cmd, err, errcap);
+        int wall = opt_terrain(a, opt_from, "walls", TER_WOODWALL), floor = opt_terrain(a, opt_from, "floor", TER_FLOOR);
+        if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
+        DoorSide d = gen_door_side_parse(opt(a, opt_from, "door"));
+        if ((int)d < 0) return set_err(err, errcap, "door= must be auto, n, s, e, w or none"), 0;
+        EditResult res = gen_building_shapes(r, sh, ns, wall, floor, d, flag(a, opt_from, "locked"),
+                                             opt_int(a, opt_from, "windows", 0), cmd_seed(a, opt_from, line), NULL, NULL);
+        if (res == EDIT_ERR_CONSTRAINT && gen_last_error[0]) return set_err(err, errcap, "building: %s", gen_last_error), 0;
+        return result(res, cmd, err, errcap);
     }
-    if (strcmp(cmd, "furnish") == 0) {
-        if (!want(a, 6, "furnish <x0> <y0> <x1> <y1> <preset> [seed=N]", err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
-        FurnishPreset fu = gen_furnish_parse(a->argv[5]);
-        if ((int)fu < 0) return set_err(err, errcap, "furnish: unknown preset '%s'", a->argv[5]), 0;
-        return result(gen_furnish(r, v[0], v[1], v[2], v[3], fu, cmd_seed(a, 6, line)), cmd, err, errcap);
+    if (strcmp(cmd, "partition") == 0) {
+        if (!want(a, 5, "partition <x0> <y0> <x1> <y1> [walls=wood_wall] [doors=1] [seed=N]", err, errcap) ||
+            !ints(a, 1, 4, v, err, errcap)) return 0;
+        int wall = opt_terrain(a, 5, "walls", TER_WOODWALL);
+        if (!need_terrain(wall, "walls", err, errcap)) return 0;
+        return result(gen_partition(r, v[0], v[1], v[2], v[3], wall, opt_int(a, 5, "doors", 1), cmd_seed(a, 5, line)), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "dress") == 0) {
+        if (!want(a, 6, "dress <x0> <y0> <x1> <y1> <entity>[:count][@wall|@center|@corner|@near|@near:<entity>|@any] ... [seed=N]",
+                  err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
+        DressItem items[16];
+        int n = 0;
+        for (int i = 5; i < a->argc && n < 16; i++) {
+            if (strchr(a->argv[i], '=')) continue;
+            char buf[128];
+            str_copy(buf, sizeof buf, a->argv[i]);
+            char *at = strchr(buf, '@'), *near = NULL;
+            if (at) { *at++ = '\0'; near = strchr(at, ':'); if (near) *near++ = '\0'; }
+            char *colon = strchr(buf, ':');
+            int count = 1;
+            if (colon) { *colon = '\0'; count = atoi(colon + 1); }
+            int t = entity_parse(buf);
+            if (t < 0) return set_err(err, errcap, "dress: unknown entity '%s'", buf), 0;
+            DressWhere w = gen_dress_where_parse(at);
+            if ((int)w < 0) return set_err(err, errcap, "dress: placement must be @wall, @center, @corner, @near[:entity] or @any"), 0;
+            int nt = -1;
+            if (near && (nt = entity_parse(near)) < 0) return set_err(err, errcap, "dress: unknown entity '%s'", near), 0;
+            items[n++] = (DressItem){ t, count, w, nt };
+        }
+        if (!n) return set_err(err, errcap, "dress: list at least one item"), 0;
+        return result(gen_dress(r, v[0], v[1], v[2], v[3], items, n, cmd_seed(a, 5, line), NULL), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "rows") == 0) {
+        if (!want(a, 6, "rows <x0> <y0> <x1> <y1> <terrain|entity> [dir=h|v|grid] [every=2] [offset=0]", err, errcap) ||
+            !ints(a, 1, 4, v, err, errcap)) return 0;
+        int t = terrain_parse(a->argv[5]);
+        bool ent = false;
+        if (t < 0 || t == TERRAIN_NONE) {
+            t = entity_parse(a->argv[5]);
+            ent = true;
+            if (t < 0) return set_err(err, errcap, "rows: unknown terrain or entity '%s'", a->argv[5]), 0;
+        }
+        const char *dir = opt(a, 6, "dir");
+        char dc = !dir || strcmp(dir, "h") == 0 ? 'h' : strcmp(dir, "v") == 0 ? 'v' : strcmp(dir, "grid") == 0 ? 'g' : 0;
+        if (!dc) return set_err(err, errcap, "rows: dir= must be h, v or grid"), 0;
+        return result(gen_rows(r, v[0], v[1], v[2], v[3], t, ent, dc, opt_int(a, 6, "every", 2), opt_int(a, 6, "offset", 0)),
+                      cmd, err, errcap);
+    }
+    if (strcmp(cmd, "mirror") == 0) {
+        if (!want(a, 5, "mirror <x0> <y0> <x1> <y1> [axis=x|y|both]", err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
+        const char *ax = opt(a, 5, "axis");
+        char c = !ax || strcmp(ax, "x") == 0 ? 'x' : strcmp(ax, "y") == 0 ? 'y' : strcmp(ax, "both") == 0 ? 'b' : 0;
+        if (!c) return set_err(err, errcap, "mirror: axis= must be x, y or both"), 0;
+        return result(gen_mirror(r, v[0], v[1], v[2], v[3], c), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "edge") == 0) {
+        if (!want(a, 4, "edge <field> <threshold> <terrain> [outer] [in=..] [on=..]", err, errcap)) return 0;
+        int f = gen_field_find(a->argv[1]);
+        if (f < 0) return set_err(err, errcap, "edge: unknown field '%s'", a->argv[1]), 0;
+        int t;
+        if (!terrain_arg(a->argv[3], &t, err, errcap)) return 0;
+        GenFilter flt;
+        if (!parse_filter(a, 4, &flt, err, errcap)) return 0;
+        return result(gen_edge(r, f, strtof(a->argv[2], NULL), t, flag(a, 4, "outer"), &flt), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "connect") == 0) {
+        gen_connect(r, opt_int(a, 1, "min", 4));
+        return 1;
     }
     if (strcmp(cmd, "ruin") == 0) {
         if (!want(a, 5, "ruin <x0> <y0> <x1> <y1> [walls=stone_wall] [floor=none] [decay=0.4] [seed=N]", err, errcap) ||

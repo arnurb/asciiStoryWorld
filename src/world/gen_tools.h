@@ -79,25 +79,45 @@ EditResult gen_frame_region(Region *r, int x, int y, int type, bool outer);
 typedef enum { DOOR_AUTO = 0, DOOR_N, DOOR_S, DOOR_E, DOOR_W, DOOR_NONE } DoorSide;
 DoorSide gen_door_side_parse(const char *s); /* -1 on error */
 
-/* Furniture presets for interiors. */
-typedef enum { FURN_NONE = 0, FURN_HOUSE, FURN_TAVERN, FURN_LIBRARY, FURN_SMITHY, FURN_STORAGE, FURN_BARRACKS,
-               FURN_THRONE, FURN_KITCHEN, FURN_SHRINE, FURN_AUTO, FURN_COUNT } FurnishPreset;
-FurnishPreset gen_furnish_parse(const char *s); /* -1 on error */
-const char *gen_furnish_name(FurnishPreset p);
+/* Footprints: union of rectangles (kind 0) and circles (kind 1). */
+typedef struct { int kind; int x0, y0, x1, y1; int cx, cy, r; } GenShape;
+#define GEN_MAX_SHAPES 8
+/* Fill `out` with a footprint preset inside the box: rect, L, T, U, cross, round
+ * (orientation chosen from the seed). */
+void gen_shape_preset(GenShape *out, int *n, int x0, int y0, int x1, int y1, const char *preset, uint32_t seed);
 
-/* Single-room building. Door side auto = facing open ground / paths / the map
- * centre, never straight into another wall. windows = number of windows. */
+/* Building on any footprint: floor inside, walls traced around the outline,
+ * a door where the outside is best (auto) or on a given side, windows on
+ * straight wall runs. Returns EDIT_ERR_CONSTRAINT (see gen_last_error) if a
+ * wall tile could not be placed (e.g. footprint over water). */
+EditResult gen_building_shapes(Region *r, const GenShape *shapes, int n, int wall, int floor, DoorSide door,
+                               bool locked, int windows, uint32_t seed, int *door_x, int *door_y);
 EditResult gen_building(Region *r, int x0, int y0, int x1, int y1, int wall, int floor, DoorSide door, bool locked,
-                        int windows, FurnishPreset furnish, uint32_t seed, int *door_x, int *door_y);
+                        int windows, uint32_t seed, int *door_x, int *door_y);
 
-/* Multi-room building: recursive subdivision into rooms >= min_room, interior
- * doors connecting every split, one outer door (auto-oriented), optional
- * per-room furnishing (auto chooses presets by room size). Returns room count. */
-int gen_floorplan(Region *r, int x0, int y0, int x1, int y1, int wall, int floor, int min_room, DoorSide door,
-                  FurnishPreset furnish, uint32_t seed);
+/* Interior wall along a line (4-connected) with `doors` doors where both sides are open. */
+EditResult gen_partition(Region *r, int x0, int y0, int x1, int y1, int wall, int doors, uint32_t seed);
 
-/* Place furniture of a preset inside the rectangle (interior tiles). */
-EditResult gen_furnish(Region *r, int x0, int y0, int x1, int y1, FurnishPreset preset, uint32_t seed);
+/* Decoration: place each item `count` times in the area, at a placement hint.
+ * Never blocks a door or cuts the area's free floor in two. */
+typedef enum { DRESS_ANY = 0, DRESS_WALL, DRESS_CENTER, DRESS_CORNER, DRESS_NEAR } DressWhere;
+typedef struct { int type; int count; DressWhere where; int near_type; } DressItem;
+DressWhere gen_dress_where_parse(const char *s); /* -1 on error */
+EditResult gen_dress(Region *r, int x0, int y0, int x1, int y1, const DressItem *items, int n, uint32_t seed, int *placed);
+
+/* Pattern placement: dir 'h' rows, 'v' columns, 'g' grid points, every N tiles from offset. */
+EditResult gen_rows(Region *r, int x0, int y0, int x1, int y1, int type, bool is_entity, char dir, int every, int offset);
+/* Mirror the first half of the area onto the second: axis 'x' (left->right), 'y' (top->bottom), 'b' both. */
+EditResult gen_mirror(Region *r, int x0, int y0, int x1, int y1, char axis);
+/* Rim of a field level: tiles with value >= th next to lower ones (inner) or the low tiles next to it (outer). */
+EditResult gen_edge(Region *r, int field, float th, int type, bool outer, const GenFilter *flt);
+/* Make every walkable area of >= min_area tiles reachable from the spawn by the
+ * cheapest breaches (wall->door, fence->gate, hedge/cliff->gap, deep water->bridge),
+ * and clear blocking objects in front of doors. Returns the number of changes. */
+int gen_connect(Region *r, int min_area);
+
+/* Last detailed error message from a generation tool (may be empty). */
+extern char gen_last_error[160];
 
 /* Decayed walls: wall tiles become broken walls, rubble or gaps; rubble inside. */
 EditResult gen_ruin(Region *r, int x0, int y0, int x1, int y1, int wall, int floor, float decay, uint32_t seed);
@@ -118,6 +138,7 @@ typedef struct {
     int walkable, reachable;     /* tiles */
     int unreachable_entities;
     char first_unreachable[96];
+    int unreachable_areas, largest_area, area_x, area_y; /* walkable pockets (>= 4 tiles) you can't reach */
     bool spawn_ok;
 } ValidateReport;
 void gen_validate(const Region *r, ValidateReport *rep);

@@ -21,7 +21,10 @@ gen.bmp layout (col, row) — referenced from src/world/terrain.def:
          broken wood wall(4) wood window(5) rubble(6)
   row 5  tall grass(0), flower beds red(1) white(2) blue(3) yellow(4),
          rock wall(5) rock wall b(6) cliff(7)
-  row 6  cliff b(0)
+  row 6  cliff b(0) hedge(1) brick wall(2) brick window(3) plaster wall(4)
+         plaster window(5) sandstone wall(6) sandstone window(7)
+  row 7  brick floor(0) tile floor(1) sandstone floor(2) straw(3) ash(4)
+         embers(5) blood(6) statue(7)
 """
 import os
 import random
@@ -255,6 +258,66 @@ def main():
     rect(cliff, 0, 0, 15, 1, (196, 150, 104))
     put(cliff, 7, 5)
     put(tint(cell(caves, 10, 6), (0.62, 0.52, 0.45)), 0, 6)
+
+    # ---- round 3: hedges, more wall/floor materials, aftermath decals, statue
+    hedge = speckle(tint(grass, (0.42, 0.62, 0.38)), (40, 80, 36), 40, 81)
+    hedge = speckle(hedge, (110, 170, 80), 16, 82)
+    rect(hedge, 0, 0, 15, 1, (120, 176, 90))
+    rect(hedge, 0, 15, 15, 15, (24, 46, 22))
+    put(hedge, 1, 6)
+    brick = tint(cell(rpg, 5, 2), (1.0, 0.62, 0.5))
+    bw = wall(tint(brick, (0.58, 0.56, 0.56)), (190, 116, 92))
+    put(bw, 2, 6)
+    put(window(bw), 3, 6)
+    plaster = speckle(solid((226, 214, 186)), (204, 192, 166), 24, 83)
+    for x in (0, 15):
+        rect(plaster, x, 0, x, 15, (96, 64, 40))            # timber posts
+    rect(plaster, 0, 8, 15, 8, (96, 64, 40))                # timber rail
+    pw = wall(plaster, (238, 230, 210))
+    put(pw, 4, 6)
+    put(window(pw), 5, 6)
+    sand_t = tint(cell(rpg, 7, 2), (0.9, 0.84, 0.72))
+    snw = wall(tint(sand_t, (0.7, 0.64, 0.56)), (232, 208, 150))
+    put(snw, 6, 6)
+    put(window(snw), 7, 6)
+    put(tint(cell(rpg, 5, 2), (1.05, 0.7, 0.6)), 0, 7)      # brick floor
+    chk = solid((214, 206, 188))
+    for y in range(T):
+        for x in range(T):
+            if ((x // 4) + (y // 4)) % 2:
+                rect(chk, x, y, x, y, (150, 138, 120))
+    put(chk, 1, 7)                                          # tile floor
+    put(tint(cell(rpg, 7, 2), (1.02, 0.95, 0.8)), 2, 7)     # sandstone floor
+    straw = solid((206, 176, 96))
+    rng = random.Random(84)
+    for _ in range(40):
+        x, y = rng.randrange(T), rng.randrange(T)
+        rect(straw, x, y, min(15, x + rng.randint(1, 3)), y, (168, 136, 60) if rng.random() < 0.5 else (236, 210, 130))
+    put(straw, 3, 7)
+    ash = speckle(solid((70, 64, 62)), (40, 36, 36), 50, 85)
+    ash = speckle(ash, (110, 104, 100), 20, 86)
+    put(ash, 4, 7)
+    embers = Image.new("RGBA", (T, T), (0, 0, 0, 0))
+    rng = random.Random(87)
+    for _ in range(9):
+        x, y = rng.randint(1, 14), rng.randint(1, 14)
+        rect(embers, x - 1, y, x + 1, y, (40, 30, 28))
+        rect(embers, x, y, x, y, (255, 140, 40) if rng.random() < 0.6 else (220, 50, 30))
+    put(embers, 5, 7)
+    blood = masked(solid((132, 18, 20)), blob_field(88, res=3, jitter=0.05), 0.3)
+    blood = speckle(blood, (90, 10, 12), 8, 89)
+    put(blood, 6, 7)
+    statue = Image.new("RGBA", (T, T), (0, 0, 0, 0))
+    rect(statue, 3, 12, 12, 15, (120, 116, 112))            # pedestal
+    rect(statue, 3, 12, 12, 12, (170, 166, 160))
+    rect(statue, 7, 1, 9, 3, (196, 192, 186))               # head
+    rect(statue, 5, 4, 11, 8, (186, 182, 176))              # shoulders / torso
+    rect(statue, 4, 5, 4, 9, (170, 166, 160))               # arms
+    rect(statue, 12, 5, 12, 9, (150, 146, 140))
+    rect(statue, 6, 9, 7, 11, (176, 172, 166))              # legs
+    rect(statue, 9, 9, 10, 11, (150, 146, 140))
+    rect(statue, 10, 4, 11, 8, (150, 146, 140))             # shaded side
+    put(statue, 7, 7)
 
     save_keyed(gen, os.path.join(A, "gen.bmp"))
     gen.resize((gen.width * 4, gen.height * 4), Image.NEAREST).save(os.path.join(A, "src", "gen_preview.png"))

@@ -1,44 +1,52 @@
-# Barleywick — a farming village: fields of crops behind fences, an orchard,
-# a road of cottages (doors face the road), a barn, a well, a duck pond.
+# Barleywick — a farming village: crop fields in rows behind fences, an
+# orchard grid, cottages of different shapes and materials facing the road,
+# a village green with a statue and a well, gardens, a barn, a duck pond.
 meta name Barleywick
 meta biome farmland
-meta description A sleepy farming village. Barley fields, an orchard, a duck pond and gossip at the well.
+meta description A sleepy farming village. Barley in rows, an orchard, half-timbered cottages and gossip at the well.
 cover_noise 2 9 none:1 grass:9
 path 0,25 49,25 type=dirt width=2 wobble=1 wear
 path 24,0 24,49 type=dirt width=2 wobble=1 wear
-# fields
 clear 2 2 20 20 cover,feature
 rect 2 2 20 20 tilled_soil
-scatter crops 0.7 in=rect:3,3,19,10
-scatter crop_sprouts 0.7 in=rect:3,12,19,19
+rows 3 3 19 10 crops dir=h every=2
+rows 3 12 19 19 crop_sprouts dir=h every=2
 frame 1 1 21 21 fence
 terrain 21 11 gate
 clear 30 30 47 47 cover,feature
 rect 30 30 47 47 tilled_soil
-scatter crops 0.6 in=rect:31,31,46,46
+rows 31 31 46 46 crops dir=v every=2
 frame 29 29 48 48 fence
 terrain 29 38 gate
-# orchard
-scatter tree 0.55 in=rect:30,2,47,20 spacing=1
+rows 30 3 47 20 tree dir=grid every=3
 place villager 38 10 name="Orchardist Bea" dialogue="Pick what you like, the wasps get the rest." hook=garden
-# cottages along the road
-building 3 28 9 33 walls=wood_wall floor=floor door=auto windows=2 furnish=house
-building 11 28 17 33 walls=wood_wall floor=floor door=auto windows=2 furnish=house
-building 27 28 33 33 walls=wood_wall floor=floor door=auto windows=2 furnish=kitchen seed=4
-building 3 18 9 23 walls=wood_wall floor=floor door=auto windows=2 furnish=house
-building 27 17 33 22 walls=wood_wall floor=floor door=auto windows=2 furnish=house
-floorplan 3 36 18 46 walls=wood_wall floor=floor room=4 door=auto furnish=storage
-# well and pond
-blob 21 29 1 water jitter=0
-ring 21 29 2 fence gaps=1
-blob 15 44 0 water
-blob 42 27 3 water
-place duck 41 27
-place duck 43 28
-place villager 20 27 name="Widow Marl" dialogue="Did you hear? The miller's boy went into the woods and came back speaking strangely." hook=social
+# cottages: different footprints and materials, doors face the road
+building 3 28 10 34 shape=L walls=plaster_wall floor=floor door=auto windows=2 seed=1
+dress 4 29 9 33 bed:1@wall table:1@center chair:2@near fireplace:1@wall
+building 12 28 18 33 walls=brick_wall floor=tile_floor door=auto windows=2
+dress 13 29 17 32 bed:1@wall dresser:1@wall barrel:1@corner
+building 27 27 34 34 shape=T walls=plaster_wall floor=floor door=auto windows=3 seed=4
+dress 28 28 33 33 table:2@center chair:3@near barrel:2@corner fireplace:1@wall
+building 2 15 9 22 shape=round walls=wood_wall floor=straw door=auto windows=1
+dress 3 16 8 21 crate:2@wall barrel:1@corner
+building 27 16 33 22 shape=L walls=brick_wall floor=floor door=auto windows=2 seed=6
+dress 28 17 32 21 bed:1@wall wardrobe:1@wall table:1@center
+building 3 37 18 46 walls=wood_wall floor=straw door=auto windows=2
+partition 11 37 11 46 walls=wood_wall doors=1
+dress 4 38 10 45 crate:3@wall barrel:3@corner
+# village green
+rect 19 27 23 31 grass
+place statue 21 29 name="Statue of Saint Barley"
+blob 21 33 1 water jitter=0
+ring 21 33 2 fence gaps=1
+rows 12 35 18 35 flowers dir=h every=1
+blob 42 26 3 water jitter=0.4
+place duck 41 26
+place duck 43 27
+place villager 20 27 name="Widow Marl" dialogue="Did you hear? The miller's boy came back from the woods speaking strangely." hook=social
 place merchant 25 27 name="Peddler Fosk" dialogue="Seeds! Tools! Lucky charms!" wants=coins gives=seed hook=garden
 place statue 10 10 name="Scarecrow"
-place watering_can 5 15 hook=garden
+place watering_can 5 14 hook=garden
 place seed 18 14 hook=garden
-place deer 45 15
-spawn 24 47
+spawn 24 48
+connect

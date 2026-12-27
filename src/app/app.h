@@ -18,7 +18,7 @@
 
 #define UNDO_MAX 64
 #define TOOL_MAX 20
-#define TOOL_MAX_PARAMS 12
+#define TOOL_MAX_PARAMS 24
 #define CONSOLE_CAP 512
 
 typedef enum { MODE_EDITOR, MODE_PLAY } AppMode;
@@ -128,6 +128,7 @@ void tools_draw_overlay(App *a, int tile_px);
 bool tools_map_event(App *a, const SDL_Event *ev, int tx, int ty, bool on_map); /* true = consumed */
 bool tools_palette_pick(App *a, const PaletteEntry *p);                       /* true = consumed */
 bool tools_key(App *a, SDL_Keycode key);                                       /* true = consumed */
+bool tools_picking_entity(const Editor *e);
 
 void play_start(App *a);
 void play_free(App *a);

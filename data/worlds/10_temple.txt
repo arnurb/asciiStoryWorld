@@ -1,7 +1,7 @@
 REGION v1
 name: Temple of Ixa
 biome: desert
-description: A sun-bleached temple rises from the dunes. Statues line the approach; a labyrinth guards the sanctum.
+description: A sun-bleached temple rises from the dunes. Pillars line the approach; a labyrinth guards the sanctum.
 spawn: 25 48
 base:
 ::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -57,91 +57,91 @@ base:
 cover:
 
 
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-        KEEEEEEEEKKKKKKKKKKKKKKKKEEEEEEEEK
-        KEEEEEEEEKKKKKKKKKKKKKKKKEEEEEEEEK
-        KEEEEEEEEKKKKKKKKKKKKKKKKEEEEEEEEK
-        KEEEEEEEEKKKKKKKKKKKKKKKKEEEEEEEEK
-        KEEEEEEEEKKKKKKKKKKKKKKKKEEEEEEEEK
-        KEEEEEEEEKKKKKKKKKKKKKKKKEEEEEEEEK
-        KEEEEEEEEKKKKKKKKKKKKKKKKEEEEEEEEK
-        KEEEEEEEEKKKKKKKKKKKKKKKKEEEEEEEEK
-        KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-                        KKK
-                        KKK
-                        KKK
-                        KKK
-     ,,,                KKK
-    ,,,,                KKK
-    ,                   KKK
-                        KKK
-                        KKK
-                        KKK
-                ,       KKK
-                        KKK
-                        KKK
-                        KKK
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzEEEzzzzzzzzzzzzzzzzzzzzzzEEEzzz
+        zzEEEEEzzzzzzzzzzzzzzzzzzzzEEEEEzz
+        zEEEEEEEzzzzzzzzzzzzzzzzzzEEEEEEEz
+        zEEEEEEEzzzzzzzzzzzzzzzzzzEEEEEEEz
+        zEEEEEEEzzzzzzzzzzzzzzzzzzEEEEEEEz
+        zzEEEEEzzzzzzzzzzzzzzzzzzzzEEEEEzz
+        zzzEEEzzzzzzzzzzzzzzzzzzzzzzEEEzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+        zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+                        zzz
+                        zzz
+                        zzz
+                        zzz
+     ,,,                zzz
+    ,,,,                zzz
+    ,                   zzz
+                        zzz
+                        zzz
+                        zzz
+                ,       zzz
+                        zzz
+                        zzz
+                        zzz
 features:
       V              V    V V
 V       V              V     V  V
-        ##################################
-        #  ############################  #
-  V     #  #        #                 #  #       V
-     R  #  #        #                 #  #    V
- R      #  #######  #######  #  #######  #      V
-        #  #     #        #  #        #  #
-        #  #     #        #  #        #  #
-R       #  #  # ########  #  #######  #  #    V
-      R #  #  #        #  #  #  #     #  #
-        #  #  #        #  #  #  #     #  #  V
-   V    #  #  #  #  ####  #  #  #  #  #  #
-        #  #  #  #        #     #  #  #  #   R
-   V    #  #  #  #        #     #  #  #  #      V
-        #  #  #  ##########  ####  #  #  # R
-        #  #  #        #  #  #     #  #  #    V
-        #  #  #        #     #     #  #  #
-        #  #  #######  #  #  #  ####  #  #
-        #  #           #     #     #  #  #
- V  R   #  #           #     #     #  #  #
-        #  #  ###################  #  #  #
-V       #  #                       #  #  #VR
-     R  #  #                       #  #  # R
-        #  ######################### ##  #   V
- V     V#                                #      VV
-        #                                #   R
-V      V#########                #########
- V   RV ##      #                #      ##
- V      ##      #                #      ##
-     V  ##      +                +      ##     R
-    V   ##      #                #      ##
-        ##      #                #      ##       V
-        ##      #                #      ##
-        #########                #########
-   V    ################///###############    V
+        yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+        y  yyyyyyyyyyyyyyyyyyyyyyyyyyyy  y
+  V     y  y              y     y     y  y       V
+     R  y  y              y     y     y  y    V
+ R      y  yyyyyyyyyyyyy  y  y  y  y  y  y      V
+        y  y     y     y  y  y  y  y  y  y
+        y  y     y     y  y  y  y  y  y  y
+R       y  y  y  y  yyyy  y  y  y  y  y  y    V
+      R y  y  y  y     y     y     y  y  y
+        y  y  y        y     y  y  y  y  y  V
+   V    y  y  y  y  y  yyyyyyy  yyyy  y  y
+        y  y  y  y  y        y     y  y  y   R
+   V    y  y  y  y  y        y     y  y  y      V
+        y  y  y  yyyy  yyyyyyyyyy  y  y  y R
+        y  y  y     y  y           y  y  y    V
+        y  y  y     y  y           y  y  y
+        y  y  yyyy  y  y  yyyyyyyyyy  y  y
+        y  y     y     y  y           y  y
+ V  R   y  y     y     y  y           y  y
+        y  y  y  yyyyyyy  y  yyyyyyy  y  y
+V       y  y  y              y        y  yVR
+     R  y  y  y              y        y  y R
+        y  yyyyyyyyyyyyyyyyyyy yyyyyyyy  y   V
+ V     Vy                                y      VV
+        y                                y   R
+V      Vy  yyy                      yyy  y
+ V   RV y yy yy                    yy yy y
+ V      yyy   yy                  yy   yyy
+     V  yy     +                  +     yy     R
+    V   yyy   yy                  yy   yyy
+        y yy yy                    yy yy y       V
+        y  yyy                      yyy  y
+        y                                y
+   V    yyyyyyyyyyyyyyyy//yyyyyyyyyyyyyyyy    V
     V   R                                        R
    VV                         RR      R
                             V R R
@@ -157,30 +157,34 @@ V      V#########                #########
                                 V    VVR  V   R
            V
 entities:
-o 46 9 type=bone
-o 0 8 type=bone
-o 48 23 type=bone
-o 28 46 type=bone
-c 23 39 type=statue
-c 23 45 type=statue
-c 23 42 type=statue
-c 27 37 type=statue
-c 27 43 type=statue
-c 27 46 type=statue
-c 27 40 type=statue
-A 12 30 type=altar
-i 10 29 type=candelabra
-i 14 28 type=candelabra
-c 12 28 type=statue
-c 11 33 type=statue
-A 36 30 type=altar
-i 34 32 type=candelabra
-i 37 28 type=candelabra
-c 37 33 type=statue
-c 36 33 type=statue
+c 16 11 type=skull
+c 23 37 type=pillar
+c 23 38 type=pillar
+c 23 39 type=pillar
+c 23 40 type=pillar
+c 23 41 type=pillar
+c 23 42 type=pillar
+c 23 43 type=pillar
+c 23 44 type=pillar
+c 23 45 type=pillar
+c 23 46 type=pillar
+c 23 47 type=pillar
+c 27 37 type=pillar
+c 27 38 type=pillar
+c 27 39 type=pillar
+c 27 40 type=pillar
+c 27 41 type=pillar
+c 27 42 type=pillar
+c 27 43 type=pillar
+c 27 44 type=pillar
+c 27 45 type=pillar
+c 27 46 type=pillar
+c 27 47 type=pillar
 A 24 13 type=altar name="Altar of Ixa" text="A sun disc with a missing gem." hook="mystery"
 i 23 12 type=candelabra
 i 25 12 type=candelabra
+c 18 30 type=statue name="Guardian of the west"
+c 31 30 type=statue name="Guardian of the east"
 $ 39 30 type=gem hidden="yes" hook="mystery"
 N 25 31 type=elder name="Priestess Nahu" dialogue="Only the patient reach the heart.|The sun disc lost its eye when the river moved." hook="social"
 n 30 42 type=snake hook="threat"

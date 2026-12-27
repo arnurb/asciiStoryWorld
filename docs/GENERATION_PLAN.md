@@ -70,6 +70,12 @@ not a menu. If no dimensions are given, nothing is imposed.
 Every condition goes through the same validation and judging, so results are
 comparable. Tool sets must be switchable per run.
 
+Removed after review (2026-12-27): preset generators — `floorplan` (BSP room
+subdivision) and `furnish` presets — because they narrow the space of designs
+a model will produce. Replaced by compositional tools (footprint shapes,
+`partition`, `dress`, `connect`). They could return as a deliberately
+constrained condition (T3-style) if we want to measure that effect.
+
 ## Open questions
 
 * Which smaller model (local vs. API) and its context budget.

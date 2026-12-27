@@ -7,17 +7,17 @@ base:
 ......................::::~~~~88888888888888888888
 ......................::::~~~~88888888888888888888
 ......................::::~~~~88888888888888888888
-......................::::~~~~88888888888888888888
-......................::::~~~~88888888888888~~88~8
-......................::::~~~~88888888888888~~::~8
-......................::::~~~~8888888888888~:::::8
-......................::::~~~~8888888888888:::::::
-......................::::~~~~8888888888888:::::::
-......................::::~~~~8888888888888~:::::~
-......................::::~~~~888888888888~~:::::~
-......................::::~~~~88888888888888~:::88
-......................::::~~~~8888888888888888~888
-......................::::~~~~88888888888888888888
+......................::::~~~~8888888888888~~~8888
+......................::::~~~~8888888888888~:~8888
+......................::::~~~~888888888~~~:::::~88
+......................::::~~~~888888888~~:::::::~8
+......................::::~~~~888888888~~:::::::~8
+......................::::~~~~88888888~~:::::::::8
+......................::::~~~~888888888~~:::::::~8
+......................::::~~~~8888888888~:::::::~8
+......................::::~~~~88888888888~:::::~88
+......................::::~~~~888888888888~~:~~~88
+......................::::~~~~8888888888888~~~~~88
 ......................::::~~~~88888888888888888888
 ......................::::~~~~88888888888888888888
 ......................::::~~~~88888888888888888888
@@ -57,233 +57,154 @@ base:
 cover:
 ,,,,,,,,,,,,,,,,,,,,QQ
 ,,,,,,,,,,,,,,,,,,,,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ                      KKKKK
-,,_________________,QQ                      KKKKK
-,,_________________,QQ                      KKKKK
-,,_________________,QQ                      KKKKK
-,,_________________,QQ                      KKKKK
-,,_________________,QQ
-,,_________________,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ                     KKK
+,,xxxxxxxxxxxxxxxxx,QQ                    KKKKK
+,,xxxxxxxxxxxxxxxxx,QQ                   KKKKKKK
+,,xxxxxxxxxxxxxxxxx,QQ                   KKKKKKK
+,,xxxxxxxxxxxxxxxxx,QQ                   KKKKKKK
+,,xxxxxxxxxxxxxxxxx,QQ                    KKKKK
+,,xxxxxxxxxxxxxxxxx,QQ                     KKK
+,,xxxxxxxxxxxxxxxxx,QQ
 ,,,,,,,,,,,,,,,,,,,,QQ
 ,,,,,,,,,,,,,,,,,,,,QQ
-,,___________,______QQ
-,,___________,______QQ
-,,___________,______QQ
-,,___________,______QQ
-,,___________,______QQ
-,,___________,______QQ
-,,___________,______QQ
-,,___________,______QQ
+,,___________,qqqqqqQQ
+,,___________,qqqqqqQQ
+,,___________,qqqqqqQQ
+,,___________,qqqqqqQQ
+,,___________,qqqqqqQQ
+,,,,,,,______,qqqqqqQQ
+,,,,,,,______,qqqqqqQQ
+,,,,,,,______,qqqqqqQQ
 ,,,,,,,,,,,,,,,,,,,,QQ
 ,,,,,,,,,,,,,,,,,,,,QQ
 ,,,,,,,,,,,,,,,,,,,,QQ
-,,KKKKKKKKK,,_______QQ
-,,KKKKKKKKK,,_______QQ
-,,KKKKKKKKK,,_______QQ
-,,KKKKKKKKK,,_______QQ
-,,KKKKKKKKK,,_______QQ
-,,KKKKKKKKK,,_______QQ
-,,KKKKKKKKK,,_______QQ
-,,KKKKKKKKK,,_______QQ
+,,EEEEEEEEE,,_______QQ
+,,EEEEEEEEE,,_______QQ
+,,EEEEEEEEE,,_______QQ
+,,EEEEEEEEE,,_______QQ
+,,EEEEEEEEE,,_______QQ
+,,EEEEEEEEE,,,_____,QQ
+,,EEEEEEEEE,,,_____,QQ
+,,EEEEEEEEE,,,_____,QQ
 ,,,,,,,,,,,,,,,,,,,,QQ
 ,,,,,,,,,,,,,,,,,,,,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
-,,_________________,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
+,,xxxxxxxxxxxxxxxxx,QQ
 ,,,,,,,,,,,,,,,,,,,,QQ
 ,,,,,,,,,,,,,,,,,,,,QQ
 features:
 
 
   WWWWWWWWWWWWWWWWW
-  W    W     W    W
-  W    W     W    W
-  W    W     W    W
-  W    W     W    +    R                    #####
-  5+WWWW     W+WWWW                         #   #
-  W    +     /    W   R   ================= +   #
-  W    W     W    W                         #   #
-  W    W     W    5                         #4###
-  W    W     W    W   R
-  WWW5W5WWWWWWWWWWW
-
-                        R
-  WWW5WWWW5WW WWWWW5W
-  W         W W     W
-  W         W 5     W R  R
-  W         + W     W    R
-  W         W W     W
-  W         W W     +     =================
-  W         W W     W
-  WWWWWWWWWWW WWWWWWW
+  W       W       W
+  5       W       W
+  W       W       W                        +4#
+  W       W       W   R                   ## ##
+  W       W       +                      ##   ##
+  W       W       W       ============== +     4
+  5       +       W    R                 ##   ##
+  W       W       W                       ## ##
+  W       W       W      R                 ###
+  WWWWWWWWWWWWWWWWW
 
 
+  IpIIpIIIIII JJJJJjJ
+  I         I j     J
+  I         I J     J
+  p         I J     J
+  IIIIII    + J     J
+       I    I J     +     =================
+       I    I J     J    R
+       IIIIII JJJJJJJ
 
-  ###4#####  WWWWWWWW
-  #       #  W      W
-  #       #  W      W
-  #       #  W      W    R
-  #       +  W      5
-  #       #  W      W                   =
-  #       #  W      +     ===============
-  #4#######  WWWWWWWW    R              =
 
 
-  WWWWWWW5WWWWWWWWW
-  W    W    /     5
-  W    W    W     W   R
-  W    W    W     W    R
-  W    W    W     W
-  WW+WWWW/WWW     +
-  W    W    W     W       ===========
-  5    W    W     W
-  W    W    W     W
-  W    W    W     W     RR
-  W    +    W     W
-  WWWWW5WWWWWWWWWWW
+  JJJJJJJJJ  WWWWWWWW
+  J       J  W      W   R
+  j       J  W      W R
+  J       J  W      +
+  j       +  WW   WWW
+  J       J   W   5                     =
+  J       J   W   W       ===============
+  JJJJJJJJJ   WWWWW                     =
+                       R
+
+  WWWWWWWWWWWWWWWWW     R
+  W               W
+  W               5
+  W               W     R
+  W               W     R
+  WWWWWWWWWWWWWW+WW
+  5               +    R  ===========
+  W               W      R
+  W               W   R  R
+  W               W
+  W               W
+  WWWWWWWWWWWWWWWWW
 
 
 entities:
-F 46 8 type=campfire name="Lamp"
-N 46 9 type=villager name="Keeper Odo" dialogue="The lamp oil's running low and the supply ship is late." hook="social"
-c 6 6 type=crate
-c 5 6 type=crate
-c 4 6 type=crate
-c 5 3 type=crate
-c 6 3 type=barrel
-c 4 3 type=barrel
-C 6 4 type=chest
-c 6 9 type=crate
-c 3 11 type=crate
-c 6 10 type=crate
-c 4 11 type=crate
-c 3 10 type=barrel
-c 3 9 type=barrel
-C 6 11 type=chest
-c 8 7 type=crate
-c 12 3 type=crate
-c 8 9 type=crate
-c 12 4 type=crate
-c 8 5 type=crate
-c 8 3 type=crate
-c 10 11 type=barrel
+F 44 8 type=campfire name="Lamp"
+N 43 8 type=villager name="Keeper Odo" dialogue="The lamp oil's running low and the supply ship is late." hook="social"
+c 5 11 type=crate
+c 7 11 type=crate
+c 3 6 type=crate
+c 3 9 type=crate
+c 9 4 type=crate
+c 9 3 type=barrel
+c 3 3 type=barrel
 c 9 11 type=barrel
-c 10 3 type=barrel
-c 12 11 type=barrel
-C 8 11 type=chest
-c 15 6 type=crate
-c 14 4 type=crate
-c 14 3 type=crate
-c 17 4 type=crate
-c 17 3 type=barrel
-c 15 3 type=barrel
-C 16 6 type=chest
-c 14 10 type=crate
-c 17 11 type=crate
-c 17 8 type=crate
-c 17 9 type=crate
-c 14 9 type=barrel
-c 16 8 type=barrel
-C 17 10 type=chest
-f 6 20 type=table
-f 5 20 type=chair
-f 6 21 type=chair
-f 9 18 type=table
-f 8 18 type=chair
-f 9 19 type=chair
-c 7 21 type=barrel
-c 8 16 type=barrel
-c 3 17 type=barrel
-i 3 16 type=fireplace
-f 11 21 type=bench
-f 11 20 type=bench
-H 19 17 type=bed
-f 17 16 type=wardrobe
-C 15 20 type=chest
-f 17 19 type=table
-f 17 18 type=chair
-f 16 19 type=chair
-f 6 27 type=bookshelf
-f 5 27 type=bookshelf
+c 13 3 type=crate
+c 11 5 type=crate
+c 17 5 type=crate
+c 17 3 type=crate
+c 15 10 type=barrel
+c 15 4 type=barrel
+H 15 18 type=bed
+f 18 16 type=dresser
+f 7 32 type=bookshelf
+f 9 32 type=bookshelf
 f 3 27 type=bookshelf
-f 3 29 type=bookshelf
-f 3 28 type=bookshelf
-f 5 32 type=bookshelf
-f 3 32 type=bookshelf
-f 9 28 type=bookshelf
-f 5 28 type=table
-f 5 29 type=chair
-i 8 31 type=candelabra
-i 14 27 type=fireplace
-c 17 32 type=barrel
-c 14 30 type=barrel
-f 18 31 type=table
-f 17 31 type=chair
-f 18 32 type=chair
-c 16 27 type=crate
-c 3 39 type=crate
-c 6 37 type=crate
-c 4 37 type=crate
-c 3 40 type=crate
-c 5 37 type=barrel
-c 6 38 type=barrel
-C 5 40 type=chest
-c 3 44 type=crate
-c 5 46 type=crate
-c 3 45 type=crate
-c 6 43 type=crate
-c 6 44 type=crate
-c 6 42 type=barrel
-c 5 42 type=barrel
-c 3 42 type=barrel
-C 3 46 type=chest
-c 11 38 type=crate
+f 4 28 type=table
+f 4 27 type=chair
+C 9 27 type=chest
+c 13 40 type=crate
+c 17 37 type=crate
 c 11 40 type=crate
-c 8 40 type=crate
-c 8 39 type=crate
-c 8 38 type=barrel
-c 10 40 type=barrel
-C 11 39 type=chest
-c 11 44 type=crate
-c 10 42 type=crate
-c 8 45 type=crate
-c 11 45 type=crate
-c 8 42 type=crate
-c 8 43 type=barrel
-c 8 44 type=barrel
-c 11 42 type=barrel
-C 11 43 type=chest
-c 17 43 type=crate
-c 14 37 type=crate
-c 13 39 type=crate
-c 17 39 type=crate
-c 13 44 type=crate
-c 17 44 type=crate
-c 17 37 type=barrel
-c 17 42 type=barrel
-c 13 41 type=barrel
-c 15 46 type=barrel
-C 14 46 type=chest
-c 25 18 type=barrel
-c 24 20 type=barrel
-c 23 19 type=barrel
-c 22 29 type=crate
-c 24 32 type=crate
-c 25 28 type=crate
-c 23 33 type=crate
+c 17 40 type=crate
+c 6 40 type=crate
+c 3 37 type=barrel
+c 3 40 type=barrel
+c 5 46 type=crate
+c 15 46 type=crate
+c 4 42 type=crate
+c 15 42 type=barrel
+c 14 44 type=barrel
+c 10 44 type=barrel
+c 5 42 type=barrel
+c 22 22 type=barrel
+c 25 27 type=barrel
+c 25 21 type=barrel
+c 24 19 type=barrel
+c 22 32 type=crate
+c 23 28 type=crate
+c 23 18 type=crate
+c 23 31 type=crate
+c 23 30 type=banner
+c 23 19 type=banner
 N 23 21 type=merchant name="Fishwife Gull" dialogue="Fresh this morning! Mostly." wants="coins" gives="meat" hook="social"
 N 6 30 type=villager name="Harbourmaster Teague" dialogue="A ship came in last night with no crew aboard." hook="mystery"
 ( 30 20 type=fishing_rod hook="fishing"

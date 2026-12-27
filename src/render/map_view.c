@@ -126,7 +126,7 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
             int sx = v->screen_x + tx * px, sy = v->screen_y + ty * px;
             draw_terrain_cell(g, r, v, e->x, e->y, sx, sy, layers, true);
             if (v->ascii) draw_cell_ascii_outlined(g, d->glyph, gfx_sprite_color(g, d->spr), sx, sy, px);
-            else gfx_sprite_outlined(g, d->spr, sx, sy, px, 255);
+            else gfx_sprite_outlined(g, entity_sprite_at(e->type, e->x, e->y), sx, sy, px, 255);
         }
     }
 

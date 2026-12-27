@@ -5,6 +5,7 @@
  * the base sprite or one of its variants per tile from a hash of (x, y), so a
  * forest mixes greens and a flower bed mixes colours, deterministically.
  * Variants are purely visual: the glyph and meaning stay the same.
+ * ENTITY_VARIANT(ENTITY_ID, sprite) does the same for entity types.
  */
 VARIANT(TREE,    SPR(1, 15, 9))   /* teal-green leafy tree */
 VARIANT(TREE,    SPR(1, 13, 9))   /* (weights the light green) */
@@ -24,3 +25,17 @@ VARIANT(CROPS,   SPR(1, 43, 23))
 VARIANT(CROPS,   SPR(3, 7, 3))    /* wheat */
 VARIANT(CLIFF,   SPR(3, 0, 6))
 VARIANT(CAVEWALL, SPR(3, 6, 5))
+
+ENTITY_VARIANT(TABLE,    SPR(1, 23, 4))
+ENTITY_VARIANT(TABLE,    SPR(1, 25, 4))
+ENTITY_VARIANT(CHAIR,    SPR(1, 19, 2))
+ENTITY_VARIANT(CHAIR,    SPR(1, 21, 4))
+ENTITY_VARIANT(BED,      SPR(1, 14, 3))
+ENTITY_VARIANT(BED,      SPR(1, 16, 3))
+ENTITY_VARIANT(BARREL,   SPR(1, 24, 0))
+ENTITY_VARIANT(BARREL,   SPR(1, 26, 0))
+ENTITY_VARIANT(BOOKSHELF, SPR(1, 45, 12))
+ENTITY_VARIANT(BOOKSHELF, SPR(1, 46, 13))
+ENTITY_VARIANT(DRESSER,  SPR(1, 24, 5))
+ENTITY_VARIANT(CRATE,    SPR(2, 6, 5))
+ENTITY_VARIANT(SKULL,    SPR(2, 2, 2))
