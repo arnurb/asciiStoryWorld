@@ -199,25 +199,21 @@ static void draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int s
     if (p->kind == PAL_TERRAIN) {
         const TerrainDef *t = &TERRAIN_DEFS[p->id];
         if (a->ascii) {
-            SDL_Color c = t->layer != LAYER_FEATURE || t->sheet_col < 0
+            SDL_Color c = t->layer != LAYER_FEATURE || t->spr.sheet < 0
                               ? (SDL_Color){ (Uint8)SDL_min(255, t->bg.r + 60), (Uint8)SDL_min(255, t->bg.g + 60),
                                              (Uint8)SDL_min(255, t->bg.b + 60), 255 }
-                              : gfx_sprite_color(g, t->sheet_col, t->sheet_row);
+                              : gfx_sprite_color(g, t->spr);
             gfx_glyph(g, t->glyph, x + size / 5, y, size * 5 / 8, size, c);
             return;
         }
-        if (t->layer == LAYER_COVER && !t->bg.a) { /* transparent cover: show it over dirt */
-            const TerrainDef *d = &TERRAIN_DEFS[TER_DIRT];
-            gfx_fill(g, x, y, size, size, (SDL_Color){ d->bg.r, d->bg.g, d->bg.b, 255 });
-            gfx_sprite_tinted(g, t->sheet_col, t->sheet_row, x, y, size, (SDL_Color){ t->bg.r, t->bg.g, t->bg.b, 255 });
-            return;
-        }
-        if (t->layer == LAYER_BASE || t->bg.a) gfx_fill(g, x, y, size, size, (SDL_Color){ t->bg.r, t->bg.g, t->bg.b, 255 });
-        if (t->sheet_col >= 0) gfx_sprite(g, t->sheet_col, t->sheet_row, x, y, size, 255);
+        if (t->layer != LAYER_BASE) gfx_sprite(g, TERRAIN_DEFS[TER_DIRT].spr, x, y, size, 255); /* show on dirt */
+        Spr sp = t->spr;
+        if (t->flags & T_DENSE) sp.col = (short)(sp.col + 3); /* full density in the icon */
+        gfx_sprite(g, sp, x, y, size, 255);
     } else if (p->kind == PAL_ENTITY) {
         const EntityDef *d = &ENTITY_DEFS[p->id];
-        if (a->ascii) gfx_glyph(g, d->glyph, x + size / 5, y, size * 5 / 8, size, gfx_sprite_color(g, d->sheet_col, d->sheet_row));
-        else gfx_sprite(g, d->sheet_col, d->sheet_row, x, y, size, 255);
+        if (a->ascii) gfx_glyph(g, d->glyph, x + size / 5, y, size * 5 / 8, size, gfx_sprite_color(g, d->spr));
+        else gfx_sprite(g, d->spr, x, y, size, 255);
     } else if (p->kind == PAL_SELECT) {
         SDL_Color c = COL_ACCENT; /* dashed rectangle icon */
         for (int i = 4; i < size - 4; i += 4) {
@@ -229,7 +225,7 @@ static void draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int s
             gfx_fill(g, x + size - 6, y + j, 2, 2, c);
         }
     } else {
-        gfx_sprite(g, 39, 13, x, y, size, 255); /* "X" box icon */
+        gfx_sprite(g, (Spr)SPR(0, 39, 13), x, y, size, 255); /* "X" box icon */
     }
 }
 

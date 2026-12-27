@@ -1,0 +1,26 @@
+/*
+ * variants.def — alternative sprites for terrain types.
+ *
+ * VARIANT(TERRAIN_ID, sprite)   one line per extra look. The renderer picks
+ * the base sprite or one of its variants per tile from a hash of (x, y), so a
+ * forest mixes greens and a flower bed mixes colours, deterministically.
+ * Variants are purely visual: the glyph and meaning stay the same.
+ */
+VARIANT(TREE,    SPR(1, 15, 9))   /* teal-green leafy tree */
+VARIANT(TREE,    SPR(1, 13, 9))   /* (weights the light green) */
+VARIANT(PINE,    SPR(1, 16, 9))   /* light pine */
+VARIANT(FLOWERS, SPR(3, 2, 5))    /* white flowers */
+VARIANT(FLOWERS, SPR(3, 3, 5))    /* blue flowers */
+VARIANT(FLOWERS, SPR(3, 4, 5))    /* yellow flowers */
+VARIANT(BUSH,    SPR(1, 19, 9))   /* plain round bush */
+VARIANT(BUSH,    SPR(1, 24, 11))  /* berry bush, purple */
+VARIANT(BOULDER, SPR(1, 54, 22))  /* mossy boulder */
+VARIANT(BOULDER, SPR(1, 55, 21))
+VARIANT(MUSHROOMS, SPR(2, 2, 3))
+VARIANT(MUSHROOMS, SPR(2, 1, 4))
+VARIANT(STONES,  SPR(2, 12, 16))
+VARIANT(CROPS,   SPR(1, 42, 23))
+VARIANT(CROPS,   SPR(1, 43, 23))
+VARIANT(CROPS,   SPR(3, 7, 3))    /* wheat */
+VARIANT(CLIFF,   SPR(2, 10, 6))
+VARIANT(CAVEWALL, SPR(2, 10, 1))

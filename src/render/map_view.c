@@ -32,19 +32,45 @@ static SDL_Color terrain_ascii_color(Gfx *g, const TerrainDef *t)
 {
     if (t->layer == LAYER_BASE) return mix(rgb(t->bg), WHITE, 12); /* base glyphs stay quiet */
     if (t->layer == LAYER_COVER) return mix(rgb(t->bg), WHITE, 35);
-    if (t->sheet_col < 0) return mix(rgb(t->bg), WHITE, 30);
-    return gfx_sprite_color(g, t->sheet_col, t->sheet_row);
+    if (t->spr.sheet < 0) return mix(rgb(t->bg), WHITE, 30);
+    return gfx_sprite_color(g, t->spr);
 }
 
-static void draw_layer_tile(Gfx *g, const TerrainDef *t, int sx, int sy, int px, bool sprite)
+/* Slight per-tile colour variation so large areas don't look stamped. */
+static SDL_Color jitter(int x, int y, int layer)
 {
-    SDL_Color c = { t->bg.r, t->bg.g, t->bg.b, 255 };
-    if (t->layer == LAYER_COVER && !t->bg.a) { /* transparent cover: coloured shape, base shows through */
-        if (t->sheet_col >= 0) gfx_sprite_tinted(g, t->sheet_col, t->sheet_row, sx, sy, px, c);
+    unsigned h = tile_hash(x, y, 7u + (unsigned)layer);
+    int base = 236 + (int)(h % 20u);              /* overall brightness 236..255 */
+    int dr = (int)((h >> 8) % 9u) - 4, dg = (int)((h >> 12) % 9u) - 4, db = (int)((h >> 16) % 9u) - 4;
+    return (SDL_Color){ (Uint8)SDL_clamp(base + dr, 0, 255), (Uint8)SDL_clamp(base + dg, 0, 255),
+                        (Uint8)SDL_clamp(base + db, 0, 255), 255 };
+}
+
+/* Density level 0..3 for a T_DENSE cover: thin at its edges, full inside.
+ * Off-map neighbours count as the same cover so map borders aren't thin. */
+static int dense_level(const Region *r, int x, int y, int c)
+{
+    int n = 0;
+    for (int dy = -1; dy <= 1; dy++)
+        for (int dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            int nx = x + dx, ny = y + dy;
+            if (!region_in_bounds(nx, ny) || r->cover[ny][nx] == c) n++;
+        }
+    return n >= 8 ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0;
+}
+
+static void draw_layer_tile(Gfx *g, const Region *r, int t, int rx, int ry, int sx, int sy, int px, bool sprite)
+{
+    const TerrainDef *d = &TERRAIN_DEFS[t];
+    if (!sprite || d->spr.sheet < 0) {
+        if (d->layer == LAYER_BASE || d->bg.a) gfx_fill(g, sx, sy, px, px, rgb(d->bg));
         return;
     }
-    if (t->layer == LAYER_BASE || t->bg.a) gfx_fill(g, sx, sy, px, px, c);
-    if (sprite && t->sheet_col >= 0) gfx_sprite(g, t->sheet_col, t->sheet_row, sx, sy, px, 255);
+    Spr sp = terrain_sprite_at(t, rx, ry);
+    if (d->flags & T_DENSE)
+        sp.col = (short)(d->spr.col + dense_level(r, rx, ry, t) + ((tile_hash(rx, ry, 99u) & 1u) ? 4 : 0));
+    gfx_sprite_mod(g, sp, sx, sy, px, jitter(rx, ry, d->layer));
 }
 
 /* Draw the terrain stack of one tile. `layers` selects visible layers;
@@ -69,9 +95,9 @@ static void draw_terrain_cell(Gfx *g, const Region *r, const MapView *v, int rx,
         return;
     }
     gfx_fill(g, sx, sy, px, px, COL_BG);
-    if (b) draw_layer_tile(g, b, sx, sy, px, true);
-    if (ct) draw_layer_tile(g, ct, sx, sy, px, true);
-    if (ft) draw_layer_tile(g, ft, sx, sy, px, !under_entity);
+    if (b) draw_layer_tile(g, r, r->base[ry][rx], rx, ry, sx, sy, px, true);
+    if (ct) draw_layer_tile(g, r, c, rx, ry, sx, sy, px, true);
+    if (ft) draw_layer_tile(g, r, f, rx, ry, sx, sy, px, !under_entity);
 }
 
 void map_view_draw(Gfx *g, const Region *r, const MapView *v)
@@ -99,8 +125,8 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
             const EntityDef *d = &ENTITY_DEFS[e->type];
             int sx = v->screen_x + tx * px, sy = v->screen_y + ty * px;
             draw_terrain_cell(g, r, v, e->x, e->y, sx, sy, layers, true);
-            if (v->ascii) draw_cell_ascii_outlined(g, d->glyph, gfx_sprite_color(g, d->sheet_col, d->sheet_row), sx, sy, px);
-            else gfx_sprite_outlined(g, d->sheet_col, d->sheet_row, sx, sy, px, 255);
+            if (v->ascii) draw_cell_ascii_outlined(g, d->glyph, gfx_sprite_color(g, d->spr), sx, sy, px);
+            else gfx_sprite_outlined(g, d->spr, sx, sy, px, 255);
         }
     }
 
@@ -116,7 +142,7 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
         int sx = v->screen_x + tx * px, sy = v->screen_y + ty * px;
         draw_terrain_cell(g, r, v, pxs[k], pys[k], sx, sy, layers, true);
         if (v->ascii) draw_cell_ascii_outlined(g, pd->glyph, (SDL_Color){ 255, 255, 255, alpha[k] }, sx, sy, px);
-        else gfx_sprite_outlined(g, pd->sheet_col, pd->sheet_row, sx, sy, px, alpha[k]);
+        else gfx_sprite_outlined(g, pd->spr, sx, sy, px, alpha[k]);
     }
 
     if (v->grid) {

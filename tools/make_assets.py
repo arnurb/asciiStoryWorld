@@ -9,8 +9,8 @@ Outputs
   assets/tiles.bmp   Kenney 1-Bit Pack "colored_transparent_packed" sheet
                      (48x22 cells of 16x16), transparency -> magenta color key.
   assets/font.bmp    16x6 grid of ASCII 32..127 glyphs, white on magenta.
-  assets/preview_registry.png  contact sheet of every registry symbol -> sprite
-                     (regenerate with: python3 tools/make_assets.py --preview)
+  (the editor palette shows every registry symbol with its sprite;
+   the RPG/caves/generated sheets are built by tools/build_sheets.py)
 
 The game loads BMPs with SDL_LoadBMP, so no image library is needed at runtime.
 """
@@ -58,68 +58,11 @@ def build_font(ttf):
     print("wrote assets/font.bmp", out.size)
 
 
-def parse_defs():
-    rows = []
-    for fname, macros in (("terrain.def", ("BASE", "COVER", "FEATURE")), ("entities.def", ("ENTITY",))):
-        with open(os.path.join(ROOT, "src", "world", fname)) as f:
-            for line in f:
-                m = re.match(r"(\w+)\((.*)\)\s*$", line.strip())
-                if not m or m.group(1) not in macros:
-                    continue
-                macro = m.group(1)
-                m = re.match(r"\w+\((.*)\)\s*$", line.strip())
-                parts = re.findall(r"\s*('(?:\\.|[^'])'|\"[^\"]*\"|[^,]+?)\s*(?:,|$)", m.group(1))
-                raw = parts[1]
-                glyph = raw[1:-1].replace("\\'", "'").replace("\\\\", "\\")  # strip quotes, unescape
-                name = parts[3].strip('"')
-                if macro in ("BASE", "COVER", "FEATURE"):
-                    col, row = int(parts[4]), int(parts[5])
-                    bg = tuple(int(v) for v in parts[6:9])
-                    if macro != "BASE" and int(parts[9]) == 0:
-                        bg = None
-                    name = f"{name} ({macro.lower()})"
-                else:
-                    col, row, bg = int(parts[5]), int(parts[6]), None
-                rows.append((glyph, name, col, row, bg))
-    return rows
-
-
-def preview():
-    sheet = Image.open(os.path.join(ASSETS, "tiles.bmp")).convert("RGB")
-    rows = parse_defs()
-    per_col = 22
-    cols = (len(rows) + per_col - 1) // per_col
-    W, H = cols * 260, per_col * 36 + 10
-    out = Image.new("RGB", (W, H), (71, 45, 60))
-    d = ImageDraw.Draw(out)
-    for i, (g, name, c, r, bg) in enumerate(rows):
-        x, y = (i // per_col) * 260 + 8, (i % per_col) * 36 + 6
-        fill = bg if bg else (71, 45, 60)
-        if c < 0:
-            tile = Image.new("RGBA", (16, 16), fill + (255,))
-        else:
-            tile = sheet.crop((c * 16, r * 16, c * 16 + 16, r * 16 + 16)).convert("RGBA")
-        px = tile.load()
-        for yy in range(16):
-            for xx in range(16):
-                if px[xx, yy][:3] == KEY:
-                    px[xx, yy] = fill + (255,)
-        out.paste(tile.resize((32, 32), Image.NEAREST), (x, y))
-        d.text((x + 40, y + 10), f"{g}  {name}", fill=(255, 255, 200))
-    p = os.path.join(ASSETS, "preview_registry.png")
-    out.save(p)
-    print("wrote", p)
-
-
 if __name__ == "__main__":
     os.makedirs(ASSETS, exist_ok=True)
-    if len(sys.argv) >= 2 and sys.argv[1] == "--preview":
-        preview()
-        sys.exit(0)
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(1)
     build_tiles(sys.argv[1])
     build_font(sys.argv[2] if len(sys.argv) > 2 else
                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
-    preview()

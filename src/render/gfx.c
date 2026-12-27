@@ -36,15 +36,17 @@ static SDL_Surface *load_bmp_keyed(const char *dir, const char *name)
     return conv;
 }
 
-static void compute_sprite_colors(Gfx *g, SDL_Surface *s)
+static const char *SHEET_FILES[SHEET_COUNT] = { "tiles.bmp", "rpg.bmp", "caves.bmp", "gen.bmp" };
+
+static void compute_sprite_colors(GfxSheet *sh, SDL_Surface *s)
 {
-    g->sheet_cols = s->w / SHEET_TILE;
-    g->sheet_rows = s->h / SHEET_TILE;
-    g->sprite_color = calloc((size_t)(g->sheet_cols * g->sheet_rows), sizeof(SDL_Color));
-    if (!g->sprite_color) return;
+    sh->cols = s->w / SHEET_TILE;
+    sh->rows = s->h / SHEET_TILE;
+    sh->avg = calloc((size_t)(sh->cols * sh->rows), sizeof(SDL_Color));
+    if (!sh->avg) return;
     SDL_LockSurface(s);
-    for (int r = 0; r < g->sheet_rows; r++)
-        for (int c = 0; c < g->sheet_cols; c++) {
+    for (int r = 0; r < sh->rows; r++)
+        for (int c = 0; c < sh->cols; c++) {
             long sum[3] = { 0, 0, 0 }, n = 0;
             for (int y = 0; y < SHEET_TILE; y++) {
                 Uint8 *row = (Uint8 *)s->pixels + (r * SHEET_TILE + y) * s->pitch;
@@ -64,9 +66,31 @@ static void compute_sprite_colors(Gfx *g, SDL_Surface *s)
                 col.g = (Uint8)SDL_min(255, col.g + boost);
                 col.b = (Uint8)SDL_min(255, col.b + boost);
             }
-            g->sprite_color[r * g->sheet_cols + c] = col;
+            sh->avg[r * sh->cols + c] = col;
         }
     SDL_UnlockSurface(s);
+}
+
+static bool load_sheet(Gfx *g, int i, const char *asset_dir)
+{
+    GfxSheet *sh = &g->sheets[i];
+    SDL_Surface *s = load_bmp_keyed(asset_dir, SHEET_FILES[i]);
+    if (!s) return false;
+    compute_sprite_colors(sh, s);
+    sh->tex = SDL_CreateTextureFromSurface(g->renderer, s);
+    SDL_LockSurface(s); /* white silhouette mask for tinted drawing / outlines */
+    for (int y = 0; y < s->h; y++) {
+        Uint8 *row = (Uint8 *)s->pixels + y * s->pitch;
+        for (int x = 0; x < s->w; x++)
+            if (row[x * 4 + 3]) row[x * 4] = row[x * 4 + 1] = row[x * 4 + 2] = 255;
+    }
+    SDL_UnlockSurface(s);
+    sh->mask = SDL_CreateTextureFromSurface(g->renderer, s);
+    SDL_FreeSurface(s);
+    if (!sh->tex || !sh->mask) return false;
+    SDL_SetTextureBlendMode(sh->tex, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureBlendMode(sh->mask, SDL_BLENDMODE_BLEND);
+    return true;
 }
 
 bool gfx_init(Gfx *g, const char *title, const char *asset_dir)
@@ -92,40 +116,33 @@ bool gfx_init(Gfx *g, const char *title, const char *asset_dir)
     SDL_RenderSetLogicalSize(g->renderer, GFX_W, GFX_H);
     SDL_SetRenderDrawBlendMode(g->renderer, SDL_BLENDMODE_BLEND);
 
-    SDL_Surface *tiles = load_bmp_keyed(asset_dir, "tiles.bmp");
+    for (int i = 0; i < SHEET_COUNT; i++)
+        if (!load_sheet(g, i, asset_dir)) {
+            fprintf(stderr, "gfx: failed to load sheet %s\n", SHEET_FILES[i]);
+            return false;
+        }
     SDL_Surface *font = load_bmp_keyed(asset_dir, "font.bmp");
-    if (!tiles || !font) return false;
-    compute_sprite_colors(g, tiles);
-    g->tiles = SDL_CreateTextureFromSurface(g->renderer, tiles);
-    SDL_LockSurface(tiles); /* turn the surface into a white silhouette mask */
-    for (int y = 0; y < tiles->h; y++) {
-        Uint8 *row = (Uint8 *)tiles->pixels + y * tiles->pitch;
-        for (int x = 0; x < tiles->w; x++)
-            if (row[x * 4 + 3]) row[x * 4] = row[x * 4 + 1] = row[x * 4 + 2] = 255;
-    }
-    SDL_UnlockSurface(tiles);
-    g->tiles_mask = SDL_CreateTextureFromSurface(g->renderer, tiles);
-    if (g->tiles_mask) SDL_SetTextureBlendMode(g->tiles_mask, SDL_BLENDMODE_BLEND);
+    if (!font) return false;
     g->font = SDL_CreateTextureFromSurface(g->renderer, font);
-    SDL_FreeSurface(tiles);
     SDL_FreeSurface(font);
-    if (!g->tiles || !g->font) {
+    if (!g->font) {
         fprintf(stderr, "texture creation failed: %s\n", SDL_GetError());
         return false;
     }
-    SDL_SetTextureBlendMode(g->tiles, SDL_BLENDMODE_BLEND);
     SDL_SetTextureBlendMode(g->font, SDL_BLENDMODE_BLEND);
     return true;
 }
 
 void gfx_shutdown(Gfx *g)
 {
-    if (g->tiles) SDL_DestroyTexture(g->tiles);
-    if (g->tiles_mask) SDL_DestroyTexture(g->tiles_mask);
+    for (int i = 0; i < SHEET_COUNT; i++) {
+        if (g->sheets[i].tex) SDL_DestroyTexture(g->sheets[i].tex);
+        if (g->sheets[i].mask) SDL_DestroyTexture(g->sheets[i].mask);
+        free(g->sheets[i].avg);
+    }
     if (g->font) SDL_DestroyTexture(g->font);
     if (g->renderer) SDL_DestroyRenderer(g->renderer);
     if (g->window) SDL_DestroyWindow(g->window);
-    free(g->sprite_color);
     SDL_Quit();
     memset(g, 0, sizeof *g);
 }
@@ -159,40 +176,57 @@ void gfx_outline(Gfx *g, int x, int y, int w, int h, SDL_Color c)
     SDL_RenderDrawRect(g->renderer, &r);
 }
 
-void gfx_sprite(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha)
+static bool sprite_src(const Gfx *g, Spr sp, SDL_Rect *src)
 {
-    SDL_Rect src = { col * SHEET_TILE, row * SHEET_TILE, SHEET_TILE, SHEET_TILE };
-    SDL_Rect dst = { x, y, size, size };
-    SDL_SetTextureAlphaMod(g->tiles, alpha);
-    SDL_RenderCopy(g->renderer, g->tiles, &src, &dst);
+    if (sp.sheet < 0 || sp.sheet >= SHEET_COUNT) return false;
+    const GfxSheet *sh = &g->sheets[sp.sheet];
+    if (!sh->tex || sp.col < 0 || sp.row < 0 || sp.col >= sh->cols || sp.row >= sh->rows) return false;
+    *src = (SDL_Rect){ sp.col * SHEET_TILE, sp.row * SHEET_TILE, SHEET_TILE, SHEET_TILE };
+    return true;
 }
 
-void gfx_sprite_tinted(Gfx *g, int col, int row, int x, int y, int size, SDL_Color c)
+void gfx_sprite_mod(Gfx *g, Spr sp, int x, int y, int size, SDL_Color mod)
 {
-    if (!g->tiles_mask) { gfx_sprite(g, col, row, x, y, size, c.a); return; }
-    SDL_Rect src = { col * SHEET_TILE, row * SHEET_TILE, SHEET_TILE, SHEET_TILE };
-    SDL_Rect dst = { x, y, size, size };
-    SDL_SetTextureColorMod(g->tiles_mask, c.r, c.g, c.b);
-    SDL_SetTextureAlphaMod(g->tiles_mask, c.a);
-    SDL_RenderCopy(g->renderer, g->tiles_mask, &src, &dst);
+    SDL_Rect src, dst = { x, y, size, size };
+    if (!sprite_src(g, sp, &src)) return;
+    SDL_Texture *t = g->sheets[sp.sheet].tex;
+    SDL_SetTextureColorMod(t, mod.r, mod.g, mod.b);
+    SDL_SetTextureAlphaMod(t, mod.a);
+    SDL_RenderCopy(g->renderer, t, &src, &dst);
+    SDL_SetTextureColorMod(t, 255, 255, 255);
+}
+
+void gfx_sprite(Gfx *g, Spr sp, int x, int y, int size, Uint8 alpha)
+{
+    gfx_sprite_mod(g, sp, x, y, size, (SDL_Color){ 255, 255, 255, alpha });
+}
+
+void gfx_sprite_tinted(Gfx *g, Spr sp, int x, int y, int size, SDL_Color c)
+{
+    SDL_Rect src, dst = { x, y, size, size };
+    if (!sprite_src(g, sp, &src)) return;
+    SDL_Texture *m = g->sheets[sp.sheet].mask;
+    SDL_SetTextureColorMod(m, c.r, c.g, c.b);
+    SDL_SetTextureAlphaMod(m, c.a);
+    SDL_RenderCopy(g->renderer, m, &src, &dst);
 }
 
 static const int OUTLINE_DIRS[8][2] = { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 } };
 
-void gfx_sprite_outlined(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha)
+void gfx_sprite_outlined(Gfx *g, Spr sp, int x, int y, int size, Uint8 alpha)
 {
     int o = size / SHEET_TILE > 0 ? size / SHEET_TILE : 1; /* one source pixel */
-    SDL_SetTextureColorMod(g->tiles, 0, 0, 0);
-    for (int i = 0; i < 8; i++) gfx_sprite(g, col, row, x + OUTLINE_DIRS[i][0] * o, y + OUTLINE_DIRS[i][1] * o, size, alpha);
-    SDL_SetTextureColorMod(g->tiles, 255, 255, 255);
-    gfx_sprite(g, col, row, x, y, size, alpha);
+    for (int i = 0; i < 8; i++)
+        gfx_sprite_tinted(g, sp, x + OUTLINE_DIRS[i][0] * o, y + OUTLINE_DIRS[i][1] * o, size, (SDL_Color){ 0, 0, 0, alpha });
+    gfx_sprite(g, sp, x, y, size, alpha);
 }
 
-SDL_Color gfx_sprite_color(const Gfx *g, int col, int row)
+SDL_Color gfx_sprite_color(const Gfx *g, Spr sp)
 {
-    if (!g->sprite_color || col < 0 || row < 0 || col >= g->sheet_cols || row >= g->sheet_rows)
-        return COL_TEXT;
-    return g->sprite_color[row * g->sheet_cols + col];
+    SDL_Rect src;
+    if (!sprite_src(g, sp, &src) || !g->sheets[sp.sheet].avg) return COL_TEXT;
+    const GfxSheet *sh = &g->sheets[sp.sheet];
+    return sh->avg[sp.row * sh->cols + sp.col];
 }
 
 void gfx_glyph(Gfx *g, char c, int x, int y, int w, int h, SDL_Color col)

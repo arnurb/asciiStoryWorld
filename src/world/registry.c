@@ -8,10 +8,11 @@
 #define ON(b) (1u << TER_##b)
 #define ON_LAND_BASE (ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE))
 #define ON_GROUND (ON(DIRT) | ON(SAND) | ON(STONE) | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS))
-#define ON_LAND_SURFACE (ON_LAND_BASE | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS) | ON(SOIL) | ON(FLOOR) | ON(COBBLE))
+#define ON_LAND_SURFACE (ON_LAND_BASE | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS) | ON(SOIL) | ON(FLOOR) | \
+                         ON(COBBLE) | ON(TILEFLR) | ON(CARPET))
 
 const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
-#define BASE(id, g, s, n, c, r, R, G, B, f, d) { g, s, n, LAYER_BASE, c, r, { R, G, B, 255 }, 0, f, d },
+#define BASE(id, g, s, n, spr, R, G, B, f, d) { g, s, n, LAYER_BASE, spr, { R, G, B, 255 }, 0, f, d },
 #define COVER(id, ...)
 #define FEATURE(id, ...)
 #include "terrain.def"
@@ -19,7 +20,7 @@ const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
 #undef COVER
 #undef FEATURE
 #define BASE(id, ...)
-#define COVER(id, g, s, n, c, r, R, G, B, A, on, f, d) { g, s, n, LAYER_COVER, c, r, { R, G, B, A }, on, f, d },
+#define COVER(id, g, s, n, spr, R, G, B, A, on, f, d) { g, s, n, LAYER_COVER, spr, { R, G, B, A }, on, f, d },
 #define FEATURE(id, ...)
 #include "terrain.def"
 #undef BASE
@@ -27,7 +28,7 @@ const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
 #undef FEATURE
 #define BASE(id, ...)
 #define COVER(id, ...)
-#define FEATURE(id, g, s, n, c, r, R, G, B, A, on, f, d) { g, s, n, LAYER_FEATURE, c, r, { R, G, B, A }, on, f, d },
+#define FEATURE(id, g, s, n, spr, R, G, B, A, on, f, d) { g, s, n, LAYER_FEATURE, spr, { R, G, B, A }, on, f, d },
 #include "terrain.def"
 #undef BASE
 #undef COVER
@@ -36,6 +37,46 @@ const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
 
 _Static_assert(TER_COUNT < TERRAIN_NONE, "too many terrain types for uint8 storage");
 _Static_assert(TER_COVER_END <= 32, "allowed_on bitmask holds at most 32 base+cover types");
+
+typedef struct { int t; Spr spr; } VariantRow;
+static const VariantRow VARIANT_ROWS[] = {
+#define VARIANT(id, spr) { TER_##id, spr },
+#include "variants.def"
+#undef VARIANT
+};
+
+int terrain_variants(int t, const Spr **out)
+{
+    static Spr table[TER_COUNT][8];
+    static int count[TER_COUNT];
+    static bool built = false;
+    if (!built) {
+        for (size_t i = 0; i < sizeof VARIANT_ROWS / sizeof VARIANT_ROWS[0]; i++) {
+            int id = VARIANT_ROWS[i].t;
+            if (count[id] < 8) table[id][count[id]++] = VARIANT_ROWS[i].spr;
+        }
+        built = true;
+    }
+    if (t < 0 || t >= TER_COUNT) { *out = NULL; return 0; }
+    *out = table[t];
+    return count[t];
+}
+
+unsigned tile_hash(int x, int y, unsigned salt)
+{
+    unsigned h = (unsigned)x * 374761393u + (unsigned)y * 668265263u + salt * 2246822519u;
+    h = (h ^ (h >> 13)) * 1274126177u;
+    return h ^ (h >> 16);
+}
+
+Spr terrain_sprite_at(int t, int x, int y)
+{
+    const Spr *v;
+    int n = terrain_variants(t, &v);
+    if (n == 0) return TERRAIN_DEFS[t].spr;
+    unsigned k = tile_hash(x, y, (unsigned)t) % (unsigned)(n + 1);
+    return k == 0 ? TERRAIN_DEFS[t].spr : v[k - 1];
+}
 
 int terrain_layer(int t)
 {
@@ -101,7 +142,7 @@ bool terrain_stack_opaque(int base, int cover, int feature)
 }
 
 const EntityDef ENTITY_DEFS[ENT_COUNT] = {
-#define ENTITY(id, g, s, n, cls, c, r, f, d) { g, s, n, cls, c, r, f, d },
+#define ENTITY(id, g, s, n, cls, spr, f, d) { g, s, n, cls, spr, f, d },
 #include "entities.def"
 #undef ENTITY
 };

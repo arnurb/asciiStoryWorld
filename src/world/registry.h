@@ -13,7 +13,13 @@
 
 /* ---- terrain (three layers: BASE, COVER, FEATURE) ---------------------- */
 enum { T_WALK = 1u << 0, T_OPAQUE = 1u << 1, T_WATER = 1u << 2, T_DOOR = 1u << 3,
-       T_SPAN = 1u << 4, T_HAZARD = 1u << 5, T_SCATTER = 1u << 6 };
+       T_SPAN = 1u << 4, T_HAZARD = 1u << 5, T_SCATTER = 1u << 6, T_DENSE = 1u << 7 };
+
+/* A sprite reference: sheet 0 = 1-bit pack, 1 = Kenney RPG, 2 = Kenney caves,
+ * 3 = generated (see terrain.def). sheet < 0 = no sprite. */
+typedef struct { signed char sheet; short col, row; } Spr;
+#define SPR(s, c, r) { (s), (c), (r) }
+#define SHEET_COUNT 4
 
 typedef enum { LAYER_BASE, LAYER_COVER, LAYER_FEATURE, LAYER_TERRAIN_COUNT } TerrainLayer;
 
@@ -59,8 +65,8 @@ typedef struct {
     const char *id;   /* stable machine name, e.g. "tall_grass" */
     const char *name; /* display name */
     TerrainLayer layer;
-    int sheet_col, sheet_row; /* sprite, sheet_col < 0 = none */
-    Rgba bg;                  /* base: ground colour; cover/feature: optional fill (a > 0) */
+    Spr spr;
+    Rgba bg;                  /* representative colour; cover: a > 0 = opaque floor */
     unsigned allowed;         /* cover: bitmask of bases; feature: bitmask of surfaces (base or cover ids) */
     unsigned flags;
     const char *desc;
@@ -81,7 +87,7 @@ enum { E_BLOCKS = 1u << 0 };
 typedef enum { EC_PLAYER, EC_NPC, EC_CREATURE, EC_FEATURE, EC_ITEM, EC_COUNT } EntityClass;
 
 typedef enum {
-#define ENTITY(id, g, s, n, cls, c, r, f, d) ENT_##id,
+#define ENTITY(id, ...) ENT_##id,
 #include "entities.def"
 #undef ENTITY
     ENT_COUNT
@@ -92,12 +98,21 @@ typedef struct {
     const char *id;
     const char *name;
     EntityClass cls;
-    int sheet_col, sheet_row;
+    Spr spr;
     unsigned flags;
     const char *desc;
 } EntityDef;
 
 extern const EntityDef ENTITY_DEFS[ENT_COUNT];
+
+/* Visual variants of a terrain type (variants.def), not including its main
+ * sprite. Returns the count and sets *out to the array (may be 0). */
+int terrain_variants(int t, const Spr **out);
+/* Sprite to draw for terrain t at (x,y): main sprite or a variant, chosen by
+ * a hash of the position. */
+Spr terrain_sprite_at(int t, int x, int y);
+/* Deterministic per-tile hash (used for variants and colour jitter). */
+unsigned tile_hash(int x, int y, unsigned salt);
 
 /* ---- lookups (return -1 when not found) -------------------------------- */
 int terrain_from_glyph(char glyph);

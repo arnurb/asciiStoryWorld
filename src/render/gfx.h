@@ -11,18 +11,24 @@
 #include <stdbool.h>
 #include <SDL.h>
 
+#include "../world/registry.h" /* Spr */
+
 #define GFX_W 1280
 #define GFX_H 800
 #define SHEET_TILE 16
 
 typedef struct {
+    SDL_Texture *tex;
+    SDL_Texture *mask;  /* every opaque pixel white: tinted silhouettes, outlines */
+    int cols, rows;
+    SDL_Color *avg;     /* average colour per cell (ASCII view) */
+} GfxSheet;
+
+typedef struct {
     SDL_Window *window;
     SDL_Renderer *renderer;
-    SDL_Texture *tiles;
-    SDL_Texture *tiles_mask; /* every opaque pixel white: for tinted silhouettes */
+    GfxSheet sheets[SHEET_COUNT];
     SDL_Texture *font;
-    int sheet_cols, sheet_rows;
-    SDL_Color *sprite_color; /* average colour per sheet cell (for ASCII view) */
     bool fullscreen;
 } Gfx;
 
@@ -42,13 +48,15 @@ void gfx_present(Gfx *g);
 void gfx_fill(Gfx *g, int x, int y, int w, int h, SDL_Color c);
 void gfx_outline(Gfx *g, int x, int y, int w, int h, SDL_Color c);
 
-/* Draw sheet cell (col,row) into a size x size square. alpha 0..255. */
-void gfx_sprite(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha);
+/* Draw a sprite into a size x size square. alpha 0..255. */
+void gfx_sprite(Gfx *g, Spr sp, int x, int y, int size, Uint8 alpha);
+/* Same with a colour modulation (multiplies the sprite; used for per-tile hue jitter). */
+void gfx_sprite_mod(Gfx *g, Spr sp, int x, int y, int size, SDL_Color mod);
 /* Draw only the sprite's shape, filled with colour c (transparent elsewhere). */
-void gfx_sprite_tinted(Gfx *g, int col, int row, int x, int y, int size, SDL_Color c);
-/* Same, with a black outline (1 source pixel wide) so it reads on any background. */
-void gfx_sprite_outlined(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha);
-SDL_Color gfx_sprite_color(const Gfx *g, int col, int row);
+void gfx_sprite_tinted(Gfx *g, Spr sp, int x, int y, int size, SDL_Color c);
+/* Same as gfx_sprite, with a black outline (1 source pixel wide). */
+void gfx_sprite_outlined(Gfx *g, Spr sp, int x, int y, int size, Uint8 alpha);
+SDL_Color gfx_sprite_color(const Gfx *g, Spr sp);
 
 /* Bitmap font. Glyph cell is FONT_W x FONT_H at scale 1. */
 #define FONT_W 10
