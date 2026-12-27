@@ -83,6 +83,15 @@ src/narrative/           director.h interface, context + text dump,
                          narrative_state, tracker, director_{none,mock,exec}.c   (P2)
 ```
 
+## Region generation plan
+
+See `docs/GENERATION_PLAN.md`: (1) iterate on generated regions until they meet
+Programmer 1's standard, recording a rubric (`docs/REGION_RUBRIC.md`);
+(2) connect a smaller model and search tool configurations / prompts with
+Claude as judge; (3) script the main world with the winning tools. Layout
+scaffolding is option C (optional dimensions); alternatives T0–T5, including
+complete free-form ASCII output, stay open as Phase 2 conditions.
+
 ## Roadmap
 
 1. **Level editor + play-test** for the starting region — *done*; iterating
