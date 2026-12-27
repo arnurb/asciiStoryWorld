@@ -57,6 +57,8 @@ static bool want(const Args *a, int n, const char *usage, char *err, size_t errc
 static bool terrain_arg(const char *s, int *out, char *err, size_t errcap)
 {
     *out = terrain_parse(s);
+    if ((*out < 0 || *out == TERRAIN_NONE) && entity_parse(s) >= 0)
+        return set_err(err, errcap, "'%s' is an entity, not terrain: use  place %s <x> <y> [key=value ...]", s, s);
     if (*out < 0 || *out == TERRAIN_NONE)
         return set_err(err, errcap, "unknown terrain '%s' (use a glyph or id from the legend; use 'erase' to clear layers)", s);
     return true;

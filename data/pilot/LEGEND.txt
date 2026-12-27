@@ -1,0 +1,110 @@
+Each tile = one BASE + optional COVER on the base + optional FEATURE on the surface
+(surface = cover if present, else base) + optional ENTITY.
+Walkable if every layer present is walkable, or a feature spans water (S).
+BASE TERRAIN (W=walkable)
+  .  dirt         W--  Bare packed earth.
+  :  sand         W--  Loose, pale sand.
+  0  stone        W--  Hard bare rock.
+  ~  water        W--  Shallow water you can wade through.
+  8  deep_water   ---  Dark, deep water. Too deep to wade.
+  {  lava         ---  Molten rock, glowing and deadly.
+  }  ice          W--  A slick sheet of ice.
+COVER (lies on a base; W=walkable)
+  ,  grass        W--  Meadow grass, thick in the middle, thin at the edges.  [on: dirt]
+  ]  snow         W--  Fresh snow, drifting deeper away from its edges.  [on: dirt, sand, stone, ice]
+  M  moss         W--  Soft green moss creeping over the ground.  [on: dirt, stone]
+  '  gravel       W--  Crunchy loose gravel.  [on: dirt, sand, stone]
+  ;  tilled_soil  W--  Furrowed earth ready for planting.  [on: dirt]
+  _  floor        W--  Worn wooden floorboards.  [on: dirt, sand, stone, ice]
+  Q  cobblestone  W--  A paved cobblestone street.  [on: dirt, sand, stone, ice]
+  K  stone_floor  W--  Fitted stone flagstones, as in a hall or dungeon.  [on: dirt, sand, stone, ice]
+  E  carpet       W--  A rich red carpet with a gold border.  [on: dirt, sand, stone, ice]
+FEATURES (stand on the surface; W=walkable, S=spans water, O=blocks sight)
+  "  tall_grass   W--  Waist-high grass that sways in the wind.  [on: dirt, grass]
+  *  flowers      W--  A bed of wildflowers growing up through the grass.  [on: dirt, grass, moss]
+  T  tree         W-O  A broad leafy tree.  [on: dirt, grass, moss]
+  P  pine         W-O  A tall evergreen pine.  [on: dirt, grass, snow, moss]
+  &  bush         W--  A dense bush dotted with berries.  [on: dirt, grass]
+  Y  dead_tree    W-O  A leafless, withered tree.  [on: dirt, sand, stone, grass, snow, moss, gravel]
+  V  cactus       W--  A spiny cactus.  [on: sand]
+  9  mushrooms    W--  A cluster of pale mushrooms.  [on: dirt, stone, grass, moss]
+  R  stones       W--  A scatter of fist-sized stones.  [on: dirt, sand, stone, grass, snow, moss, gravel]
+  ^  boulder      W--  A heavy boulder you can clamber over.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel]
+  6  crop_sprouts W--  Rows of young green shoots.  [on: dirt, tilled_soil]
+  7  crops        W--  Crops ready for harvest.  [on: dirt, tilled_soil]
+  #  stone_wall   --O  A solid wall of fitted stone.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  1  stone_wall_broken ---  A collapsed stretch of stone wall, too high to step over.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  4  stone_window ---  A stone wall with a glazed window.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  W  wood_wall    --O  A wall of rough timber planks.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  2  wood_wall_broken ---  Splintered, half-fallen timber wall.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  5  wood_window  ---  A timber wall with a small window.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  3  rubble       W--  Fallen masonry you can pick your way over.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  X  cliff        --O  A sheer face of sandstone rock.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel]
+  Z  rock_wall    --O  Solid grey rock, the wall of a cave.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel]
+  +  door         --O  A closed wooden door. Opens when you walk into it.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  /  door_open    W--  An open doorway.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  D  door_locked  --O  A sturdy iron-banded door. It is locked.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  |  fence        ---  A low wooden fence.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  [  gate         ---  A closed wooden gate in a fence. Opens when you walk into it.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  <  gate_open    W--  An open fence gate.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
+  =  bridge       WS-  Wooden planks spanning water or lava.  [on: water, deep_water, lava]
+ENTITIES (glyph = class; several types may share a glyph, * = default type for that glyph)
+  @  player        player   * blocks  You.
+  N  villager      npc      * blocks  An ordinary local going about their day.
+  N  merchant      npc        blocks  A travelling trader with a heavy pack.
+  N  elder         npc        blocks  A stooped figure with knowing eyes.
+  N  guard         npc        blocks  An armoured sentry.
+  w  wolf          creature * blocks  A lean grey wolf.
+  s  slime         creature * blocks  A quivering green ooze.
+  r  rat           creature * blocks  A rat the size of a dog.
+  b  bat           creature * blocks  A twitching cave bat.
+  g  ghost         creature * blocks  A pale, flickering apparition.
+  d  deer          creature * blocks  A skittish deer.
+  u  duck          creature * blocks  A plump duck that never strays far from water.
+  n  snake         creature * blocks  A coiled snake, tasting the air.
+  B  bear          creature * blocks  A huge brown bear.
+  C  chest         feature  * blocks  A wooden chest.
+  S  sign          feature  * blocks  A weathered wooden sign.
+  L  lever         feature  * blocks  A rusty iron lever.
+  A  altar         feature  * blocks  A carved stone altar.
+  F  campfire      feature  * blocks  A crackling campfire.
+  H  bed           feature  * blocks  A simple straw bed.
+  G  grave         feature  * blocks  An old gravestone, its name worn away.
+  f  table         feature  * blocks  A sturdy wooden table.
+  f  chair         feature            A wooden chair.
+  f  bench         feature            A long wooden bench.
+  f  bookshelf     feature    blocks  Shelves crammed with old books.
+  f  wardrobe      feature    blocks  A tall wooden wardrobe.
+  f  dresser       feature    blocks  A chest of drawers.
+  c  barrel        feature  * blocks  An oak barrel.
+  c  crate         feature    blocks  A nailed-shut wooden crate.
+  c  anvil         feature    blocks  A blacksmith's anvil.
+  c  statue        feature    blocks  A weathered stone statue.
+  i  torch         feature  *         A burning torch on a post.
+  i  candelabra    feature    blocks  A branched candle stand.
+  i  fireplace     feature    blocks  A stone hearth with a fire.
+  !  potion        item     *         A small flask of glowing liquid.
+  ?  note          item     *         A scrap of paper with writing on it.
+  $  coins         item     *         A handful of coins.
+  $  gem           item               A cut gemstone that catches the light.
+  %  apple         item     *         A crisp red apple.
+  %  meat          item               A cut of raw meat.
+  )  sword         item     *         A plain iron sword.
+  (  axe           item     *         A woodcutter's axe.
+  (  pickaxe       item               A miner's pickaxe.
+  (  shovel        item               A sturdy shovel.
+  (  fishing_rod   item               A bamboo fishing rod with line.
+  (  watering_can  item               A tin watering can.
+  -  key           item     *         A small brass key.
+  o  seed          item     *         A plump seed.
+  o  flower        item               A picked flower.
+  o  bone          item               An old bone.
+CREATURE SPAWN RULES (trophic level order; counts within a square of the given radius)
+  L1 deer   r=6  requires: grass|tall_grass>=14 tree|pine|bush>=3 water>=1   on: grass|tall_grass|dirt|moss
+  L1 duck   r=3  requires: water>=6 grass|sand|dirt>=3   on: water|sand|grass|dirt
+  L1 rat    r=5  requires: floor|stone_wall|wood_wall>=4   on: dirt|floor|gravel|grass
+  L1 bat    r=5  requires: stone>=12 boulder|dead_tree>=2   on: stone|gravel|moss
+  L1 slime  r=4  requires: moss>=6 water>=1   on: moss|stone|dirt
+  L2 snake  r=8  requires: rat|duck|bat>=2 tall_grass|stones|boulder>=3   on: grass|tall_grass|sand|stone|dirt
+  L2 wolf   r=10 requires: deer>=2 tree|pine>=6   on: grass|tall_grass|dirt|snow|moss
+  L3 bear   r=12 requires: deer|wolf>=2 bush>=2 tree|pine>=10   on: grass|tall_grass|dirt|moss
