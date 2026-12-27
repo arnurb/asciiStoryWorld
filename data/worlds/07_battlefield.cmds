@@ -1,0 +1,41 @@
+# Field of Ashen Banners — the morning after a battle: trenches, craters,
+# a ruined fort, a burned hamlet, a siege camp, a field hospital, graves.
+meta name Field of Ashen Banners
+meta biome battlefield
+meta description Smoke still rises over a trampled field. Broken walls, craters, a camp of the victors and fresh graves.
+cover_noise 6 7 none:6 grass:3 gravel:2
+feature_noise 7 6 none:20 dead_tree:1 stones:2 tall_grass:1
+# craters
+blob 14 20 2 gravel jitter=0.2
+ring 14 20 3 stones gaps=3
+blob 30 30 3 gravel
+ring 30 30 4 rubble gaps=4
+blob 38 14 2 gravel
+ring 38 14 3 stones gaps=2
+# trench lines with palisades
+path 2,26 20,28 34,25 47,27 type=dirt width=2 wobble=1 wear clear
+line 2 24 47 24 0 fence
+# ruined fort on the hill
+ruin 28 3 45 18 walls=stone_wall floor=stone_floor decay=0.55
+ruin 33 7 40 13 walls=stone_wall floor=stone_floor decay=0.45
+# burned hamlet
+ruin 3 3 10 9 walls=wood_wall floor=floor decay=0.6
+ruin 13 4 19 10 walls=wood_wall floor=floor decay=0.6
+# siege camp of the victors (south)
+building 4 36 12 43 walls=wood_wall floor=floor door=e windows=0 furnish=barracks
+building 14 36 22 43 walls=wood_wall floor=floor door=n windows=0 furnish=storage
+place campfire 26 40
+place bench 25 41
+place bench 27 41
+place guard 28 39 name="Sergeant Vey" dialogue="We won. Don't ask what it cost." hook=social
+place merchant 24 38 name="Quartermaster Hobb" dialogue="Spare swords, cheap. Owners won't need them." wants=coins gives=sword hook=social
+# field hospital and graves
+floorplan 34 34 47 44 walls=wood_wall floor=floor room=4 door=w furnish=barracks
+place elder 40 39 name="Surgeon Ilse" dialogue="Bring me clean water and I'll show you the letters the dead left." wants=potion hook=mystery
+scatter grave 0.3 in=rect:24,45,46,48 spacing=1
+scatter sword 0.01 on=dirt max=8
+scatter bone 0.01 max=10
+place wolf 6 30 behavior=scavenge hook=threat
+place wolf 45 22 behavior=scavenge hook=threat
+place ghost 35 10 name="Fallen captain" dialogue="My banner... find my banner." hook=mystery
+spawn 25 47

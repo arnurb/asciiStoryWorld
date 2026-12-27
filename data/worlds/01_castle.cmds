@@ -1,0 +1,51 @@
+# Ravenhold Castle — a moated castle: gatehouse, keep (throne hall + quarters),
+# corner towers, barracks, smithy, kitchen garden, well. Village fields outside.
+meta name Ravenhold Castle
+meta biome castle
+meta description A moated stone castle. Guards at the gate, a king in the hall, a smith at the forge.
+cover_noise 3 10 none:1 grass:9
+feature_noise 4 7 none:14 tree:2 flowers:1 bush:1
+# moat and grounds
+rect 5 5 44 44 deep_water
+rect 7 7 42 42 dirt
+rect 8 8 41 41 cobblestone
+frame 8 8 41 41 stone_wall
+# corner towers
+building 6 6 12 12 walls=stone_wall floor=stone_floor door=s windows=2 furnish=storage
+building 37 6 43 12 walls=stone_wall floor=stone_floor door=s windows=2 furnish=barracks
+building 6 37 12 43 walls=stone_wall floor=stone_floor door=n windows=2 furnish=storage
+building 37 37 43 43 walls=stone_wall floor=stone_floor door=n windows=2 furnish=barracks
+# keep: quarters first, then the throne hall shares its wall
+floorplan 16 19 33 27 walls=stone_wall floor=floor room=4 door=s furnish=auto
+building 16 11 33 19 walls=stone_wall floor=stone_floor door=s windows=4 furnish=throne
+# outbuildings
+building 34 26 40 34 walls=stone_wall floor=floor door=w windows=1 furnish=barracks
+building 9 28 15 34 walls=wood_wall floor=floor door=e windows=1 furnish=smithy
+# kitchen garden
+clear 9 14 14 25 cover,feature
+rect 9 14 14 25 tilled_soil
+scatter crops 0.5 in=rect:9,14,14,25
+scatter crop_sprouts 0.4 in=rect:9,14,14,25
+frame 9 14 14 25 fence
+terrain 14 20 gate
+# well in the courtyard
+blob 25 34 1 water jitter=0
+ring 25 34 2 fence gaps=2
+# gate and bridge (south)
+terrain 24 41 door_open
+terrain 25 41 door_open
+line 24 42 25 44 0 bridge
+line 24 42 24 44 0 bridge
+line 25 42 25 44 0 bridge
+path 24,45 24,49 type=dirt width=2 wear
+# people
+place guard 23 40 name="Sir Aldo" dialogue="Halt! State your business at Ravenhold.|The king sees petitioners at noon."
+place guard 26 40 name="Bren" dialogue="Quiet day.|Rats in the north tower again."
+place elder 24 12 name="King Osric" dialogue="Welcome to Ravenhold.|My daughter rode north three days ago and has not returned." hook=social
+place villager 12 31 name="Smith Garrow" dialogue="Need a blade? Bring me iron." wants=gem gives=sword hook=social
+place villager 11 20 name="Gardener Pell" dialogue="The beans won't grow this year." wants=seed hook=garden
+place chest 38 9 contains="sword,potion" locked=yes hook=explore
+place rat 40 8
+place rat 41 10
+place note 9 10 text="Tower ledger: 'grain stores short by a third.'" hook=mystery
+spawn 24 47

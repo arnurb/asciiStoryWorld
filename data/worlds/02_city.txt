@@ -1,0 +1,295 @@
+REGION v1
+name: Ashford
+biome: city
+description: A walled river city. Bridges, a busy plaza, a guildhall, a temple and crooked alleys.
+spawn: 12 46
+base:
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+~.................................................
+~~~~~...............~~~~~~~.......................
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.....................
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..................
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...............~
+....~~~~~~~~~~~~~~~~~.....~~~~~~~~~~~~~~~~~~~~~~~~
+........~~~.................~~~~~~~~~~~~~~~~~~~~~~
+..............................~~~~~~~~~~~~~~~~~~~~
+.................................~~~~~~~~~~~~~~~~~
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+cover:
+           QQQ                      QQQ
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+  ________ QQQ   QQQQQQQQQQQQQQQQ   QQQ KKKKKKKK
+  ________ QQQ   QQQQQQQQQQQQQQQQ   QQQ KKKKKKKK
+  ________ QQQ   QQQQQQQQQQQQQQQQ   QQQ KKKKKKKK
+  ________ QQQ   QQQQQQQQQQQQQQQQ   QQQ KKKKKKKK
+  ________ QQQ   QQQQQQQQQQQQQQQQ   QQQ KKKKKKKK
+  ________ QQQ   QQQQQQQQQQQQQQQQ   QQQ KKKKKKKK
+  ________ QQQ   QQQQQQQQQQQQQQQQ   QQQ KKKKKKKK
+Q ________ QQQ   QQQQQQQQQQQQQQQQ   QQQ KKKKKKKK
+ QQQQ      QQQ   QQQQQQQQQQQQQQQQ   QQQ
+     QQQQQQQQQQQQQQQ       QQQ      QQQ
+                             QQQ    QQQ
+                                QQ  QQQ          Q
+                                  QQQQQQQQQQQQQQQ
+QQQQ                 QQQQQ
+    QQQQ   QQQQQQQQQQ     QQ
+        QQQQQQ              QQ
+           QQQ                QQQ
+  ________ QQQ KKKKKKKKKKKKKKKKKKKKQQQQQ________QQ
+  ________ QQQ KKKKKKKKKKKKKKKKKKKK QQQ ________
+  ________ QQQ KKKKKKKKKKKKKKKKKKKK QQQ ________
+  ________ QQQ KKKKKKKKKKKKKKKKKKKK QQQ ________
+  ________ QQQ KKKKKKKKKKKKKKKKKKKK QQQ ________
+  ________ QQQ KKKKKKKKKKKKKKKKKKKK QQQ ________
+  ________ QQQ KKKKKKKKKKKKKKKKKKKK QQQ ________
+  ________ QQQ KKKKKKKKKKKKKKKKKKKK QQQ ________
+           QQQ KKKKKKKKKKKKKKKKKKKK QQQ
+QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+           QQQ ____________________ QQQ
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+  ________ QQQ ____________________ QQQ ________
+           QQQ                      QQQ
+features:
+###########<<<####################################
+# WWWWWWWW     #################4##     WWWW5WWW #
+# W      W     #        #    #    #     W      W #
+# W      W     #        #    #    #     W      W #
+# W      5     #        #    +    #     W      W #
+# W      W     4        #    #    4     W      5 #
+# W      W     #        /    #    #     W      W #
+# W      W     4        #    #    #     W      W #
+# W5WW+WWW     ##########+#########     WWW+WWWW #
+<                                                #
+<                                                #
+<                                                #
+# WWW5WWWW                              ######## #
+# 5      W                              #      # #
+# W      W                              #      4 #
+# W      +                              +      # #
+# W      W                              #      # #
+# W      W                              #      # #
+# W      W                              #      4 #
+# WWWWWWWW                              ####4### #
+                                                 #
+                                                 #
+            ==                                   #
+            ==                                   #
+            ==
+#           ==                      ===
+#                                   ===
+#                                   ===
+#                                   ===
+# WWWWWWWW     ######4##+##########     WWWWWWWW #
+# W      W     #                  4     W      W #
+# W      W     #                  #     W      W #
+# W      +     4                  #     W      W #
+# W      W     #                  #     +      W #
+# 5      W     #                  #     W      W #
+# W      W     #                  #     W      W #
+# WWW5WWWW     4                  #     WW5WW5WW #
+#              ####################              #
+#                                                #
+#                                                #
+#                                                #
+#              WWW5WWWWW+WWWWWWWWWW              #
+# WWWWWWWW     W     W    W   W   W     WWWW+WWW #
+# W      W     5     /    W   W   5     W      W #
+# W      W     W     W    /   W   W     5      W #
+# W      +     W     W    W   W   W     W      W #
+# W      W     W     W    W   /   W     W      W #
+# W      W     W     W    W   W   5     W      5 #
+# WWWW5WWW     WWWWWWWWWWWWWWWWWWWW     WWWWWWWW #
+####################################<<<###########
+entities:
+c 24 16 type=statue name="Founder's statue" text="ASHFORD, BUILT ON THE FORD. 412 YEARS."
+f 22 18 type=bench
+f 26 18 type=bench
+N 19 14 type=merchant name="Fruit seller Dara" dialogue="Apples, two a copper!" wants="coins" gives="apple" hook="social"
+N 30 14 type=merchant name="Old Ink" dialogue="Maps, scrolls, rumours." wants="coins" gives="note" hook="social"
+c 18 13 type=barrel
+c 31 13 type=crate
+c 31 19 type=crate
+f 20 4 type=table
+f 21 4 type=chair
+f 19 4 type=chair
+f 20 6 type=table
+f 21 6 type=chair
+f 19 6 type=chair
+c 22 7 type=barrel
+c 20 7 type=barrel
+c 23 2 type=barrel
+i 20 2 type=fireplace
+f 22 2 type=bench
+f 16 4 type=bench
+H 27 2 type=bed
+H 28 2 type=bed
+H 26 7 type=bed
+H 28 7 type=bed
+C 25 2 type=chest
+C 25 3 type=chest
+i 28 5 type=torch
+H 33 5 type=bed
+f 33 4 type=dresser
+C 30 7 type=chest
+f 32 4 type=table
+f 32 5 type=chair
+H 4 7 type=bed
+f 5 2 type=dresser
+C 6 2 type=chest
+f 6 3 type=table
+f 5 3 type=chair
+f 6 4 type=chair
+i 5 7 type=fireplace
+H 46 3 type=bed
+f 46 6 type=wardrobe
+C 42 2 type=chest
+f 43 4 type=table
+f 43 5 type=chair
+f 43 3 type=chair
+i 46 4 type=fireplace
+i 3 18 type=fireplace
+c 7 18 type=barrel
+c 3 13 type=barrel
+f 6 16 type=table
+f 5 16 type=chair
+f 6 17 type=chair
+c 3 17 type=crate
+f 46 13 type=bookshelf
+f 44 18 type=bookshelf
+f 41 18 type=bookshelf
+f 42 13 type=bookshelf
+f 46 15 type=bookshelf
+f 45 18 type=bookshelf
+f 44 13 type=bookshelf
+f 43 18 type=bookshelf
+f 44 14 type=table
+f 43 14 type=chair
+f 44 15 type=chair
+i 42 15 type=candelabra
+i 28 30 type=candelabra
+i 29 36 type=candelabra
+c 23 36 type=statue
+c 21 30 type=statue
+H 3 35 type=bed
+f 4 30 type=dresser
+C 7 30 type=chest
+f 6 34 type=table
+f 5 34 type=chair
+f 6 35 type=chair
+i 3 32 type=fireplace
+c 42 32 type=anvil
+i 42 30 type=fireplace
+c 46 30 type=barrel
+c 44 35 type=barrel
+c 46 34 type=crate
+c 46 31 type=crate
+f 17 45 type=table
+f 17 44 type=chair
+f 16 45 type=chair
+c 17 47 type=barrel
+c 19 42 type=barrel
+i 17 42 type=fireplace
+f 16 43 type=bench
+f 20 42 type=bench
+i 22 45 type=fireplace
+c 25 45 type=barrel
+c 22 44 type=barrel
+f 24 46 type=table
+f 24 45 type=chair
+f 23 46 type=chair
+c 22 46 type=crate
+c 27 47 type=crate
+c 28 47 type=crate
+c 27 45 type=crate
+c 29 42 type=crate
+c 29 45 type=barrel
+c 28 42 type=barrel
+c 27 46 type=barrel
+C 29 43 type=chest
+H 31 44 type=bed
+f 33 43 type=wardrobe
+C 31 47 type=chest
+f 32 46 type=table
+f 32 45 type=chair
+f 33 46 type=chair
+c 3 45 type=crate
+c 6 47 type=crate
+c 5 47 type=crate
+c 8 44 type=crate
+c 3 46 type=crate
+c 3 43 type=crate
+c 7 47 type=barrel
+c 3 47 type=barrel
+c 8 47 type=barrel
+c 4 47 type=barrel
+C 5 43 type=chest
+H 46 43 type=bed
+f 43 43 type=dresser
+C 41 46 type=chest
+f 44 45 type=table
+f 44 44 type=chair
+f 43 45 type=chair
+N 24 33 type=villager name="Priestess Ama" dialogue="The river spirit is restless." hook="mystery"
+N 24 44 type=villager name="Innkeep Rolf" dialogue="Bed's two coins. Stew's free if you hear me out." hook="social"
+N 12 3 type=guard name="Gatewarden" dialogue="Gates close at dusk."
+N 43 15 type=villager name="Archivist Pell" dialogue="The founding charter is missing from the stacks." hook="mystery"
+r 46 37 type=rat
+r 3 37 type=rat
+- 44 33 type=key hidden="yes" opens="archive" hook="mystery"
+end

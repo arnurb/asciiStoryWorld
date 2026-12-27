@@ -144,5 +144,43 @@ PY
 done
 [ $bad_seeds -eq 0 ] && ok "base re-rolls never leave trees/cacti on the wrong ground (12 seeds)" || bad "trees on wrong ground after re-roll ($bad_seeds seeds)"
 
+# generation tools
+printf 'clear 0 0 49 49 cover\nmaze 0 0 48 48 cell=3\n' > "$TMP/g1.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/g1.txt" --out "$TMP/g1.o" 2>/dev/null
+python3 - "$TMP/g1.o" <<'PY' && ok "maze has exactly one entrance on its border" || bad "maze entrance"
+import sys
+t = open(sys.argv[1]).read().split("\n")
+f = [r.ljust(50) for r in t[t.index("features:") + 1:t.index("features:") + 51]]
+border = [(x, 0) for x in range(49)] + [(x, 48) for x in range(49)] + [(0, y) for y in range(49)] + [(48, y) for y in range(49)]
+corners = {(0, 0), (0, 48), (48, 0), (48, 48)}
+opens = {p for p in border if f[p[1]][p[0]] != "#" and p not in corners}
+sys.exit(0 if len(opens) == 1 else 1)
+PY
+printf 'clear 0 0 49 49 cover\nfloorplan 2 2 30 20 walls=wood_wall room=4 furnish=storage\nfloorplan 2 24 30 46 walls=stone_wall room=3 furnish=auto\nspawn 40 40\n' > "$TMP/g2.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/g2.txt" --out "$TMP/g2.o" 2>/dev/null
+$BIN --region "$TMP/g2.o" --validate | grep -q " 0 unreachable entities" && ok "furnished floorplans keep every room reachable" || bad "floorplan connectivity"
+printf 'river 0 25 49 25 width=3 crossings=2\n' > "$TMP/g3.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/g3.txt" --out "$TMP/g3.o" 2>/dev/null
+[ "$(sed -n '/^features:/,/^entities:/p' "$TMP/g3.o" | tr -cd '=' | wc -c)" -ge 4 ] && ok "river lays bridges at crossings" || bad "river crossings"
+printf 'cave 0 0 49 49 seed=3\nspawn 25 25\nclear 25 25 25 25 feature\n' > "$TMP/g4.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/g4.txt" --out "$TMP/g4.o" 2>/dev/null
+$BIN --region "$TMP/g4.o" --walkmap 2>/dev/null | tr -cd '.' | wc -c > "$TMP/g4w"
+[ "$(cat "$TMP/g4w")" -gt 500 ] && ok "cave carves a sizeable open system" || bad "cave"
+printf 'clear 0 0 49 49 cover\nbuilding 10 10 16 15 walls=stone_wall\nbuilding 18 10 24 15 walls=stone_wall\n' > "$TMP/g5.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/g5.txt" --out "$TMP/g5.o" 2>/dev/null
+python3 - "$TMP/g5.o" <<'PY' && ok "building doors never face another wall" || bad "door orientation"
+import sys
+t = open(sys.argv[1]).read().split("\n")
+f = [r.ljust(50) for r in t[t.index("features:") + 1:t.index("features:") + 51]]
+for y in range(50):
+    for x in range(50):
+        if f[y][x] == "+":
+            outs = [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if f[y + dy][x + dx] not in "#_"]
+            for (ox, oy) in outs:
+                if f[oy][ox] == "#": sys.exit(1)
+            if f[y][x + 1] == " " and f[y][x + 2] == "#": sys.exit(1)
+            if f[y][x - 1] == " " and f[y][x - 2] == "#": sys.exit(1)
+PY
+
 [ $fail -eq 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
 exit $fail

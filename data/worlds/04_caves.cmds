@@ -1,0 +1,28 @@
+# Glowroot Caverns — a natural cave system with an underground lake,
+# mushroom groves, a crystal grotto and an abandoned mine.
+meta name Glowroot Caverns
+meta biome caves
+meta description Winding caverns around a black lake. Glowing mushrooms, crystals, and an old mine.
+cave 0 0 49 49 walls=rock_wall floor=stone fill=0.44 steps=5 seed=7
+blob 31 28 7 water jitter=0.3
+blob 31 28 5 deep_water jitter=0.3
+cover_noise 9 6 none:3 moss:2
+scatter mushrooms 0.08 on=moss
+scatter mushrooms 0.03 on=stone
+scatter stones 0.04 on=stone
+scatter gem 0.02 in=rect:2,2,18,18 max=6
+# an abandoned mine dug into the south wall: built first, then the tunnels
+building 3 38 16 47 walls=wood_wall floor=floor door=none windows=0
+path 10,49 10,47 type=none width=1 clear
+path 9,38 12,33 18,30 24,28 type=none width=2 clear wobble=1
+terrain 10 47 door_open
+terrain 9 38 door_open
+scatter crate 0.12 in=rect:4,39,15,46 spacing=1 max=6
+place torch 5 40
+place torch 14 45
+place pickaxe 8 44 hook=explore
+place note 6 45 text="Foreman's log: 'We broke into a hollow. The men hear singing from the lake.'" hook=mystery
+place sign 12 37 text="DANGER: DEEP WATER"
+place fishing_rod 24 33 hook=fishing
+populate 3
+spawn 10 48

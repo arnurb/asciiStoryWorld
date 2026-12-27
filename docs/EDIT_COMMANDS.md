@@ -46,6 +46,38 @@ Scripts never stop on the first error: each failing line is reported
 (`EditScriptReport`: executed / failed / first error with line number), so a
 director can be told exactly which tool calls failed and why.
 
+## Generation tools (intention level)
+
+Built on the primitives above (`src/world/gen_tools.c`); all respect the
+placement rules, are deterministic (seed defaults to a hash of the command
+text; `seed=N` overrides) and are available in the editor's **Tools** panel
+(`T`), which shows the command for every use.
+
+| Command | Effect |
+|---|---|
+| `field <name> <scale> [octaves=3] [seed=N]` | compute a named Perlin field in [0,1] for later `bands` / `scatter field=` |
+| `bands <field> <th>:<terrain\|keep> ... [in=] [on=]` | assign terrain by field value (band i covers values ≤ th) |
+| `scatter <terrain\|entity> <prob> [in=] [on=] [field=] [spacing=N] [max=N]` | masked scatter; entities too (`scatter deer 0.02 on=grass max=4`) |
+| `river <x0> <y0> <x1> <y1> [width=3] [wobble=4] [kind=water\|deep_water\|lava] [bank=sand\|none] [bank_width=1] [crossings=0]` | meandering river; `crossings` lays bridges that span to land |
+| `path <x,y> <x,y> ... [type=dirt\|none] [width=1] [wobble=0] [clear] [wear]` | waypoint path; `clear` cuts features, `wear` removes cover |
+| `exits <nsew> [from=x,y] [type=dirt] [width=2] [wobble=2]` | trails from a hub to map edges |
+| `blob <cx> <cy> <r> <terrain> [jitter=0.3]` | ragged disk |
+| `ring <cx> <cy> <r> <terrain> [gaps=0]` | circle outline with gaps |
+| `frame <x0> <y0> <x1> <y1> <terrain>` | rectangle outline |
+| `frame_region <x> <y> <terrain> [outer]` | outline of the contiguous area at (x,y) (inner edge, or the ring outside) |
+| `building <x0> <y0> <x1> <y1> [walls=] [floor=] [door=auto\|n\|s\|e\|w\|none] [locked] [windows=N] [furnish=preset]` | one-room building; `auto` door faces open ground / roads / the map centre, never a wall |
+| `floorplan <x0> <y0> <x1> <y1> [walls=] [floor=] [room=4] [door=auto] [furnish=auto]` | many-roomed building (recursive subdivision), interior doors, furnished |
+| `furnish <x0> <y0> <x1> <y1> <preset>` | presets: house tavern library smithy storage barracks throne kitchen shrine; never blocks a room |
+| `ruin <x0> <y0> <x1> <y1> [walls=] [floor=] [decay=0.4]` | broken walls, rubble, gaps |
+| `maze <x0> <y0> <x1> <y1> [cell=3] [walls=] [floor=] [braid=0.05] [entrance=auto\|n\|s\|e\|w]` | labyrinth with one entrance placed as far from the central goal as possible |
+| `cave <x0> <y0> <x1> <y1> [walls=rock_wall] [floor=stone] [fill=0.45] [steps=4]` | cellular-automata caves, single connected system |
+
+Filters: `in=all|rect:x0,y0,x1,y1|disk:cx,cy,r`, `on=a|b` (tile has one of
+these terrains on any layer), `field=name>v|name<v|name:lo..hi`.
+
+Check a result: `build/asciigame --validate --region R.txt` (spawn,
+reachability, unreachable entities) or the **Validate** tool in the editor.
+
 ## Noise
 
 `noise 42 16 water:2 sand:1 grass:6 stone:2 octaves=3`

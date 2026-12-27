@@ -15,19 +15,44 @@ under *Proposed* until Programmer 1 confirms or overrules them.
 
 ## Principles
 
-_(none yet)_
+* **P1 Legible at a glance.** Every kind of thing should read differently from
+  its neighbours — walls vs floors, deep vs shallow water, rock vs cave floor.
+  (From: tile critiques; walls same value as floors.)
+* **P2 Places look made or grown, not generated.** Ruins look collapsed,
+  vegetation thickens naturally, materials vary slightly; avoid neat,
+  stamped repetition. (From: "ruins look too neat", grass sparse, tree colours,
+  slight hue variety, buildings similar and boring.)
+* **P3 Structures make physical sense.** Doors face somewhere you can walk
+  from; buildings don't stand in lakes; rooms connect. (From: door facing
+  the neighbouring wall.)
+* **P4 Challenge is real.** A labyrinth must make you work for its centre; an
+  obstacle must not be trivially bypassed. (From: labyrinth with a direct path.)
+* **P5 Terrain tells you what it is.** A canyon has cliffs, not brick walls;
+  farms have crops; snow looks like snow. (From: cliff and snow critiques.)
 
 ## Criteria
 
 | Id | Criterion | Principle | Check (auto / judge) |
 |---|---|---|---|
+| C1 | Spawn passable; every entity reachable unless deliberately locked | P3 | auto: `--validate` |
+| C2 | Every door has open, walkable ground on both sides and does not face a wall within 2 tiles | P3 | auto (test) + judge |
+| C3 | A maze/labyrinth goal is ≥ N steps from its single entrance; no bypass around it | P4 | auto (partially) |
+| C4 | Walls are visually distinct from the floor beside them | P1 | judge |
+| C5 | No structure overlaps water/lava/cliffs unless it is meant to (bridge, pier) | P3 | judge / auto later |
 
 ## Proposed (awaiting confirmation)
 
 | Date | Raised by | Principle inferred | Example region | Status |
 |---|---|---|---|---|
+| 2026-12-27 | judge | Avoid all-rectangle composition; vary footprints (P2) | castle, city | proposed |
+| 2026-12-27 | judge | Large flat areas need detail or purpose (P2) | castle courtyard, fields | proposed |
+| 2026-12-27 | judge | Placement must respect generated terrain (P3) — needs a find-spot tool | mountain hut in lake | proposed |
+| 2026-12-27 | judge | Settlements need set dressing (carts, stalls, lamps, wells) (P2) | city, village, harbor | proposed |
 
 ## Decision log
 
 | Date | Region | Verdict | Programmer 1's critique | Principle → criterion |
 |---|---|---|---|---|
+| 2026-12-27 | round 1, all | revise | ruins too neat; flowers one huge flower; grass too sparse; sand blobs; one water depth; trees one colour; buildings similar/boring; no crops; brick walls used as cliffs; snow tile poor | P1, P2, P5 → new tileset, generated tiles, variants, jitter, density |
+| 2026-12-27 | 01 crossroads | revise | door faces the wall of the next house | P3 → C2 |
+| 2026-12-27 | 08 labyrinth | revise | no complex path: walk straight to the entrance | P4 → C3 |

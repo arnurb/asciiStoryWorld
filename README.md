@@ -26,6 +26,7 @@ make test                    # headless tests
 | `B` / `C` / `F` / `E` (or the Show buttons) | show/hide the base, cover, feature and entity layers |
 | `R` (or the dashed-box icon) | rectangle select: drag a box, choose a brush (the "to"), right-click a palette tile to set "from" (or click the from button for any/none), then **Apply** (`A`) to swap from→to on that layer, or **Erase** (`Del`) with the eraser's layer toggles. `Esc` deselects |
 | `X` (or the eraser icon) | eraser; the toggles next to it choose which layers it clears (cover / feature / entity, any combination) |
+| `T` | **Tools** panel: field/bands, scatter, river, path, exits, blob, ring, frame, frame area, building, floorplan, ruin, maze, cave, furnish, validate — set parameters, then use the map gesture (drag a rectangle / line / circle, click points). Terrain parameters: click the value, then a palette tile |
 | `N` | noise panel with **Base / Cover / Feature** tabs (ground, then grass/snow/moss, then trees/cacti/boulders — each only where allowed) and a **Creatures** tab that spawns wildlife by trophic level from `spawns.def` |
 | `Ctrl+Z` / `Ctrl+S` | undo / save |
 | `:` or Enter | command line (same language as `docs/EDIT_COMMANDS.md`), e.g. `prop 24 24 name "Old Gardener"` |
@@ -39,6 +40,8 @@ make test                    # headless tests
 build/asciigame --dump-legend [--json]   # the shared symbol table (for LLM prompts)
 build/asciigame --print --region R.txt   # combined ASCII view of a region
 build/asciigame --walkmap --region R.txt # passability grid ('.' passable, '#' blocked)
+build/asciigame --validate --region R.txt # reachability / unreachable entities
+sh tools/build_worlds.sh                 # build data/worlds/*.cmds -> *.txt
 build/asciigame --apply CMDS.txt --region IN.txt --out OUT.txt   # run edit commands
 build/asciigame --screenshot out.bmp [--play] [--ascii] --region R.txt
 build/asciigame --check                  # validate the registry
@@ -46,5 +49,7 @@ build/asciigame --check                  # validate the registry
 
 ## Credits
 
-Tiles: *1-Bit Pack* by Kenney (www.kenney.nl), CC0 — `assets/LICENSE-kenney-1bit.txt`.
+Tiles (all CC0, by Kenney, www.kenney.nl): *Roguelike/RPG pack* and *Roguelike
+Caves & Dungeons* (terrain, buildings, furniture), *1-Bit Pack* (creatures,
+items). Extra tiles are generated from their textures by `tools/build_sheets.py`.
 Font: rendered from DejaVu Sans Mono (Bitstream Vera / DejaVu licence).

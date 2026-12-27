@@ -19,7 +19,9 @@ gen.bmp layout (col, row) — referenced from src/world/terrain.def:
   row 3  deep water(0) ice(1) gravel(2) tilled soil(3) carpet(4) bridge(5) sprouts(6) wheat(7)
   row 4  stone wall(0) broken stone wall(1) stone window(2) wood wall(3)
          broken wood wall(4) wood window(5) rubble(6)
-  row 5  tall grass(0), flower beds red(1) white(2) blue(3) yellow(4)
+  row 5  tall grass(0), flower beds red(1) white(2) blue(3) yellow(4),
+         rock wall(5) rock wall b(6) cliff(7)
+  row 6  cliff b(0)
 """
 import os
 import random
@@ -125,9 +127,12 @@ def rect(im, x0, y0, x1, y1, rgb):
 
 
 def wall(tex, cap_rgb):
+    """Wall block: darkened texture, lit top face, dark foot shadow — so walls
+    read clearly against floors of the same material."""
     w = tex.copy()
     rect(w, 0, 0, 15, 2, cap_rgb)               # lit top face
-    rect(w, 0, 3, 15, 3, tuple(int(c * 0.6) for c in cap_rgb))
+    rect(w, 0, 3, 15, 3, tuple(int(c * 0.55) for c in cap_rgb))
+    rect(w, 0, 15, 15, 15, (34, 30, 30))        # shadow at the foot
     return w
 
 
@@ -163,7 +168,7 @@ def rubble(stone_tex, seed):
 
 def main():
     rpg = repack(os.path.join(A, "src", "kenney_rpg.png"), os.path.join(A, "rpg.bmp"))
-    repack(os.path.join(A, "src", "kenney_caves.png"), os.path.join(A, "caves.bmp"))
+    caves = repack(os.path.join(A, "src", "kenney_caves.png"), os.path.join(A, "caves.bmp"))
 
     gen = Image.new("RGBA", (8 * T, 8 * T), (0, 0, 0, 0))
     put = lambda im, c, r: gen.paste(im, (c * T, r * T))
@@ -231,8 +236,8 @@ def main():
         rect(wheat, x - 1, 2, x + 1, 5, (230, 196, 90))
     put(wheat, 7, 3)
 
-    sw = wall(tint(brick, (0.78, 0.78, 0.82)), (196, 196, 204))
-    ww = wall(tint(plank, (0.72, 0.62, 0.55)), (176, 130, 86))
+    sw = wall(tint(brick, (0.52, 0.52, 0.58)), (186, 186, 196))
+    ww = wall(tint(plank, (0.5, 0.38, 0.32)), (160, 112, 72))
     put(sw, 0, 4)
     put(broken(sw, 51), 1, 4)
     put(window(sw), 2, 4)
@@ -240,6 +245,16 @@ def main():
     put(broken(ww, 53), 4, 4)
     put(window(ww), 5, 4)
     put(rubble(stone, 55), 6, 4)
+
+    # dark rock (cave walls) and sandstone cliffs, clearly darker than floors
+    rock = tint(cell(caves, 9, 1), (0.42, 0.42, 0.46))
+    rect(rock, 0, 0, 15, 1, (120, 120, 128))
+    put(rock, 5, 5)
+    put(tint(cell(caves, 10, 1), (0.38, 0.38, 0.42)), 6, 5)
+    cliff = tint(cell(caves, 9, 6), (0.7, 0.6, 0.52))
+    rect(cliff, 0, 0, 15, 1, (196, 150, 104))
+    put(cliff, 7, 5)
+    put(tint(cell(caves, 10, 6), (0.62, 0.52, 0.45)), 0, 6)
 
     save_keyed(gen, os.path.join(A, "gen.bmp"))
     gen.resize((gen.width * 4, gen.height * 4), Image.NEAREST).save(os.path.join(A, "src", "gen_preview.png"))

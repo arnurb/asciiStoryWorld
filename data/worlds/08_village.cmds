@@ -1,0 +1,44 @@
+# Barleywick — a farming village: fields of crops behind fences, an orchard,
+# a road of cottages (doors face the road), a barn, a well, a duck pond.
+meta name Barleywick
+meta biome farmland
+meta description A sleepy farming village. Barley fields, an orchard, a duck pond and gossip at the well.
+cover_noise 2 9 none:1 grass:9
+path 0,25 49,25 type=dirt width=2 wobble=1 wear
+path 24,0 24,49 type=dirt width=2 wobble=1 wear
+# fields
+clear 2 2 20 20 cover,feature
+rect 2 2 20 20 tilled_soil
+scatter crops 0.7 in=rect:3,3,19,10
+scatter crop_sprouts 0.7 in=rect:3,12,19,19
+frame 1 1 21 21 fence
+terrain 21 11 gate
+clear 30 30 47 47 cover,feature
+rect 30 30 47 47 tilled_soil
+scatter crops 0.6 in=rect:31,31,46,46
+frame 29 29 48 48 fence
+terrain 29 38 gate
+# orchard
+scatter tree 0.55 in=rect:30,2,47,20 spacing=1
+place villager 38 10 name="Orchardist Bea" dialogue="Pick what you like, the wasps get the rest." hook=garden
+# cottages along the road
+building 3 28 9 33 walls=wood_wall floor=floor door=auto windows=2 furnish=house
+building 11 28 17 33 walls=wood_wall floor=floor door=auto windows=2 furnish=house
+building 27 28 33 33 walls=wood_wall floor=floor door=auto windows=2 furnish=kitchen seed=4
+building 3 18 9 23 walls=wood_wall floor=floor door=auto windows=2 furnish=house
+building 27 17 33 22 walls=wood_wall floor=floor door=auto windows=2 furnish=house
+floorplan 3 36 18 46 walls=wood_wall floor=floor room=4 door=auto furnish=storage
+# well and pond
+blob 21 29 1 water jitter=0
+ring 21 29 2 fence gaps=1
+blob 15 44 0 water
+blob 42 27 3 water
+place duck 41 27
+place duck 43 28
+place villager 20 27 name="Widow Marl" dialogue="Did you hear? The miller's boy went into the woods and came back speaking strangely." hook=social
+place merchant 25 27 name="Peddler Fosk" dialogue="Seeds! Tools! Lucky charms!" wants=coins gives=seed hook=garden
+place statue 10 10 name="Scarecrow"
+place watering_can 5 15 hook=garden
+place seed 18 14 hook=garden
+place deer 45 15
+spawn 24 47

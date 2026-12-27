@@ -426,8 +426,9 @@ static bool is_pathlike(const Region *r, int x, int y)
 /* Score a door candidate at (x,y) facing outward (nx,ny); higher is better. */
 static float door_score(const Region *r, int x, int y, int nx, int ny, int x0, int y0, int x1, int y1)
 {
-    int ox = x + nx, oy = y + ny;
+    int ox = x + nx, oy = y + ny, ix = x - nx, iy = y - ny;
     if (!region_in_bounds(ox, oy)) return -1000;
+    if (region_in_bounds(ix, iy) && is_wallish(r->feature[iy][ix])) return -900; /* would open into an inner wall */
     float sc = 0;
     if (blocks_move(r, ox, oy) || is_wallish(r->feature[oy][ox])) sc -= 200;
     for (int k = 1; k <= 3; k++) { /* open space in front of the door */
@@ -512,12 +513,12 @@ EditResult gen_building(Region *r, int x0, int y0, int x1, int y1, int wall, int
     if (x1 - x0 < 2 || y1 - y0 < 2) return EDIT_ERR_BAD_ARG;
     uint32_t s = seed_init(seed);
     int dx = -1, dy = -1;
-    if (door != DOOR_NONE) choose_door(r, x0, y0, x1, y1, door, &s, &dx, &dy); /* score BEFORE building */
     clear_rect(r, x0, y0, x1, y1);
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
             if (region_in_bounds(x, y) && floor >= 0) edit_put(r, x, y, floor);
     gen_frame(r, x0, y0, x1, y1, wall);
+    if (door != DOOR_NONE) choose_door(r, x0, y0, x1, y1, door, &s, &dx, &dy); /* scores the outside + inside */
     if (dx >= 0) {
         r->feature[dy][dx] = TERRAIN_NONE;
         edit_put(r, dx, dy, locked ? TER_DOORLOCK : TER_DOOR);
@@ -563,7 +564,6 @@ int gen_floorplan(Region *r, int x0, int y0, int x1, int y1, int wall, int floor
     if (x1 - x0 < 4 || y1 - y0 < 4) return 0;
     uint32_t s = seed_init(seed);
     int odx = -1, ody = -1;
-    if (door != DOOR_NONE) choose_door(r, x0, y0, x1, y1, door, &s, &odx, &ody);
     clear_rect(r, x0, y0, x1, y1);
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
@@ -597,6 +597,7 @@ int gen_floorplan(Region *r, int x0, int y0, int x1, int y1, int wall, int floor
         r->feature[y][x] = TERRAIN_NONE;
         edit_put(r, x, y, frand(&s) < 0.5f ? TER_DOOROPEN : TER_DOOR);
     }
+    if (door != DOOR_NONE) choose_door(r, x0, y0, x1, y1, door, &s, &odx, &ody); /* after inner walls exist */
     if (odx >= 0) {
         r->feature[ody][odx] = TERRAIN_NONE;
         edit_put(r, odx, ody, TER_DOOR);
@@ -646,6 +647,45 @@ static bool free_tile(const Region *r, int x, int y)
            !(x == r->spawn_x && y == r->spawn_y);
 }
 
+/* Is the free floor inside the rectangle still one connected area? (Doors
+ * sit on the walls around it and their neighbours are kept free, so this
+ * keeps every door reachable from every other.) */
+static bool room_connected(const Region *r, int x0, int y0, int x1, int y1)
+{
+    static bool seen[REGION_H][REGION_W];
+    static int16_t q[REGION_W * REGION_H][2];
+    int total = 0, qh = 0, qt = 0;
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
+            seen[y][x] = false;
+            if (region_in_bounds(x, y) && region_passable(r, x, y)) {
+                if (!total) { q[qt][0] = (int16_t)x; q[qt][1] = (int16_t)y; qt++; seen[y][x] = true; }
+                total++;
+            }
+        }
+    while (qh < qt) {
+        int x = q[qh][0], y = q[qh][1];
+        qh++;
+        static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+        for (int i = 0; i < 4; i++) {
+            int nx = x + D[i][0], ny = y + D[i][1];
+            if (nx < x0 || ny < y0 || nx > x1 || ny > y1 || seen[ny][nx] || !region_passable(r, nx, ny)) continue;
+            seen[ny][nx] = true;
+            q[qt][0] = (int16_t)nx; q[qt][1] = (int16_t)ny; qt++;
+        }
+    }
+    return qt == total;
+}
+
+/* Place an entity unless doing so would cut the room in two. */
+static bool place_keep_open(Region *r, int type, int x, int y, const char *props, int x0, int y0, int x1, int y1)
+{
+    if (edit_place_entity(r, type, x, y, props) != EDIT_OK) return false;
+    if (!(ENTITY_DEFS[type].flags & E_BLOCKS) || room_connected(r, x0, y0, x1, y1)) return true;
+    edit_remove_entity_at(r, x, y);
+    return false;
+}
+
 /* Place `count` of entity type along walls (wall) or in the open middle. */
 static int put_items(Region *r, int x0, int y0, int x1, int y1, int type, int count, bool wall, uint32_t *s)
 {
@@ -663,7 +703,7 @@ static int put_items(Region *r, int x0, int y0, int x1, int y1, int type, int co
                 }
             if (crowded && (ENTITY_DEFS[type].flags & E_BLOCKS)) continue;
         }
-        if (edit_place_entity(r, type, x, y, NULL) == EDIT_OK) placed++;
+        if (place_keep_open(r, type, x, y, NULL, x0, y0, x1, y1)) placed++;
     }
     return placed;
 }
@@ -674,7 +714,7 @@ static void table_set(Region *r, int x0, int y0, int x1, int y1, uint32_t *s)
     for (int tries = 0; tries < 40; tries++) {
         int x = irand(s, x0 + 1, x1 - 1), y = irand(s, y0 + 1, y1 - 1);
         if (!free_tile(r, x, y) || against_wall(r, x, y)) continue;
-        edit_place_entity(r, ENT_TABLE, x, y, NULL);
+        if (!place_keep_open(r, ENT_TABLE, x, y, NULL, x0, y0, x1, y1)) continue;
         static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
         int chairs = 0, start = irand(s, 0, 3);
         for (int k = 0; k < 4 && chairs < 2; k++) {

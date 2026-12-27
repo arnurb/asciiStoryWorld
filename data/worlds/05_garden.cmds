@@ -1,0 +1,35 @@
+# The Queen's Garden — a formal palace garden: axial gravel walks, a fountain,
+# flower parterres, an orchard, a glasshouse, a hedge labyrinth and a pond.
+meta name The Queen's Garden
+meta biome garden
+meta description Manicured lawns around a fountain. Flower parterres, an orchard, a glasshouse and a little labyrinth.
+path 25,0 25,49 type=gravel width=3 wear
+path 0,24 49,24 type=gravel width=3 wear
+ring 25 24 4 cobblestone
+blob 25 24 3 water jitter=0
+place statue 25 24 name="Fountain nymph"
+# parterres (NE): flower beds framed by bushes
+rect 30 4 45 19 grass
+frame 30 4 45 19 bush
+scatter flowers 0.7 in=rect:31,5,44,18
+path 31,11 44,11 type=gravel width=1 wear clear
+path 37,5 37,18 type=gravel width=1 wear clear
+place bench 29 11
+# orchard (NW)
+scatter tree 0.6 in=rect:3,3,20,20 spacing=1
+place villager 12 12 name="Gardener Wen" dialogue="The pears are early this year.|Have you seen the hedge maze? I lost my shears in it." hook=garden
+place apple 8 15 hook=garden
+# glasshouse (SW)
+building 4 30 18 40 walls=wood_wall floor=tilled_soil door=n windows=8
+scatter crops 0.5 in=rect:5,31,17,39
+scatter crop_sprouts 0.3 in=rect:5,31,17,39
+# hedge labyrinth (SE) and pond
+maze 29 28 47 46 cell=3 walls=stone_wall floor=gravel braid=0.08 entrance=n
+place chest 38 37 contains="shears,gem" hook=mystery
+blob 18 45 3 water
+line 15 45 21 45 0 bridge
+place duck 17 44
+place duck 19 46
+scatter flowers 0.08 on=grass
+place sign 27 47 text="Her Majesty's Garden. Please keep to the paths."
+spawn 25 47
