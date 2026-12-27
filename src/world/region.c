@@ -56,7 +56,7 @@ int region_fix_tile(Region *r, int x, int y)
         r->cover[y][x] = TERRAIN_NONE;
         removed++;
     }
-    if (!terrain_feature_allowed(r->feature[y][x], region_surface(r, x, y))) {
+    if (!terrain_feature_allowed(r->feature[y][x], r->base[y][x], r->cover[y][x])) {
         r->feature[y][x] = TERRAIN_NONE;
         removed++;
     }

@@ -115,8 +115,10 @@ static inline int terrain_surface(int base, int cover) { return terrain_is_cover
 
 /* May a cover lie on this base? TERRAIN_NONE is allowed everywhere. */
 bool terrain_cover_allowed(int cover, int base);
-/* May a feature stand on this surface (base or cover id)? */
-bool terrain_feature_allowed(int feature, int surface);
+/* May a feature stand on this (base, cover) stack? Its allowed_on must list
+ * the base AND, if present, the cover — so a tree needs dirt underneath even
+ * when grass or moss lies on top, and never stands on moss over stone. */
+bool terrain_feature_allowed(int feature, int base, int cover);
 /* Human/LLM-readable list of what a cover/feature may sit on, e.g. "grass, dirt". */
 void terrain_allowed_str(int t, char *out, size_t cap);
 

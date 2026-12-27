@@ -57,10 +57,12 @@ bool terrain_cover_allowed(int cover, int base)
     return terrain_is_base(base) && (TERRAIN_DEFS[cover].allowed & (1u << base));
 }
 
-bool terrain_feature_allowed(int feature, int surface)
+bool terrain_feature_allowed(int feature, int base, int cover)
 {
     if (!terrain_is_feature(feature)) return true;
-    return surface >= 0 && surface < TER_COVER_END && (TERRAIN_DEFS[feature].allowed & (1u << surface));
+    unsigned m = TERRAIN_DEFS[feature].allowed;
+    if (!terrain_is_base(base) || !(m & (1u << base))) return false;
+    return !terrain_is_cover(cover) || (m & (1u << cover));
 }
 
 void terrain_allowed_str(int t, char *out, size_t cap)

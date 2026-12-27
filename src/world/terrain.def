@@ -18,8 +18,9 @@
  *   a > 0:  OPAQUE cover (flooring) — fills the tile with (r,g,b), then the sprite as-is.
  * FEATURE(ID, glyph, "id", "Name", sheet_col, sheet_row, r, g, b, a, allowed_on, flags, "description")
  *   Drawn as a sprite on top; a > 0 paints a fill colour first.
- *   allowed_on: COVER -> the BASES it may lie on; FEATURE -> the SURFACES
- *   (cover or bare base) it may stand on. Built from ON(DIRT) | ON(GRASS) ...
+ *   allowed_on: COVER -> the BASES it may lie on; FEATURE -> the base AND
+ *   cover (if any) it may stand on: both must be listed (a tree lists dirt,
+ *   grass and moss, so it grows on grassy or mossy DIRT, never mossy stone). Built from ON(DIRT) | ON(GRASS) ...
  *   or the shorthands in registry.c (ON_LAND_BASE, ON_LAND_SURFACE, ON_GROUND).
  *   Always enforced: nothing is placed where it isn't allowed, and when a
  *   lower layer changes, upper layers that no longer fit are removed.

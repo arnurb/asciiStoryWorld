@@ -36,7 +36,7 @@ static bool put(Region *r, int x, int y, int t)
         if (!terrain_cover_allowed(t, r->base[y][x])) return false;
         r->cover[y][x] = (uint8_t)t;
     } else {
-        if (!terrain_feature_allowed(t, region_surface(r, x, y))) return false;
+        if (!terrain_feature_allowed(t, r->base[y][x], r->cover[y][x])) return false;
         r->feature[y][x] = (uint8_t)t;
         return true;
     }
@@ -155,7 +155,7 @@ EditResult edit_flood_fill(Region *r, int x, int y, int terrain)
     int current = layer == LAYER_BASE ? b : layer == LAYER_COVER ? c : f;
     if (current == terrain) return EDIT_OK;
     if (layer == LAYER_COVER && !terrain_cover_allowed(terrain, b)) return EDIT_ERR_CONSTRAINT;
-    if (layer == LAYER_FEATURE && !terrain_feature_allowed(terrain, terrain_surface(b, c))) return EDIT_ERR_CONSTRAINT;
+    if (layer == LAYER_FEATURE && !terrain_feature_allowed(terrain, b, c)) return EDIT_ERR_CONSTRAINT;
 
     static bool seen[REGION_H][REGION_W];
     static int16_t stack[REGION_W * REGION_H][2];
@@ -197,6 +197,20 @@ void noise_params_default(NoiseParams *np, TerrainLayer layer)
     for (size_t i = 0; i < n; i++) np->bands[np->n_bands++] = def[i];
 }
 
+/* Feature noise fills each (base, cover) combination separately. */
+#define N_COVER_SLOTS (TER_COVER_END - TER_BASE_END + 1) /* every cover + "no cover" */
+#define N_STACK_GROUPS (TER_BASE_END * N_COVER_SLOTS)
+static int stack_group(int base, int cover)
+{
+    int slot = terrain_is_cover(cover) ? cover - TER_BASE_END : N_COVER_SLOTS - 1;
+    return base * N_COVER_SLOTS + slot;
+}
+static int group_cover(int g)
+{
+    int slot = g % N_COVER_SLOTS;
+    return slot == N_COVER_SLOTS - 1 ? TERRAIN_NONE : TER_BASE_END + slot;
+}
+
 static int cmp_float(const void *a, const void *b)
 {
     float x = *(const float *)a, y = *(const float *)b;
@@ -225,6 +239,7 @@ EditResult edit_noise(Region *r, TerrainLayer layer, const NoiseParams *np)
     /* group[y][x]: which kind of ground below the tile (-1 = not managed) */
     static float val[REGION_H][REGION_W];
     static int group[REGION_H][REGION_W];
+    _Static_assert(N_STACK_GROUPS < 4096, "group ids");
     for (int y = 0; y < REGION_H; y++)
         for (int x = 0; x < REGION_W; x++) {
             val[y][x] = perlin_fbm(&pn, (float)x / scale, (float)y / scale, oct, pers);
@@ -236,11 +251,12 @@ EditResult edit_noise(Region *r, TerrainLayer layer, const NoiseParams *np)
              * things (floors, walls, doors, bridges, tilled soil) are kept. */
             bool managed = cur == TERRAIN_NONE || (TERRAIN_DEFS[cur].flags & T_SCATTER);
             for (int i = 0; i < np->n_bands && !managed; i++) managed = np->bands[i].terrain == cur;
-            group[y][x] = !managed ? -1 : layer == LAYER_COVER ? r->base[y][x] : region_surface(r, x, y);
+            /* group = the ground below: base for cover; (base, cover) pair for features */
+            group[y][x] = !managed ? -1 : layer == LAYER_COVER ? r->base[y][x] : stack_group(r->base[y][x], r->cover[y][x]);
         }
 
     static float sorted[REGION_H * REGION_W];
-    int n_groups = layer == LAYER_BASE ? 1 : TER_COVER_END;
+    int n_groups = layer == LAYER_BASE ? 1 : layer == LAYER_COVER ? TER_BASE_END : N_STACK_GROUPS;
     for (int g = 0; g < n_groups; g++) {
         int band_t[NOISE_MAX_BANDS], nb = 0;
         float band_w[NOISE_MAX_BANDS], total = 0;
@@ -248,7 +264,7 @@ EditResult edit_noise(Region *r, TerrainLayer layer, const NoiseParams *np)
             int t = np->bands[i].terrain;
             if (np->bands[i].weight <= 0) continue;
             if (layer == LAYER_COVER && !terrain_cover_allowed(t, g)) continue;
-            if (layer == LAYER_FEATURE && !terrain_feature_allowed(t, g)) continue;
+            if (layer == LAYER_FEATURE && !terrain_feature_allowed(t, g / N_COVER_SLOTS, group_cover(g))) continue;
             band_t[nb] = t;
             band_w[nb] = np->bands[i].weight;
             total += band_w[nb];

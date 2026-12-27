@@ -128,5 +128,21 @@ sed -n '1p' "$TMP/rpp.txt" | grep -q '^]]]PP]]]]],' && sed -n '5p' "$TMP/rpp.txt
 printf 'replace 0 0 9 9 any none\n' > "$TMP/rp2.txt"
 $BIN --region "$TMP/rp.o" --apply "$TMP/rp2.txt" --out "$TMP/rp2.o" 2>"$TMP/rp2e.txt"; [ $? -eq 2 ] && ok "replace any->none rejected with guidance" || bad "replace any->none"
 
+# regression: re-rolling the base never leaves trees on stone (even via moss/snow cover)
+bad_seeds=0
+for sd in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  printf "noise 1 16 water:2 sand:1 dirt:7 stone:2\ncover_noise 5 12 none:2 grass:6 snow:1 gravel:1 moss:3\nfeature_noise 8 8 none:6 tall_grass:2 tree:3 pine:2 cactus:1\nnoise $sd 16 water:2 sand:1 dirt:7 stone:2\n" > "$TMP/rs.txt"
+  $BIN --region "$TMP/none.txt" --apply "$TMP/rs.txt" --out "$TMP/rs.o" 2>/dev/null
+  python3 - "$TMP/rs.o" <<'PY' || bad_seeds=$((bad_seeds+1))
+import sys
+t = open(sys.argv[1]).read().split("\n")
+def g(n):
+    i = t.index(n + ":"); return [r.ljust(50) for r in t[i + 1:i + 51]]
+b, f = g("base"), g("features")
+sys.exit(1 if any(f[y][x] in "TPV" and b[y][x] != {"T": ".", "P": ".", "V": ":"}[f[y][x]] for y in range(50) for x in range(50)) else 0)
+PY
+done
+[ $bad_seeds -eq 0 ] && ok "base re-rolls never leave trees/cacti on the wrong ground (12 seeds)" || bad "trees on wrong ground after re-roll ($bad_seeds seeds)"
+
 [ $fail -eq 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
 exit $fail
