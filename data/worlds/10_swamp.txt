@@ -1,0 +1,174 @@
+REGION v1
+name: Mirefen
+biome: swamp
+description: Black water, rotting trees and boardwalks. Lights drift over the bog; a witch lives at its heart.
+spawn: 2 25
+base:
+....~~~..~~~.~~~~~~~....~~~~...........~~~.......~
+.....~~...~~~~~~~~~~~~~...~~.......~...~.~~......~
+.....~......~~~~~~~~~~.........~~~~~~~~~~~~.......
+..........~~~~~~~~~~~........~~~~~~~~~~~~~~.......
+.........~~~~~~~~~~~.......~~~~~~~~~~~~~~~~.......
+.........~~~~~~~~~~~~......~~~~~~~~~~~~~~~...~....
+.........~~~~~~~~~~~..~....~~~~~~~~~~~~~~~~.......
+.........~~~~~~~~~~~~~~....~~~~~~~~~~~~~~~~~~.....
+.........~~~~~~~~~~~~~~~...~~~~~~~~~~~0..~~~~~~~..
+...~.....~~..~~~~~~~~~~~~~~~~~~~~~~~00000..~~~~~~~
+..~~~..........~~~~~~~~~~~~~~~~~~~~0000000.~~~~~~~
+..~~.~~.........~~~~~~~~~~~~~~~~~~~0000000.~~~~~~~
+..~~.............~~~~~~~~~~~~~~~~~000000000~~~~~~~
+..~~~.............~~~~~~~~~~~~~~~~~0000000.~~~~~~~
+~~~~~~~..........~~~~~~~~~~~~~~~~~~0000000~~~~~~~~
+~~~~~~~...........~~~~~~~.~~.~~~~~~~00000..~~~~~~~
+~~~~~~............~~~~~~~~~~~~~~~~~~~~0...~~~~~~~~
+.....~............~~~~~~.....~~~~~~~~~~~..~~~~~~~~
+..................~~~~~~.....~~~~~~~~~~~..~~~~~~~~
+~~~~..............~~~~~~....~~~~~~~~~~~~.~~~~~~~~~
+~~~~~~....~.......~~~~~~...~~~~~~~~~~~~..~~~~..~~~
+.~~~~~............~~~~.....~~~~~~~~~~~~~~~~.~~~~~~
+~~~~~.~~~~~~~~~.~~~~~.......~~~~~~~.~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~.......~~~~~~~..~~~~~~~~~~~~.
+~~~~~~~~~~~~~~~~~~~..........~~~~.~~~~~~~~~~~~~...
+~~~~~~~~~~~~~~~~~~~.........~~~~...~~~~~~~~~......
+~~~~~~~~~~~~~~~~~~~.........~~~~..~~~~~~~~~~~~....
+~~~~~~~~~~~~~~~~.............~~~~~~~~~~~~~~~~~~...
+~~...~~.~~~~~~...............~~~~~~~~~~~~~..~.~...
+~~.......~~~~~...............~~.......~~~~..~~~...
+~~.......~~~~............................~..~~~...
+~~.......~~~~..................~..~.....~~...~....
+.........~~~...................~..~~~~~.~~~..~~...
+.....~..............~~...........~~~~~~~~~~~~~~...
+..~~~~.......~~~~~~~~~~~.........~~~~~~~~~~~~~~.~~
+.~~~~~~......~~~~~~~~~~~~~.......~~~~~~~~~~~..~~~~
+..~~~~~......~~~~~~~~~~~~~~......~~~~~~~~~~~~.~~~~
+..~~~~~......~~~~~~~...~~~........~~~~~~~~..~...~~
+..~~~~~~.~~~......~.....~~........~~~~~..~..~...~~
+.~~~~~~~~~~~~...........~.~.......~~~~~~~~....~~~~
+~~~~~~~~~~~~~~...................~~~~~~~~~..~.~~~~
+~.~~~~~~~~~~............~.~.......~~~~~~~~~.....~~
+~.~~~~~~~~~~..........~~~~~~~.~....~~~~~~~~~....~~
+...~~~~~~~~~..........~~~~~~~~~~......~~~~~......~
+....~~~~~~~...........~~~~~~~~~~~~....~~~~~.......
+...~~~~~~~~.............~~~~~~~~~.....~~~~~.......
+....~~~~~.~~...........~~~~~~~~~~~.....~~~~~......
+~...~~~~~.~~......~~~~~~~~~~~~~~.......~~~~~~~~...
+~~........~~......~~~~~~~.~~~~~~.......~~~~~~~~...
+~...........~~...~~~~~~~~~~..~~~.....~~~~~~~~~~~~.
+cover:
+, MM   MM   M       ,M M    M  MM MMM,M   ,MM  ,
+,MM M   ,M             M    M MM, M MMM ,  MM,MM
+ , MM ,M ,,           M,MM M MM            ,M M,MM
+MMM   MMMM           MM  MMMM               M,M,M
+M,MM    M           M, MM M                ,MM MM
+ MMMMMMMM            ,M,MMM               MMM  MM
+MM  M M M            M MM M                M M M M
+MM MMM MM              MMMM                   , MM
+    M MMM               M ,            M,       MM
+ MM    MM  M                          M M M
+M,   MM M   M                        M  M
+ M       M MMMMM                     M  MM
+ M  MMM MM   MMM                       M MM
+MM    MMMM MM  M                          M
+       MM,MMM M,M                       MM
+       M    MM M,M       M  M          MM,
+      M M  M M  MM                       M
+ ,MM  MM M MMMMMM,      MM,MM           M,
+ , M     MMM,M MMM       M,MM
+    MM,MM MM,MM,MM       MM,            M
+       M , M ,MMMM      M M             ,    MM
+      MMMM, M M,      MMMMM
+     M               M_____M
+                     M_____M       MM
+                   MMM_____MM    M             M
+                   MMM_____M    M             M  ,
+                   MMM_____M    MM            ,MMM
+                MM  M MMMMMMM                   MM
+              M      M,MM   M                  MM,
+  ,M M MM     MM MM,MMM ,MM M  ,MM   M    ,M   MMM
+   M MM,     MMMM MMMM MMMM,   M   M  , M MM    MM
+  M MM,MM     M M   MMMM, M,M,M  M M  MM  MMM ,M M
+,M   MMM     M, M M M M, MMMMM  M          ,    M
+   MM  M   ,MMM,M      MM MMM,                 MM
+M     M MMMM            M MMMMM
+        ,M ,M             MMM,M M           M
+M      M,M MM                MMMM            M
+       ,MMM         ,MM   MM   MMM         M M M
+,           , MM M MMM     M,MMMMM      M MM M M
+              MMM   MMM    M ,MMM,        M  M
+              M M M  MMMM ,M MM           MM M
+            M,,MMMM MM M M ,M  MM           M,MM
+ M          , MMMM M,        M  M M         ,M M
+MMM         M MM,MM,M           M   MM      ,MMM
+MMM         M MM,, M,M            MMM      M MMMM,
+ M          ,M  MM  MMM          M M ,     , M, M
+M,MM     M  ,MM  M  M             , MM,     M, MM
+ M       M  M , MM              MM MMMM        M M
+  ,,,  ,MM   ,,MMM       M      M M,             M
+ MM MMMMM MM  M ,                  MM
+features:
+Y                    Y      Y  Y   Y YY
+"                        Y            Y
+ Y     Y                 Y  Y              " Y  Y
+         Y           Y        =                Y
+  YY                Y        =                 Y Y
+                     " YY   =                 Y Y
+                           =
+   Y                       =
+                          "            Y"
+                         =          ###R##
+ Y           Y          =          #     #Y
+             Y Y        =          #     #
+     Y      Y           =          R      Y
+      Y Y  Y            =          #     #
+                        =          #     R
+                        =            # #R
+         Y              =              Y Y
+       Y      Y  Y                       Y
+Y      Y     Y             Y
+          Y "   Y          "
+              Y        =  Y             "
+                                           Y
+                      WWWWW
+                      W   W        Y
+               ====   W   W
+=             =       W   W ==   YY
+ ==============       WW+WW   =
+                               ===             Y
+   Y                              ==       Y
+     Y Y           "Y   YY           Y  ==  ===
+        Y     Y       Y         Y     YY   Y   Y
+     Y                YY         Y Y      Y
+               Y       " Y   Y             Y
+ Y         "             Y
+                      =  YY
+         Y            =   Y
+        "             =         Y
+            Y       "Y        Y
+                            " Y         Y     Y
+                                           Y
+                  Y       YY    Y          Y
+                                             Y
+               Y                Y           "  Y
+                   "
+Y  Y       YY   " Y "                          Y
+             Y                             "  YY
+                     Y            "   "
+              "  Y                   Y
+    Y  "     ""          Y         " Y
+           Y
+entities:
+n 18 8 type=snake behavior="lurk" hook="threat"
+G 38 12 type=grave text="The bog keeps what it takes." hook="mystery"
+s 14 14 type=slime behavior="ooze" hook="threat"
+C 36 14 type=chest contains="potion,note" locked="yes" hook="mystery"
+g 28 16 type=ghost name="Will-o'-wisp" behavior="lure" hook="mystery"
+s 40 22 type=slime behavior="ooze" hook="threat"
+F 23 23 type=campfire name="Cauldron"
+N 24 24 type=elder name="Mother Sallow" dialogue="Lost, are we?|Bring me a slime's heart and a moonbloom, and I'll brew your way home." wants="potion" gives="key" hook="social"
+u 10 30 type=duck behavior="swim"
+u 35 35 type=duck behavior="swim"
+g 12 36 type=ghost name="Will-o'-wisp" behavior="lure" hook="mystery"
+- 8 40 type=key hidden="yes" opens="chest@36,14" hook="mystery"
+s 30 40 type=slime behavior="ooze" hook="threat"
+o 44 44 type=flower name="Moonbloom" hook="garden"
+end

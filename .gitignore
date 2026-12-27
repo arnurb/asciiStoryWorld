@@ -4,3 +4,4 @@ build/
 *.d
 /saves/
 .claude/settings.local.json
+__pycache__/

@@ -1,0 +1,182 @@
+REGION v1
+name: Highgate
+biome: town
+description: A walled market town. Guards at the gates, gossip in the square, a house nobody enters.
+spawn: 25 43
+base:
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+cover:
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,   ,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,   ,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,                                          ,,,,
+,,,,       QQQ          QQQ         QQQ       ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,, QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ ,,,,
+,,,, QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ ,,,,
+,,,, QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ ,,,,
+,,,,  ________          QQQ         QQQ_____  ,,,,
+,,,,  ________          QQQ         QQQ_____  ,,,,
+,,    ________          QQQ         QQQ_____  ,,
+,,,,  ________     QQQQQQQQQQQQQ    QQQ_____  ,,,,
+,,,,  ________     QQQQQQQQQQQQQ    QQQ_____  ,,,,
+,,,,  ________     QQQQQQQQQQQQQ    QQQ_____  ,,,,
+,,,,  ________     QQQQQQQQQQQQQ    QQQ_____  ,,,,
+,,,,       QQQ     QQQQQQQQQQQQQ    QQQ       ,,,,
+,,,, QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ ,,,,
+,,,, QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ ,,,,
+,,,, QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ ,,,,
+,,,,  ________QQQQQQQQQQQQQ_________QQQ_____  ,,,,
+,,,,  ________QQQQQQQQQQQQQ_________QQQ_____  ,,,,
+,,,,  ________QQQQQQQQQQQQQ_________QQQ_____  ,,,,
+,,,,  ________QQQQQQQQQQQQQ_________QQQ_____  ,,,,
+,,,,  ________QQQQQQQQQQQQQ_________QQQ_____  ,,,,
+,,,,  ________QQQQQQQ   QQQ_________QQQ_____  ,,,,
+,,,,  ________QQQQQQQ   QQQ_________QQQ_____  ,,,,
+,,,,       QQQ          QQQ_________QQQ       ,,,,
+,,,, QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ ,,,,
+,,,, QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ ,,,,
+,,,, QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,  ________________  QQQ________ QQQ_____  ,,,,
+,,,,                                          ,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+features:
+
+
+
+
+    #####################[####################
+    #                                        #
+    # WWWWWWWWWWWWWWWW     WWWWWWWW    WWWWW #
+    # W      WW      W     W      W    W   W #
+    # W      WW      W     W      W    W   W #
+    # W      WW      W     W      W    W   W #
+    # W      WW      W     W      W    W   W #
+    # W      WW      W     W      W    W   W #
+    # WWW+WWWWWWW+WWWW     WWW+WWWW    WW+WW #
+    #                                        #
+    #                                        #
+    #                                        #
+    # WWWWWWWW                         WWWWW #
+    # W      W                         W   W #
+    # W      W                         W   W #
+    # W      W                         W   W #
+    # W      W                         W   W #
+    # W      W                         W   W #
+    # WWW+WWWW                         WW+WW #
+    #                                        #
+    #                                        #
+    #                                        #
+    #                                        #
+    # WWW+WWWW###D###      WWWW+WWWW   WW+WW #
+    # W      W#     #      W       W   W   W #
+    # W      W#     #      W       W   W   W #
+    # W      W#     #      W       W   W   W #
+    # W      W#     #      W       W   W   W #
+    # W      W#     #      W       W   W   W #
+    # WWWWWWWW#######      W       W   WWWWW #
+    #                      WWWWWWWWW         #
+    #                                        #
+    #                                        #
+    #                                        #
+    # WWW+WWWWWWW+WWWW     WWW+WWWW    WW+WW #
+    # W      WW      W     W      W    W   W #
+    # W      WW      W     W      W    W   W #
+    # W      WW      W     W      W    W   W #
+    # W      WW      W     W      W    W   W #
+    # W      WW      W     W      W    W   W #
+    # WWWWWWWWWWWWWWWW     WWWWWWWW    WWWWW #
+    #####################[####################
+
+
+
+
+entities:
+N 26 5 type=guard name="Gate Guard" dialogue="State your business.|Curfew at dusk. The north gate locks." hook="social"
+H 15 7 type=bed
+N 8 8 type=villager name="Nell" dialogue="Nice day.|Don't go near the clockmaker's.|The tavern has the best stew." hook="social"
+N 41 8 type=villager name="Joss" dialogue="Nice day.|Don't go near the clockmaker's.|The tavern has the best stew." hook="social"
+H 40 17 type=bed
+N 21 22 type=merchant name="Grocer Pim" dialogue="Apples! Fresh apples!" wants="coins" hook="social"
+N 29 22 type=merchant name="Smith Hal" dialogue="Blades sharpened, tools mended." wants="coins" hook="social"
+S 25 25 type=sign text="Notice board: 'Missing: the clockmaker. Reward.' 'Rats in the cellars.' 'Lost key, ask at the tavern.'" hook="mystery"
+N 21 28 type=merchant name="Herbalist Ivy" dialogue="Bring me flowers and I'll brew you something." wants="flower" hook="social"
+N 8 29 type=villager name="Quin" dialogue="Nice day.|Don't go near the clockmaker's.|The tavern has the best stew." hook="social"
+N 31 30 type=villager name="Barkeep Lou" dialogue="Room's two coins.|Lost key? Fenwick dropped one down the well." hook="social"
+? 16 31 type=note text="Clockmaker's diary: 'They are coming up through the floor.'" hook="mystery"
+C 19 32 type=chest contains="gem,note" locked="yes" hook="mystery"
+H 29 33 type=bed
+H 33 33 type=bed
+H 15 39 type=bed
+N 16 40 type=villager name="Bea" dialogue="Nice day.|Don't go near the clockmaker's.|The tavern has the best stew." hook="social"
+r 44 40 type=rat behavior="skitter" hook="threat"
+r 43 42 type=rat behavior="skitter" hook="threat"
+- 42 43 type=key opens="17,27" hidden="yes" hook="mystery"
+N 26 44 type=guard name="Gate Guard" dialogue="State your business.|Curfew at dusk. The north gate locks." hook="social"
+r 41 44 type=rat behavior="skitter" hook="threat"
+end

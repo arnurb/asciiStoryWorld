@@ -1,0 +1,177 @@
+REGION v1
+name: The Sunken Labyrinth
+biome: ruins
+description: Moss-eaten corridors spiral toward a sealed chamber. Something whispers at its heart.
+spawn: 26 47
+base:
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000
+cover:
+''   M' M  MM MM '' M  '   ''  ' MM       '   M  M
+   M     MM ' '   '  M     MMM  MM'  MM M MMM  M
+  M    MM M    ' MM MM  'MM  M'M M  M M 'MMM'M 'MM
+M' 'M  '     ' 'M     M'''     MMMMMMM'    '   'MM
+M M '  'MM  M M' M      'MM '      M  'M M    M  '
+M ' '   M M      'M'  MM'MM   MMMM  M M'M   M'MM
+'   '''   MM   MM' MM M M      'M  '  'M M M M MMM
+  M ' M       M    M  MM' M   MM  'M' MM     '   M
+  M MMM    M M MM   'M ' M 'MMM'M    '   M' ' '
+M M' M MM ' M M'' M'MMM'M'' M MM   M MMM'  '     '
+M  MMM  MM  M MMM'M' M 'M M M  M'M  '  M '  M''  M
+' M  'MM' MM' M M M '  '  MM ' M' M   '     'M
+M M''    MM     '' MMM'  MM M ''M MMM       M   'M
+ MM   MM  M''   '  M   ' M   M      'M'MMMM      '
+ M  M M  M  '   ' M M   M  M M 'M  M   'M  M 'M  M
+    M   MM      M  '   M' M   '   MMM M  'M'M M 'M
+    M M MM M MMM M  'M''  MM  MM   MM'  MM'MMM'M M
+M'MM'   MM  '   M    MM  MM 'MM  MMMM  M    'M M '
+'' '  M       ' M ' M MM' M M MM    MMM 'M
+ M   M MM'  ' M MM   M' '  MM'   'M  ''       M MM
+M     '  M M M MM ' QQQQQQQQQ' '           M M ' M
+M  M  M '   MMM M' MQQQQQQQQQMM'M   '''     'M '
+   M' M ' 'M MM  'M'QQQQQQQQQM       '' M'  M'  M
+ M      M MMM' '  ' QQQQQQQQQ ''M M     MMM'   ''
+   MMM   MMM M MM   QQQQQQQQQ MMM MMM''   'M 'MMM'
+M ' 'MMMM M' 'MM'M MQQQQQQQQQ  M'M   M  M'M  M '
+  '' '   MM' M M  ' QQQQQQQQQ M '     M'  ' M 'MM
+ M   '     M    M'M QQQQQQQQQ 'MM M'M' MM' ' 'M'
+MM  M  M M  'M''M 'MQQQQQQQQQ  M 'M      M  M M
+M  MM     M '' M  MM M MM M    MM'    M  M'  MM MM
+M' MMM    ' M MM'      M M        MMMMM MM '' M  M
+   '   M  M  MM'M    M 'M 'MM     MM M' ' MMM
+ 'M  M'M      M' 'M   'M   M M M 'MM   '     MMMM'
+     MM MM   M ''M 'M  M  M'MM       'MM '  '    M
+'MM ' M'  '  M M M' M    MM   ' 'MM M     ''MM''
+   M   M'M M'MM' MM  'MM ' ''M  ' MM  '  M
+''MMMMMM''M' M'M      M MMM    M '' M'M 'M     MMM
+  '        M     MM   M MMM '         'MM   ' MM M
+   M M M M '''M'MM   ' MM M   M' MM     M 'M'   'M
+' M   '''  '    'MMMMM MMM'M'MM    ' M M      'M'
+ 'MM M MM     M    'M '  M M     'M   M  ' ' M
+ 'MMMMMM  M  ' ''  'M     M'MM''  M M  M ' MMM M M
+M      M  M  MM  M    MM   ''     M' M M M '''  M
+   'M'M M'  M'M   M  M' M  '  M M M   MM ''   M MM
+'' 'MM   M  MM'M'     M M '  M M M    '  ' M   M M
+M M   M           '   '  M        MM    M'   M M'M
+ 'M  M M M '   M' MM  'M M'  '     '  'M M ''M '
+          ' '   ' M'  'M   'MM  M MMM M'M'
+M  ' ' ' MM'  M  '    M M   MM' M M M   MMM M 'M
+ ' M  M M M  M    ''' 'MM  'M  M  MM  '     M M '
+features:
+
+ #################################################
+ #     #              #                 #        #
+ #     #              #                 #        #
+ ####  ####  ####  ##R#  #R####R###  #  #  #######
+ #  #     #     #        #     #     #  R  #     #
+ #        #     #  #     #     #                 #
+ #  ####  #######  #  R# #  #  #  ###R  #  #  #  #
+ #     R        #  #        R  #  #     #     #  #
+ #     #        #  #        #  #  #           #  #
+ #  #  ## # ##  #  #######  # ##  #  ##########  #
+ #  #  #        #        #  #     #  #           #
+ #  R  #        #        #  #     #  #           #
+ #  ####  # #####  R######  R  ####  R###  ####  #
+ #        #     #     #     #        #     #     #
+ #        #     #           #  #           #     #
+ #  #######  #  #  #  #  ####  #  ####  ####R### #
+ #           #  #  #     #  #  #  #              #
+ #           #  R  #     #  #  #  #              #
+ #  #  R######  #  #######  #  #  ####  #######  #
+ #  #  #        #   ####D####  #     #  #        #
+ #  #  #        #   #       #  #     #  #        #
+ #  R  #  #  ####  ##       #  ####  ####  ## #  #
+ #  #  #  #  #     ##       #  #  #     #  #  #  #
+ #  #  #  #  #     ##       #  #  R     #  #  #  #
+ #  ####  ####  #####       #  R  ####  #  #  R  #
+ #     #           ##       #  #     #     #     #
+ #     #           ##       #  #     #     #  #  #
+ ## #  #################D#####R#  #  #######  #  #
+ #     #              #     #     #  #           #
+ #                          #     #              #
+ #  ## #  ##########  #  #  ## #R##  #  ##R#######
+ #  #     #        #  #  #  #     #        #     #
+ #  #     #           #  #  #     #        #     #
+ #  #  ####  ####  #  ####  #  #  #######  #  #  #
+ #     #     #           #     #     #  #  #  #  #
+ #           #     #     #     #     #        #  #
+ ###R###  ##R#  #  ## #  #########R  #  #  #  ####
+ #     #  #  #  #  #     R           #     #     #
+ #     #  #  #  #  #     #        #        R     #
+ #  #  #  #  #  ####  ####  ####  #  #  #######  #
+ #  #  #  R  #  #     #     R        #        #  #
+ #  #  #  R  #  #     #     #        #        #  #
+ #  #R #  #  #  #  ##### #  ###R########## #  #  #
+ #  #     R  #  #        #     #  #     #     #  #
+ #        #  #  #        #     R  #     #     #  #
+ #  #  ####  R  #######  ####  #  #  #  #  ####  #
+ #           #                       #           #
+ #           #                 #     #           #
+ #####################     #######################
+entities:
+? 2 2 type=note text="I mapped the west half. The sun key lies where the maze begins and ends." hook="mystery"
+- 47 2 type=key opens="24,28" name="Moon key" hook="mystery"
+b 40 4 type=bat behavior="roost" hook="threat"
+b 44 5 type=bat behavior="roost" hook="threat"
+G 40 10 type=grave text="Unnamed. Moss fills the letters." hook="mystery"
+G 15 15 type=grave text="Unnamed. Moss fills the letters." hook="mystery"
+! 37 19 type=potion hook="explore"
+r 12 22 type=rat behavior="skitter" hook="threat"
+g 23 23 type=ghost name="The Whisper" dialogue="...lost... both halves..." behavior="drift" hook="mystery"
+A 24 24 type=altar text="Two keyholes, worn smooth. A voice: 'Bring what was divided.'" hook="mystery"
+C 26 26 type=chest contains="gem,gem,potion" locked="yes" hook="explore"
+b 8 30 type=bat behavior="roost" hook="threat"
+G 30 35 type=grave text="Unnamed. Moss fills the letters." hook="mystery"
+G 10 40 type=grave text="Unnamed. Moss fills the letters." hook="mystery"
+r 33 41 type=rat behavior="skitter" hook="threat"
+- 2 47 type=key opens="24,20" name="Sun key" hook="mystery"
+? 47 47 type=note text="Moon key: north-east. Mind the bats." hook="mystery"
+end
