@@ -1,0 +1,34 @@
+/*
+ * spawns.def — AUTHORITATIVE creature spawn rules (ecology).
+ *
+ * SPAWN(ENTITY, level, radius, "requires", "on", chance, spacing, max)
+ *
+ *   level    trophic level. All level-1 rules (producers' grazers, foragers)
+ *            run first, then level 2 (predators of level 1), then level 3 ...
+ *            so a predator's prey has already had its chance to appear.
+ *   radius   neighbourhood half-size in tiles: requirements are counted in
+ *            the (2*radius+1)^2 square around the candidate tile.
+ *   requires space-separated conditions, all must hold:
+ *              name|name...>=N   at least N matching things in the square
+ *              name|name...<=N   at most N (e.g. "lava<=0", "wolf<=0")
+ *            A name is a terrain id (counted if ANY layer of a tile has it)
+ *            or a creature/entity type id (counted from creatures already
+ *            spawned or placed). '|' sums several names.
+ *   on       terrain ids the creature may stand on ('|'-separated; matches
+ *            any layer of the tile). The tile must also be passable and free.
+ *   chance   probability per eligible tile visited (tiles are visited in a
+ *            seeded random order).
+ *   spacing  minimum distance (tiles, square) to another of the same type.
+ *   max      maximum of this type per region.
+ *
+ * Names are validated at startup (`make check`). Exported in the legend.
+ */
+/*     entity  lvl  r   requires                                              on                                     chance  spacing max */
+SPAWN(DEER,   1,   6,  "grass|tall_grass>=14 tree|pine|bush>=3 water>=1",     "grass|tall_grass|dirt|moss",          0.04f,  4,      6)
+SPAWN(DUCK,   1,   3,  "water>=6 grass|sand|dirt>=3",                         "sand|grass|dirt",                     0.05f,  3,      6)
+SPAWN(RAT,    1,   5,  "floor|stone_wall|wood_wall>=4",                       "dirt|floor|gravel|grass",             0.05f,  4,      4)
+SPAWN(BAT,    1,   5,  "stone>=12 boulder|dead_tree>=2",                      "stone|gravel|moss",                   0.04f,  5,      4)
+SPAWN(SLIME,  1,   4,  "moss>=6 water>=1",                                    "moss|stone|dirt",                     0.04f,  5,      3)
+SPAWN(SNAKE,  2,   8,  "rat|duck|bat>=2 tall_grass|stones|boulder>=3",        "grass|tall_grass|sand|stone|dirt",    0.05f,  6,      3)
+SPAWN(WOLF,   2,   10, "deer>=2 tree|pine>=6",                                "grass|tall_grass|dirt|snow|moss",     0.05f,  8,      3)
+SPAWN(BEAR,   3,   12, "deer|wolf>=2 bush>=2 tree|pine>=10",                  "grass|tall_grass|dirt|moss",          0.04f,  12,     1)

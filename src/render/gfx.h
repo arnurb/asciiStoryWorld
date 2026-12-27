@@ -43,12 +43,15 @@ void gfx_outline(Gfx *g, int x, int y, int w, int h, SDL_Color c);
 
 /* Draw sheet cell (col,row) into a size x size square. alpha 0..255. */
 void gfx_sprite(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha);
+/* Same, with a black outline (1 source pixel wide) so it reads on any background. */
+void gfx_sprite_outlined(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha);
 SDL_Color gfx_sprite_color(const Gfx *g, int col, int row);
 
 /* Bitmap font. Glyph cell is FONT_W x FONT_H at scale 1. */
 #define FONT_W 10
 #define FONT_H 20
 void gfx_glyph(Gfx *g, char c, int x, int y, int w, int h, SDL_Color col);
+void gfx_glyph_outlined(Gfx *g, char c, int x, int y, int w, int h, SDL_Color col);
 /* Draws text; returns width in pixels. Stops at '\n'. */
 int gfx_text(Gfx *g, int x, int y, const char *s, SDL_Color col);
 /* Word-wrapped text within max_w; returns height used. */

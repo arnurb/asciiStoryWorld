@@ -5,6 +5,7 @@
 
 #include "../core/props.h"
 #include "../core/util.h"
+#include "ecology.h"
 #include "region_edit.h"
 #include "registry.h"
 
@@ -151,6 +152,33 @@ bool edit_cmd_exec(Region *r, const char *line, char *err, size_t errcap)
         NoiseParams np;
         if (!parse_noise(&a, layer, &np, err, errcap)) return false;
         return result(edit_noise(r, layer, &np), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "populate") == 0) {
+        if (!want(&a, 2, "populate <seed> [density=F] [only=deer,wolf,...] [keep]", err, errcap)) return false;
+        PopulateParams pp;
+        populate_params_default(&pp);
+        char *end;
+        pp.seed = (uint32_t)strtoul(a.argv[1], &end, 10);
+        if (*end) return set_err(err, errcap, "populate: seed must be a non-negative integer");
+        for (int i = 2; i < a.argc; i++) {
+            char kv[ARG_CAP];
+            str_copy(kv, sizeof kv, a.argv[i]);
+            if (strcmp(kv, "keep") == 0) { pp.keep = true; continue; }
+            char *val = tok_split_kv(kv);
+            if (val && strcmp(kv, "density") == 0) { pp.density = strtof(val, NULL); continue; }
+            if (val && strcmp(kv, "only") == 0) {
+                pp.enabled = 0;
+                char *save = NULL;
+                for (char *n = str_tok(val, ",", &save); n; n = str_tok(NULL, ",", &save)) {
+                    int ri = ecology_rule_for(entity_from_id(n));
+                    if (ri < 0) return set_err(err, errcap, "populate: '%s' has no spawn rule", n);
+                    pp.enabled |= 1u << ri;
+                }
+                continue;
+            }
+            return set_err(err, errcap, "populate: unknown option '%s'", a.argv[i]);
+        }
+        return result(edit_populate(r, &pp, NULL), cmd, err, errcap);
     }
     if (strcmp(cmd, "place") == 0) {
         if (!want(&a, 4, "place <entity> <x> <y> [key=value ...]", err, errcap) || !ints(&a, 2, 2, v, err, errcap))

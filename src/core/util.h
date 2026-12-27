@@ -21,6 +21,9 @@ char *file_read_all(const char *path, size_t *out_len);
 /* Report a formatted error into err (may be NULL). Always returns false. */
 bool set_err(char *err, size_t errcap, const char *fmt, ...);
 
+/* Reentrant strtok (C11 has no strtok_r): splits s in place. */
+char *str_tok(char *s, const char *delim, char **save);
+
 /* True for a markdown code-fence line such as ``` or ```text. */
 bool is_md_fence(const char *line);
 

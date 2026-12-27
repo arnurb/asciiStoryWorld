@@ -31,6 +31,7 @@ bridge → water/lava. They are always enforced:
 | `noise <seed> <scale> <base>:<weight> ... [octaves=N] [persistence=P]` | repaint the **whole base layer** from fractal Perlin noise (see below) |
 | `cover_noise <seed> <scale> <cover\|none>:<weight> ... [octaves=N]` | scatter cover from noise, per base, respecting constraints |
 | `feature_noise <seed> <scale> <feature\|none>:<weight> ... [octaves=N]` | scatter features from noise, per surface, respecting constraints |
+| `populate <seed> [density=F] [only=deer,wolf,...] [keep]` | spawn creatures from the environment by trophic level (see below) |
 | `place <entity> <x> <y> [key=value ...]` | place entity (replaces occupant); `type=` picks a specific type; `place @ x y` moves spawn |
 | `remove <x> <y>` | remove entity at tile |
 | `erase <x> <y> <radius> [layers]` | clear layers in a square; `layers` = comma list of `cover`, `feature`, `entity`, or `all` (default) |
@@ -71,9 +72,31 @@ feature_noise 8 8 none:6 tall_grass:2 flowers:1 tree:3 cactus:1 stones:1 boulder
   features: per surface). Only bands allowed there compete and weights are
   shares *of that ground*: above, sand gets none:cactus:stones:boulder =
   6:1:1:1 wherever the sand is.
-* Only empty tiles and tiles holding a listed type are regenerated, so floors,
-  walls, doors and bridges survive a re-roll.
+* Empty tiles and tiles holding any *natural* type of that layer (flag
+  `T_SCATTER`) are regenerated — so a type left out of the bands disappears —
+  while built things (floors, tilled soil, walls, doors, bridges) survive.
 * Typical workflow: `noise` (ground) → `cover_noise` → `feature_noise`.
+
+## Creatures (`populate`)
+
+Spawn rules live in `src/world/spawns.def` (also in `--dump-legend`). Each
+rule gives a trophic level, a radius, requirements counted in the square
+around a candidate tile, the terrain the creature may stand on, a chance,
+a minimum spacing and a per-region maximum, e.g.
+
+```
+deer  L1 r6   grass|tall_grass>=14 tree|pine|bush>=3 water>=1
+wolf  L2 r10  deer>=2 tree|pine>=6
+bear  L3 r12  deer|wolf>=2 bush>=2 tree|pine>=10
+```
+
+* Levels run in order (all L1, then L2, ...), so predators only appear where
+  their prey already spawned. Requirements can name terrain (any layer) or
+  creatures; `|` sums names; `<=N` expresses avoidance (`lava<=0`).
+* `density` scales every chance; `only=` restricts to some creatures; by
+  default every rule-governed creature is removed first (re-roll), `keep`
+  adds to what's there. Creatures without rules, NPCs and items are untouched.
+* Deterministic for a seed. Editor: noise panel → Creatures tab.
 
 ## Example
 

@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "../core/util.h"
+#include "ecology.h"
 
 #define ON(b) (1u << TER_##b)
 #define ON_LAND_BASE (ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE))
@@ -186,7 +187,7 @@ bool registry_check(char *err, size_t errcap)
         if (terrain_from_id(ENTITY_DEFS[i].id) >= 0)
             return set_err(err, errcap, "id '%s' is both terrain and entity", ENTITY_DEFS[i].id);
     }
-    return true;
+    return ecology_init(err, errcap); /* spawn rules reference terrain/entity names */
 }
 
 static void json_str(FILE *f, const char *s)
@@ -252,7 +253,9 @@ void registry_write_legend(FILE *f, bool json)
             json_str(f, e->desc);
             fprintf(f, "}%s\n", i + 1 < ENT_COUNT ? "," : "");
         }
-        fprintf(f, "  ]\n}\n");
+        fprintf(f, "  ],\n");
+        ecology_write_legend(f, true);
+        fprintf(f, "}\n");
         return;
     }
 
@@ -279,4 +282,5 @@ void registry_write_legend(FILE *f, bool json)
         fprintf(f, "  %c  %-13s %-8s %c%s  %s\n", e->glyph, e->id, entity_class_name(e->cls),
                 entity_from_glyph(e->glyph) == i ? '*' : ' ', (e->flags & E_BLOCKS) ? " blocks" : "       ", e->desc);
     }
+    ecology_write_legend(f, false);
 }

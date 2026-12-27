@@ -25,7 +25,7 @@ make test                    # headless tests
 | `[` `]` | brush size |
 | `B` / `C` / `F` / `E` (or the Show buttons) | show/hide the base, cover, feature and entity layers |
 | `X` (or the eraser icon) | eraser; the toggles next to it choose which layers it clears (cover / feature / entity, any combination) |
-| `N` | noise panel with **Base / Cover / Feature** tabs: ground, then grass/snow/moss, then trees/cacti/boulders — each only where allowed (weights, order, seed, blob size, detail) |
+| `N` | noise panel with **Base / Cover / Feature** tabs (ground, then grass/snow/moss, then trees/cacti/boulders — each only where allowed) and a **Creatures** tab that spawns wildlife by trophic level from `spawns.def` |
 | `Ctrl+Z` / `Ctrl+S` | undo / save |
 | `:` or Enter | command line (same language as `docs/EDIT_COMMANDS.md`), e.g. `prop 24 24 name "Old Gardener"` |
 | `P` / `F5` | play-test from the `@` spawn (Esc returns; changes discarded) |

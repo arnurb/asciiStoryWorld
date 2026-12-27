@@ -201,7 +201,11 @@ EditResult edit_noise(Region *r, TerrainLayer layer, const NoiseParams *np)
             val[y][x] = perlin_fbm(&pn, (float)x / scale, (float)y / scale, oct, pers);
             if (layer == LAYER_BASE) { group[y][x] = 0; continue; }
             int cur = layer == LAYER_COVER ? r->cover[y][x] : r->feature[y][x];
-            bool managed = cur == TERRAIN_NONE;
+            /* The noise tool owns empty tiles, every natural (T_SCATTER) type of
+             * this layer — listed or not, so a band removed from the list
+             * disappears on re-roll — and any explicitly listed type. Built
+             * things (floors, walls, doors, bridges, tilled soil) are kept. */
+            bool managed = cur == TERRAIN_NONE || (TERRAIN_DEFS[cur].flags & T_SCATTER);
             for (int i = 0; i < np->n_bands && !managed; i++) managed = np->bands[i].terrain == cur;
             group[y][x] = !managed ? -1 : layer == LAYER_COVER ? r->base[y][x] : region_surface(r, x, y);
         }

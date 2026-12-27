@@ -12,6 +12,7 @@
 
 #include "../render/gfx.h"
 #include "../world/region.h"
+#include "../world/ecology.h"
 #include "../world/region_edit.h"
 #include "../world/registry.h"
 
@@ -57,6 +58,8 @@ typedef struct {
     int noise_tab;
     bool noise_snapshotted;            /* undo snapshot taken for this session */
     NoiseUI noise_ui[LAYER_TERRAIN_COUNT];
+    PopulateParams pop;                /* creatures tab (noise_tab == LAYER_TERRAIN_COUNT) */
+    char pop_cmd[256];
 
     Region *undo[UNDO_MAX]; /* ring of snapshots, oldest overwritten */
     int undo_top, undo_count;

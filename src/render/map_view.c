@@ -14,6 +14,12 @@ static SDL_Color mix(SDL_Color a, SDL_Color b, int pct_b)
 static const SDL_Color WHITE = { 255, 255, 255, 255 };
 static const SDL_Color ASCII_BG = { 18, 14, 18, 255 };
 
+static void draw_cell_ascii_outlined(Gfx *g, char glyph, SDL_Color col, int x, int y, int px)
+{
+    int h = px, w = px / 2 + px / 8;
+    gfx_glyph_outlined(g, glyph, x + (px - w) / 2, y, w, h, col);
+}
+
 static void draw_cell_ascii(Gfx *g, char glyph, SDL_Color col, int x, int y, int px)
 {
     /* font cell is 1:2; centre a glyph of height px in the square tile */
@@ -88,11 +94,8 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
             const EntityDef *d = &ENTITY_DEFS[e->type];
             int sx = v->screen_x + tx * px, sy = v->screen_y + ty * px;
             draw_terrain_cell(g, r, v, e->x, e->y, sx, sy, layers, true);
-            if (v->ascii) {
-                draw_cell_ascii(g, d->glyph, gfx_sprite_color(g, d->sheet_col, d->sheet_row), sx, sy, px);
-            } else {
-                gfx_sprite(g, d->sheet_col, d->sheet_row, sx, sy, px, 255);
-            }
+            if (v->ascii) draw_cell_ascii_outlined(g, d->glyph, gfx_sprite_color(g, d->sheet_col, d->sheet_row), sx, sy, px);
+            else gfx_sprite_outlined(g, d->sheet_col, d->sheet_row, sx, sy, px, 255);
         }
     }
 
@@ -107,11 +110,8 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
         if (tx < 0 || ty < 0 || tx >= v->view_w || ty >= v->view_h) continue;
         int sx = v->screen_x + tx * px, sy = v->screen_y + ty * px;
         draw_terrain_cell(g, r, v, pxs[k], pys[k], sx, sy, layers, true);
-        if (v->ascii) {
-            draw_cell_ascii(g, pd->glyph, (SDL_Color){ 255, 255, 255, alpha[k] }, sx, sy, px);
-        } else {
-            gfx_sprite(g, pd->sheet_col, pd->sheet_row, sx, sy, px, alpha[k]);
-        }
+        if (v->ascii) draw_cell_ascii_outlined(g, pd->glyph, (SDL_Color){ 255, 255, 255, alpha[k] }, sx, sy, px);
+        else gfx_sprite_outlined(g, pd->sheet_col, pd->sheet_row, sx, sy, px, alpha[k]);
     }
 
     if (v->grid) {

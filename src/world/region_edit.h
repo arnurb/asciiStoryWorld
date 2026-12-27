@@ -92,9 +92,10 @@ void noise_params_default(NoiseParams *np, TerrainLayer layer);
  *  - LAYER_BASE: repaints every tile; weights are shares of the whole map.
  *  - LAYER_COVER / LAYER_FEATURE: each kind of ground below (base for cover,
  *    surface for features) is filled separately: only bands allowed on it
- *    compete, and weights are shares of THAT ground. Only empty tiles and
- *    tiles holding a listed type are regenerated, so hand-placed floors,
- *    walls, doors etc. survive a re-roll.
+ *    compete, and weights are shares of THAT ground. Empty tiles and tiles
+ *    holding any natural (T_SCATTER) type are regenerated — so a type left out
+ *    of the bands disappears — while built things (floors, tilled soil, walls,
+ *    doors, bridges) survive a re-roll.
  * Upper layers that no longer fit are removed afterwards. Deterministic per seed. */
 EditResult edit_noise(Region *r, TerrainLayer layer, const NoiseParams *np);
 

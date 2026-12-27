@@ -64,3 +64,15 @@ bool is_md_fence(const char *line)
         if (!isalnum((unsigned char)*line) && *line != '-' && *line != '_') return false;
     return n <= 20;
 }
+
+char *str_tok(char *s, const char *delim, char **save)
+{
+    char *p = s ? s : *save;
+    if (!p) return NULL;
+    p += strspn(p, delim);
+    if (!*p) { *save = NULL; return NULL; }
+    char *end = p + strcspn(p, delim);
+    if (*end) { *end = '\0'; *save = end + 1; }
+    else *save = NULL;
+    return p;
+}

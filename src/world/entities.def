@@ -25,13 +25,16 @@ ENTITY(MERCHANT,    'N', "merchant",     "Merchant",      EC_NPC,      29, 1, E_
 ENTITY(ELDER,       'N', "elder",        "Elder",         EC_NPC,      24, 2, E_BLOCKS, "A stooped figure with knowing eyes.")
 ENTITY(GUARD,       'N', "guard",        "Guard",         EC_NPC,      31, 0, E_BLOCKS, "An armoured sentry.")
 
-/* creatures — lowercase letters */
+/* creatures — letters; where they appear naturally is defined in spawns.def */
 ENTITY(WOLF,        'w', "wolf",         "Wolf",          EC_CREATURE, 31, 7, E_BLOCKS, "A lean grey wolf.")
 ENTITY(SLIME,       's', "slime",        "Slime",         EC_CREATURE, 19, 9, E_BLOCKS, "A quivering green ooze.")
 ENTITY(RAT,         'r', "rat",          "Giant rat",     EC_CREATURE, 31, 8, E_BLOCKS, "A rat the size of a dog.")
 ENTITY(BAT,         'b', "bat",          "Bat",           EC_CREATURE, 26, 8, E_BLOCKS, "A twitching cave bat.")
 ENTITY(GHOST,       'g', "ghost",        "Ghost",         EC_CREATURE, 27, 8, E_BLOCKS, "A pale, flickering apparition.")
 ENTITY(DEER,        'd', "deer",         "Deer",          EC_CREATURE, 28, 7, E_BLOCKS, "A skittish deer.")
+ENTITY(DUCK,        'u', "duck",         "Duck",          EC_CREATURE, 25, 7, E_BLOCKS, "A plump duck that never strays far from water.")
+ENTITY(SNAKE,       'n', "snake",        "Snake",         EC_CREATURE, 28, 8, E_BLOCKS, "A coiled snake, tasting the air.")
+ENTITY(BEAR,        'B', "bear",         "Bear",          EC_CREATURE, 30, 8, E_BLOCKS, "A huge brown bear.")
 
 /* features — fixed interactive objects */
 ENTITY(CHEST,       'C', "chest",        "Chest",         EC_FEATURE,   9, 6, E_BLOCKS, "A wooden chest.")

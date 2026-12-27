@@ -88,5 +88,31 @@ for y in range(50):
         if f[y][x] in feat_ok and surf not in feat_ok[f[y][x]]: sys.exit(1)
 PY
 
+# regression: a type dropped from the bands disappears on re-roll
+printf 'cover_noise 4 8 none:1 grass:2 moss:1\ncover_noise 4 8 none:1 moss:1\nfeature_noise 9 6 none:1 tree:1 stones:1\nfeature_noise 9 6 none:1 stones:1\n' > "$TMP/rm.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/rm.txt" --out "$TMP/rm.o" 2>/dev/null
+g=$(sed -n '/^cover:/,/^features:/p' "$TMP/rm.o" | tr -cd ',' | wc -c); t=$(sed -n '/^features:/,/^entities:/p' "$TMP/rm.o" | tr -cd 'T' | wc -c)
+[ "$g" -eq 0 ] && [ "$t" -eq 0 ] && ok "types removed from noise bands vanish on re-roll" || bad "removed band persists (grass=$g trees=$t)"
+
+# ecology: deterministic, re-roll replaces, only= filter, predators near prey
+printf 'populate 11\n' > "$TMP/pop.txt"
+$BIN --region "$TMP/a.txt" --apply "$TMP/pop.txt" --out "$TMP/e1.txt" 2>/dev/null
+$BIN --region "$TMP/a.txt" --apply "$TMP/pop.txt" --out "$TMP/e2.txt" 2>/dev/null
+cmp -s "$TMP/e1.txt" "$TMP/e2.txt" && ok "populate is deterministic" || bad "populate determinism"
+$BIN --region "$TMP/e1.txt" --apply "$TMP/pop.txt" --out "$TMP/e3.txt" 2>/dev/null
+cmp -s "$TMP/e1.txt" "$TMP/e3.txt" && ok "populate re-roll replaces creatures (no duplicates)" || bad "populate re-roll"
+printf 'populate 11 only=deer\n' > "$TMP/pop2.txt"
+$BIN --region "$TMP/e1.txt" --apply "$TMP/pop2.txt" --out "$TMP/e4.txt" 2>/dev/null
+grep -q 'type=deer' "$TMP/e4.txt" && ! grep -q 'type=wolf' "$TMP/e4.txt" && ok "populate only=deer (disabled creatures removed)" || bad "populate only="
+python3 - "$TMP/e1.txt" <<'PY' && ok "every wolf has >=2 deer within 10 tiles" || bad "wolf prey rule"
+import sys, re
+ents = [(t, int(x), int(y)) for x, y, t in re.findall(r"^\S (\d+) (\d+) type=(\w+)", open(sys.argv[1]).read(), re.M)]
+wolves = [e for e in ents if e[0] == "wolf"]
+deer = [e for e in ents if e[0] == "deer"]
+assert wolves, "no wolves spawned"
+for _, wx, wy in wolves:
+    assert sum(1 for _, dx, dy in deer if abs(dx - wx) <= 10 and abs(dy - wy) <= 10) >= 2
+PY
+
 [ $fail -eq 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
 exit $fail

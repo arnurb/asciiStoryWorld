@@ -17,6 +17,7 @@
 #include "../core/props.h"
 #include "../core/util.h"
 #include "../render/map_view.h"
+#include "../world/ecology.h"
 #include "../world/edit_cmd.h"
 #include "../world/region_doc.h"
 #include "../world/region_edit.h"
@@ -40,7 +41,6 @@ typedef struct { const char *title; int first, count, y; } Section;
 static Section g_sections[SEC_COUNT];
 
 static const int LAYER_SHOW_BIT[LAYER_TERRAIN_COUNT] = { SHOW_BASE, SHOW_COVER, SHOW_FEATURES };
-static const char *LAYER_TITLE[LAYER_TERRAIN_COUNT] = { "Base", "Cover", "Feature" };
 
 static MapView editor_view(const App *a)
 {
@@ -367,7 +367,94 @@ static void allowed_glyphs(int t, char *out, size_t cap)
     out[n] = '\0';
 }
 
-static void draw_noise_panel(App *a, int y)
+/* Tab row shared by the terrain-noise tabs and the creatures tab. */
+static int draw_noise_tabs(App *a, int y)
+{
+    Editor *e = &a->editor;
+    static const char *TABS[LAYER_TERRAIN_COUNT + 1] = { "Base", "Cover", "Feature", "Creatures" };
+    static const int W[LAYER_TERRAIN_COUNT + 1] = { 76, 86, 100, 114 };
+    int x = PX0;
+    for (int t = 0; t <= LAYER_TERRAIN_COUNT; t++) {
+        if (ui_button(a, x, y, W[t], 22, TABS[t], e->noise_tab == t)) { e->noise_tab = t; e->noise_snapshotted = false; }
+        x += W[t] + 6;
+    }
+    return y + 26;
+}
+
+static void populate_apply(App *a)
+{
+    Editor *e = &a->editor;
+    int n = snprintf(e->pop_cmd, sizeof e->pop_cmd, "populate %u density=%g", (unsigned)e->pop.seed, e->pop.density);
+    uint32_t all = SPAWN_RULE_COUNT >= 32 ? 0xFFFFFFFFu : ((1u << SPAWN_RULE_COUNT) - 1u);
+    if ((e->pop.enabled & all) != all) {
+        n += snprintf(e->pop_cmd + n, sizeof e->pop_cmd - (size_t)n, " only=");
+        bool first = true;
+        for (int i = 0; i < SPAWN_RULE_COUNT; i++)
+            if (e->pop.enabled & (1u << i)) {
+                n += snprintf(e->pop_cmd + n, sizeof e->pop_cmd - (size_t)n, "%s%s", first ? "" : ",",
+                              ENTITY_DEFS[SPAWN_RULES[i].entity].id);
+                first = false;
+            }
+        if (first) { app_set_status(a, true, "Populate: enable at least one creature."); return; }
+    }
+    if (e->pop.keep && n < (int)sizeof e->pop_cmd) snprintf(e->pop_cmd + n, sizeof e->pop_cmd - (size_t)n, " keep");
+    if (!e->noise_snapshotted) { undo_push(a); e->noise_snapshotted = true; }
+    char err[256];
+    if (!edit_cmd_exec(a->region, e->pop_cmd, err, sizeof err)) { app_set_status(a, true, "%s", err); return; }
+    e->dirty = true;
+    e->layers |= SHOW_ENTITIES;
+    app_set_status(a, false, "> %s", e->pop_cmd);
+}
+
+static void draw_creature_panel(App *a, int y)
+{
+    Editor *e = &a->editor;
+    Gfx *g = &a->gfx;
+    char buf[160];
+    bool changed = false;
+    y = draw_noise_tabs(a, y);
+    gfx_text(g, PX0, y, "Lowest trophic level first, then predators.", COL_DIM);
+    y += FONT_H + 2;
+    for (int i = 0; i < SPAWN_RULE_COUNT; i++) {
+        const SpawnRule *r = &SPAWN_RULES[i];
+        const EntityDef *d = &ENTITY_DEFS[r->entity];
+        bool on = (e->pop.enabled >> i) & 1u;
+        int count = 0;
+        for (int k = 0; k < a->region->n_entities; k++) count += a->region->entities[k].type == r->entity;
+        PaletteEntry pe = { PAL_ENTITY, r->entity };
+        draw_palette_icon(a, &pe, PX0, y + 1, 18);
+        snprintf(buf, sizeof buf, "L%d %s", r->level, d->name);
+        gfx_text(g, PX0 + 26, y, buf, on ? COL_TEXT : COL_DIM);
+        snprintf(buf, sizeof buf, "x%d", count);
+        gfx_text(g, PX0 + 210, y, buf, count ? COL_ACCENT : COL_DIM);
+        if (ui_button(a, PX0 + 260, y, 52, 18, on ? "on" : "off", on)) { e->pop.enabled ^= 1u << i; changed = true; }
+        snprintf(buf, sizeof buf, "r%d: %s", r->radius, r->requires);
+        if (strlen(buf) > 44) strcpy(buf + 41, "...");
+        gfx_text(g, PX0 + 26, y + 18, buf, COL_DIM);
+        y += 40;
+    }
+    y += 2;
+    snprintf(buf, sizeof buf, "Seed %u", (unsigned)e->pop.seed);
+    gfx_text(g, PX0, y + 2, buf, COL_TEXT);
+    if (ui_button(a, PX0 + 150, y, 100, 22, "New seed", false)) {
+        uint32_t st = e->pop.seed ^ SDL_GetTicks();
+        e->pop.seed = rng_next(&st) % 1000000u;
+        changed = true;
+    }
+    if (ui_button(a, PX0 + 262, y, 90, 22, "Populate", false)) changed = true;
+    if (ui_button(a, PX0 + 358, y, 60, 22, "Close", false)) e->noise_open = false;
+    y += 28;
+    snprintf(buf, sizeof buf, "Density %.2g", e->pop.density);
+    gfx_text(g, PX0, y + 2, buf, COL_TEXT);
+    if (ui_button(a, PX0 + 150, y, 22, 22, "-", false) && e->pop.density > 0.25f) { e->pop.density -= 0.25f; changed = true; }
+    if (ui_button(a, PX0 + 176, y, 22, 22, "+", false) && e->pop.density < 4.0f) { e->pop.density += 0.25f; changed = true; }
+    if (ui_button(a, PX0 + 228, y, 150, 22, e->pop.keep ? "keep existing" : "re-roll all", e->pop.keep)) {
+        e->pop.keep = !e->pop.keep;
+    }
+    if (changed) populate_apply(a);
+}
+
+static void draw_terrain_noise_panel(App *a, int y)
 {
     Editor *e = &a->editor;
     Gfx *g = &a->gfx;
@@ -377,11 +464,7 @@ static void draw_noise_panel(App *a, int y)
     bool changed = false;
     const int row_h = 20;
 
-    for (int l = 0; l < LAYER_TERRAIN_COUNT; l++) {
-        snprintf(buf, sizeof buf, "%s noise", LAYER_TITLE[l]);
-        if (ui_button(a, PX0 + l * 150, y, 144, 22, buf, layer == l)) { e->noise_tab = l; e->noise_snapshotted = false; }
-    }
-    y += 26;
+    y = draw_noise_tabs(a, y);
     static const char *HELP[LAYER_TERRAIN_COUNT] = {
         "Repaints all ground. Weight = share of the map. Order = low to high.",
         "Lies on allowed bases only. Weight = share of each base. Unlisted covers kept.",
@@ -452,6 +535,12 @@ static void draw_noise_panel(App *a, int y)
     if (changed) noise_apply(a);
 }
 
+static void draw_noise_panel(App *a, int y)
+{
+    if (a->editor.noise_tab == LAYER_TERRAIN_COUNT) draw_creature_panel(a, y);
+    else draw_terrain_noise_panel(a, y);
+}
+
 /* ---- lifecycle ---------------------------------------------------------- */
 void editor_init(App *a)
 {
@@ -468,6 +557,8 @@ void editor_init(App *a)
     e->hover_x = e->hover_y = -1;
     e->last_x = e->last_y = -1;
     for (int l = 0; l < LAYER_TERRAIN_COUNT; l++) noise_ui_init(&e->noise_ui[l], (TerrainLayer)l);
+    populate_params_default(&e->pop);
+    e->pop.seed = 3 + (SDL_GetTicks() % 99991u);
     app_set_status(a, false, "Pick a tile on the right, paint on the map. N opens the noise tools.");
 }
 

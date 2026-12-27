@@ -157,6 +157,17 @@ void gfx_sprite(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha)
     SDL_RenderCopy(g->renderer, g->tiles, &src, &dst);
 }
 
+static const int OUTLINE_DIRS[8][2] = { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 } };
+
+void gfx_sprite_outlined(Gfx *g, int col, int row, int x, int y, int size, Uint8 alpha)
+{
+    int o = size / SHEET_TILE > 0 ? size / SHEET_TILE : 1; /* one source pixel */
+    SDL_SetTextureColorMod(g->tiles, 0, 0, 0);
+    for (int i = 0; i < 8; i++) gfx_sprite(g, col, row, x + OUTLINE_DIRS[i][0] * o, y + OUTLINE_DIRS[i][1] * o, size, alpha);
+    SDL_SetTextureColorMod(g->tiles, 255, 255, 255);
+    gfx_sprite(g, col, row, x, y, size, alpha);
+}
+
 SDL_Color gfx_sprite_color(const Gfx *g, int col, int row)
 {
     if (!g->sprite_color || col < 0 || row < 0 || col >= g->sheet_cols || row >= g->sheet_rows)
@@ -174,6 +185,14 @@ void gfx_glyph(Gfx *g, char c, int x, int y, int w, int h, SDL_Color col)
     SDL_SetTextureColorMod(g->font, col.r, col.g, col.b);
     SDL_SetTextureAlphaMod(g->font, col.a);
     SDL_RenderCopy(g->renderer, g->font, &src, &dst);
+}
+
+void gfx_glyph_outlined(Gfx *g, char c, int x, int y, int w, int h, SDL_Color col)
+{
+    int o = h >= 24 ? 2 : 1;
+    for (int i = 0; i < 8; i++)
+        gfx_glyph(g, c, x + OUTLINE_DIRS[i][0] * o, y + OUTLINE_DIRS[i][1] * o, w, h, (SDL_Color){ 0, 0, 0, col.a });
+    gfx_glyph(g, c, x, y, w, h, col);
 }
 
 int gfx_text(Gfx *g, int x, int y, const char *s, SDL_Color col)
