@@ -25,36 +25,42 @@ static void draw_cell_ascii(Gfx *g, char glyph, SDL_Color col, int x, int y, int
 static SDL_Color terrain_ascii_color(Gfx *g, const TerrainDef *t)
 {
     if (t->layer == LAYER_BASE) return mix(rgb(t->bg), WHITE, 12); /* base glyphs stay quiet */
+    if (t->layer == LAYER_COVER) return mix(rgb(t->bg), WHITE, 35);
     if (t->sheet_col < 0) return mix(rgb(t->bg), WHITE, 30);
     return gfx_sprite_color(g, t->sheet_col, t->sheet_row);
 }
 
-static void draw_terrain_cell(Gfx *g, const Region *r, const MapView *v, int rx, int ry, int sx, int sy, int layers)
+static void draw_layer_tile(Gfx *g, const TerrainDef *t, int sx, int sy, int px, bool sprite)
+{
+    if (t->layer == LAYER_BASE || t->bg.a) gfx_fill(g, sx, sy, px, px, (SDL_Color){ t->bg.r, t->bg.g, t->bg.b, 255 });
+    if (sprite && t->sheet_col >= 0) gfx_sprite(g, t->sheet_col, t->sheet_row, sx, sy, px, 255);
+}
+
+/* Draw the terrain stack of one tile. `layers` selects visible layers;
+ * under_entity draws the ground for an entity: base and cover in full, but
+ * no feature sprite (so the entity isn't drawn on top of a tree sprite). */
+static void draw_terrain_cell(Gfx *g, const Region *r, const MapView *v, int rx, int ry, int sx, int sy, int layers,
+                              bool under_entity)
 {
     const int px = v->tile_px;
-    const TerrainDef *b = &TERRAIN_DEFS[r->base[ry][rx]];
-    int f = r->feature[ry][rx];
+    const TerrainDef *b = (layers & SHOW_BASE) ? &TERRAIN_DEFS[r->base[ry][rx]] : NULL;
+    int c = r->cover[ry][rx], f = r->feature[ry][rx];
+    const TerrainDef *ct = (layers & SHOW_COVER) && terrain_is_cover(c) ? &TERRAIN_DEFS[c] : NULL;
     const TerrainDef *ft = (layers & SHOW_FEATURES) && terrain_is_feature(f) ? &TERRAIN_DEFS[f] : NULL;
-    bool base = (layers & SHOW_BASE) != 0;
 
     if (v->ascii) {
-        /* background hints at the base even when a feature glyph covers it */
-        gfx_fill(g, sx, sy, px, px, base ? mix(ASCII_BG, rgb(b->bg), 22) : ASCII_BG);
-        if (ft) draw_cell_ascii(g, ft->glyph, terrain_ascii_color(g, ft), sx, sy, px);
-        else if (base) draw_cell_ascii(g, b->glyph, terrain_ascii_color(g, b), sx, sy, px);
+        /* background tinted by the surface; glyph of the top-most layer */
+        const TerrainDef *surf = ct ? ct : b;
+        gfx_fill(g, sx, sy, px, px, surf ? mix(ASCII_BG, rgb(surf->bg), 22) : ASCII_BG);
+        if (under_entity) return;
+        const TerrainDef *top = ft ? ft : ct ? ct : b;
+        if (top) draw_cell_ascii(g, top->glyph, terrain_ascii_color(g, top), sx, sy, px);
         return;
     }
-
-    if (base) {
-        gfx_fill(g, sx, sy, px, px, rgb(b->bg));
-        if (b->sheet_col >= 0) gfx_sprite(g, b->sheet_col, b->sheet_row, sx, sy, px, 255);
-    } else {
-        gfx_fill(g, sx, sy, px, px, COL_BG);
-    }
-    if (ft) {
-        if (ft->bg.a) gfx_fill(g, sx, sy, px, px, (SDL_Color){ ft->bg.r, ft->bg.g, ft->bg.b, ft->bg.a });
-        if (ft->sheet_col >= 0) gfx_sprite(g, ft->sheet_col, ft->sheet_row, sx, sy, px, 255);
-    }
+    gfx_fill(g, sx, sy, px, px, COL_BG);
+    if (b) draw_layer_tile(g, b, sx, sy, px, true);
+    if (ct) draw_layer_tile(g, ct, sx, sy, px, true);
+    if (ft) draw_layer_tile(g, ft, sx, sy, px, !under_entity);
 }
 
 void map_view_draw(Gfx *g, const Region *r, const MapView *v)
@@ -69,11 +75,11 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
                 gfx_fill(g, sx, sy, px, px, (SDL_Color){ 0, 0, 0, 255 });
                 continue;
             }
-            draw_terrain_cell(g, r, v, rx, ry, sx, sy, layers);
+            draw_terrain_cell(g, r, v, rx, ry, sx, sy, layers, false);
         }
     }
 
-    /* entity layer: drawn over the base colour, hiding any feature sprite */
+    /* entity layer: drawn over the full ground (base + cover), hiding only a feature sprite */
     if (layers & SHOW_ENTITIES) {
         for (int i = 0; i < r->n_entities; i++) {
             const Entity *e = &r->entities[i];
@@ -81,9 +87,8 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
             if (tx < 0 || ty < 0 || tx >= v->view_w || ty >= v->view_h) continue;
             const EntityDef *d = &ENTITY_DEFS[e->type];
             int sx = v->screen_x + tx * px, sy = v->screen_y + ty * px;
-            draw_terrain_cell(g, r, v, e->x, e->y, sx, sy, layers & SHOW_BASE);
+            draw_terrain_cell(g, r, v, e->x, e->y, sx, sy, layers, true);
             if (v->ascii) {
-                gfx_fill(g, sx, sy, px, px, ASCII_BG);
                 draw_cell_ascii(g, d->glyph, gfx_sprite_color(g, d->sheet_col, d->sheet_row), sx, sy, px);
             } else {
                 gfx_sprite(g, d->sheet_col, d->sheet_row, sx, sy, px, 255);
@@ -101,9 +106,8 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
         int tx = pxs[k] - v->view_x, ty = pys[k] - v->view_y;
         if (tx < 0 || ty < 0 || tx >= v->view_w || ty >= v->view_h) continue;
         int sx = v->screen_x + tx * px, sy = v->screen_y + ty * px;
-        draw_terrain_cell(g, r, v, pxs[k], pys[k], sx, sy, layers & SHOW_BASE);
+        draw_terrain_cell(g, r, v, pxs[k], pys[k], sx, sy, layers, true);
         if (v->ascii) {
-            gfx_fill(g, sx, sy, px, px, ASCII_BG);
             draw_cell_ascii(g, pd->glyph, (SDL_Color){ 255, 255, 255, alpha[k] }, sx, sy, px);
         } else {
             gfx_sprite(g, pd->sheet_col, pd->sheet_row, sx, sy, px, alpha[k]);

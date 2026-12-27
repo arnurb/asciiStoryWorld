@@ -11,33 +11,46 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-/* ---- terrain (two layers: BASE and FEATURE) --------------------------- */
+/* ---- terrain (three layers: BASE, COVER, FEATURE) ---------------------- */
 enum { T_WALK = 1u << 0, T_OPAQUE = 1u << 1, T_WATER = 1u << 2, T_DOOR = 1u << 3,
        T_SPAN = 1u << 4, T_HAZARD = 1u << 5, T_SCATTER = 1u << 6 };
 
-typedef enum { LAYER_BASE, LAYER_FEATURE } TerrainLayer;
+typedef enum { LAYER_BASE, LAYER_COVER, LAYER_FEATURE, LAYER_TERRAIN_COUNT } TerrainLayer;
 
-/* All base types come first, then all feature types. */
+/* All base types come first, then all cover types, then all feature types. */
 typedef enum {
 #define BASE(id, ...) TER_##id,
+#define COVER(id, ...)
 #define FEATURE(id, ...)
 #include "terrain.def"
 #undef BASE
+#undef COVER
 #undef FEATURE
     TER_BASE_END,
-    TER_FEATURE_FIRST = TER_BASE_END - 1, /* placeholder so the next value == TER_BASE_END */
+    TER__COVER_START = TER_BASE_END - 1, /* so the first cover == TER_BASE_END */
 #define BASE(id, ...)
+#define COVER(id, ...) TER_##id,
+#define FEATURE(id, ...)
+#include "terrain.def"
+#undef BASE
+#undef COVER
+#undef FEATURE
+    TER_COVER_END,
+    TER__FEATURE_START = TER_COVER_END - 1,
+#define BASE(id, ...)
+#define COVER(id, ...)
 #define FEATURE(id, ...) TER_##id,
 #include "terrain.def"
 #undef BASE
+#undef COVER
 #undef FEATURE
     TER_COUNT
 } TerrainId;
 
 #define TER_BASE_COUNT ((int)TER_BASE_END)
-/* Value stored in a tile's feature slot when it has no feature. Also
- * accepted by the editing API as "clear the feature layer". */
-#define FEATURE_NONE 255
+/* Value stored in a cover/feature slot when the tile has nothing there. */
+#define TERRAIN_NONE 255
+#define FEATURE_NONE TERRAIN_NONE /* legacy alias */
 
 typedef struct { unsigned char r, g, b, a; } Rgba;
 
@@ -47,16 +60,20 @@ typedef struct {
     const char *name; /* display name */
     TerrainLayer layer;
     int sheet_col, sheet_row; /* sprite, sheet_col < 0 = none */
-    Rgba bg;                  /* base: ground colour; feature: optional cover fill (a > 0) */
-    unsigned allowed;         /* feature: bitmask of base TerrainIds it may sit on */
+    Rgba bg;                  /* base: ground colour; cover/feature: optional fill (a > 0) */
+    unsigned allowed;         /* cover: bitmask of bases; feature: bitmask of surfaces (base or cover ids) */
     unsigned flags;
     const char *desc;
 } TerrainDef;
 
 extern const TerrainDef TERRAIN_DEFS[TER_COUNT];
 
-static inline int terrain_is_base(int t)    { return t >= 0 && t < TER_BASE_COUNT; }
-static inline int terrain_is_feature(int t) { return t >= TER_BASE_COUNT && t < TER_COUNT; }
+static inline int terrain_is_base(int t)    { return t >= 0 && t < TER_BASE_END; }
+static inline int terrain_is_cover(int t)   { return t >= TER_BASE_END && t < TER_COVER_END; }
+static inline int terrain_is_feature(int t) { return t >= TER_COVER_END && t < TER_COUNT; }
+/* Layer of a terrain type, or -1 for TERRAIN_NONE / invalid. */
+int terrain_layer(int t);
+const char *terrain_layer_name(int layer);
 
 /* ---- entities --------------------------------------------------------- */
 enum { E_BLOCKS = 1u << 0 };
@@ -87,20 +104,25 @@ int terrain_from_glyph(char glyph);
 int terrain_from_id(const char *id);
 int entity_from_glyph(char glyph); /* default (first) type for a class glyph */
 int entity_from_id(const char *id);
-/* Accepts a single glyph ("T") or an id ("tree"). "none" -> FEATURE_NONE. */
+/* Accepts a single glyph ("T") or an id ("tree"). "none" -> TERRAIN_NONE. */
 int terrain_parse(const char *s);
 int entity_parse(const char *s);
 
 const char *entity_class_name(EntityClass c);
 
-/* May this feature sit on this base? FEATURE_NONE is allowed everywhere. */
-bool terrain_feature_allowed(int feature, int base);
-/* Human/LLM-readable list of the bases a feature allows, e.g. "dirt, sand". */
-void terrain_allowed_str(int feature, char *out, size_t cap);
+/* The surface something stands on: the cover if present, else the base. */
+static inline int terrain_surface(int base, int cover) { return terrain_is_cover(cover) ? cover : base; }
 
-/* Combined rules for a (base, feature) pair; feature may be FEATURE_NONE. */
-bool terrain_pair_walkable(int base, int feature);
-bool terrain_pair_opaque(int base, int feature);
+/* May a cover lie on this base? TERRAIN_NONE is allowed everywhere. */
+bool terrain_cover_allowed(int cover, int base);
+/* May a feature stand on this surface (base or cover id)? */
+bool terrain_feature_allowed(int feature, int surface);
+/* Human/LLM-readable list of what a cover/feature may sit on, e.g. "grass, dirt". */
+void terrain_allowed_str(int t, char *out, size_t cap);
+
+/* Combined rules for a stack; cover/feature may be TERRAIN_NONE. */
+bool terrain_stack_walkable(int base, int cover, int feature);
+bool terrain_stack_opaque(int base, int cover, int feature);
 
 /* Sanity checks (unique terrain glyphs, no terrain/entity glyph collisions,
  * printable glyphs, unique ids). Returns false and fills err on failure. */

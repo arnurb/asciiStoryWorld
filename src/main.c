@@ -7,7 +7,7 @@
  *   asciigame --print [--region PATH]         print the region as combined ASCII
  *   asciigame --apply SCRIPT [--region PATH] [--out PATH]
  *                                             run an edit-command script headlessly
- *   asciigame --screenshot OUT.bmp [--play] [--ascii] [--layers base|features|all]
+ *   asciigame --screenshot OUT.bmp [--play] [--ascii] [--layers base|cover|features|all]
  *             [--noise-panel] [--region PATH]
  *                                             render one frame to a BMP (docs/figures)
  *
@@ -35,7 +35,7 @@ static Region *load_or_blank(const char *path, bool verbose)
     FILE *probe = fopen(path, "rb");
     if (!probe) {
         region_init(r, TER_DIRT);
-        memset(r->feature, TER_GRASS, sizeof r->feature); /* start as a meadow */
+        memset(r->cover, TER_GRASS, sizeof r->cover); /* start as a meadow */
         str_copy(r->name, sizeof r->name, "Starting Region");
         if (verbose) fprintf(stderr, "%s not found: starting a blank region\n", path);
         return r;
@@ -116,7 +116,7 @@ static int run_gui(const char *region_path, GuiOpts opts)
     app.ascii = opts.ascii;
     if (opts.layers) app.editor.layers = opts.layers;
     app.editor.noise_open = opts.noise_panel;
-    app.editor.noise_tab = opts.feature_tab ? 1 : 0;
+    app.editor.noise_tab = opts.feature_tab ? 2 : 0;
     if (opts.play) play_start(&app);
     if (opts.screenshot) {
         gfx_clear(&app.gfx, COL_BG);
@@ -187,11 +187,11 @@ int main(int argc, char **argv)
         else if (strcmp(a, "--feature-noise-panel") == 0) gui.noise_panel = gui.feature_tab = true;
         else if (strcmp(a, "--layers") == 0 && has_next) {
             const char *l = argv[++i]; /* base | features | all */
-            gui.layers = strcmp(l, "base") == 0 ? 1 : strcmp(l, "features") == 0 ? 2 | 4 : 7;
+            gui.layers = strcmp(l, "base") == 0 ? 1 : strcmp(l, "cover") == 0 ? 2 : strcmp(l, "features") == 0 ? 4 | 8 : 15;
         }
         else {
             fprintf(stderr, "usage: %s [--region PATH] [--dump-legend [--json]] [--check] [--print]\n"
-                            "       %*s [--screenshot OUT.bmp [--play] [--ascii] [--layers base|features|all] [--noise-panel]]\n"
+                            "       %*s [--screenshot OUT.bmp [--play] [--ascii] [--layers base|cover|features|all] [--noise-panel]]\n"
                             "       %*s [--apply SCRIPT [--out PATH]]\n", argv[0], (int)strlen(argv[0]), "", (int)strlen(argv[0]), "");
             return 1;
         }

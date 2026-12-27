@@ -73,32 +73,32 @@ static bool parse_entity_line(Region *r, const char *line, RegionDocReport *rep,
     return add_entity(r, type, coords[0], coords[1], props, rep);
 }
 
-typedef enum { GRID_NONE, GRID_BASE, GRID_FEATURES, GRID_COMBINED } GridKind;
+typedef enum { GRID_NONE, GRID_BASE, GRID_COVER, GRID_FEATURES, GRID_COMBINED } GridKind;
 
 /* Interpret one grid character. Lenient: any layer's glyph is accepted in
- * any grid and routed to the right layer. */
-static void apply_cell(Region *r, GridKind kind, int x, int y, char c, int ground, RegionDocReport *rep, int line_no)
+ * any grid and routed to its own layer. `ground` / `ground_cover` fill in
+ * what lies beneath feature and entity glyphs in base/combined grids. */
+static void apply_cell(Region *r, GridKind kind, int x, int y, char c, int ground, int ground_cover,
+                       RegionDocReport *rep, int line_no)
 {
+    bool lower = kind == GRID_BASE || kind == GRID_COMBINED; /* grid also defines the base */
     if (c == ' ') {
-        if (kind == GRID_FEATURES) r->feature[y][x] = FEATURE_NONE;
+        if (kind == GRID_COVER) r->cover[y][x] = TERRAIN_NONE;
+        else if (kind == GRID_FEATURES) r->feature[y][x] = TERRAIN_NONE;
         else r->base[y][x] = (uint8_t)ground;
         return;
     }
     int t = terrain_from_glyph(c);
     if (terrain_is_base(t)) {
-        if (kind == GRID_FEATURES) { /* a base glyph in the feature grid means "no feature" */
-            r->feature[y][x] = FEATURE_NONE;
-            return;
-        }
-        r->base[y][x] = (uint8_t)t;
+        if (kind == GRID_COVER) r->cover[y][x] = TERRAIN_NONE; /* base glyph in an upper grid = empty */
+        else if (kind == GRID_FEATURES) r->feature[y][x] = TERRAIN_NONE;
+        else r->base[y][x] = (uint8_t)t;
         return;
     }
-    if (terrain_is_feature(t)) {
-        r->feature[y][x] = (uint8_t)t;
-        if (kind != GRID_FEATURES) r->base[y][x] = (uint8_t)ground;
-        return;
-    }
-    if (kind != GRID_FEATURES) r->base[y][x] = (uint8_t)ground;
+    if (lower) r->base[y][x] = (uint8_t)ground;
+    if (terrain_is_cover(t)) { r->cover[y][x] = (uint8_t)t; return; }
+    if (lower && kind == GRID_COMBINED && terrain_is_cover(ground_cover)) r->cover[y][x] = (uint8_t)ground_cover;
+    if (terrain_is_feature(t)) { r->feature[y][x] = (uint8_t)t; return; }
     int e = entity_from_glyph(c);
     if (e == ENT_PLAYER) { r->spawn_x = x; r->spawn_y = y; }
     else if (e >= 0) { add_entity(r, e, x, y, "", rep); if (rep) rep->grid_entities++; }
@@ -112,7 +112,7 @@ bool region_doc_parse(Region *r, const char *text, RegionDocReport *rep, char *e
     r->name[0] = '\0';
     r->spawn_x = r->spawn_y = -1;
 
-    int ground = TER_DIRT;
+    int ground = TER_DIRT, ground_cover = TERRAIN_NONE;
     enum { HEADER, GRID, ENTITIES, DONE } mode = HEADER;
     GridKind grid = GRID_NONE;
     int grid_row = 0, line_no = 0;
@@ -136,19 +136,19 @@ bool region_doc_parse(Region *r, const char *text, RegionDocReport *rep, char *e
             if (grid_row >= REGION_H) {
                 mode = HEADER; /* grid finished; handle this line as a header line */
             } else if (strcmp(line, "entities:") == 0 || strcmp(line, "end") == 0 || strcmp(line, "base:") == 0 ||
-                       strcmp(line, "features:") == 0 || strcmp(line, "grid:") == 0) {
+                       strcmp(line, "cover:") == 0 || strcmp(line, "features:") == 0 || strcmp(line, "grid:") == 0) {
                 mode = HEADER; /* section ended early (short grid) */
             } else {
                 for (int x = 0; x < REGION_W; x++) {
                     char c = x < (int)len ? line[x] : ' ';
-                    apply_cell(r, grid, x, grid_row, c, ground, rep, line_no);
+                    apply_cell(r, grid, x, grid_row, c, ground, ground_cover, rep, line_no);
                 }
                 grid_row++;
                 continue;
             }
             if (grid_row < REGION_H) warn(rep, "grid has fewer than 50 rows (padded)", line_no);
             for (; grid_row < REGION_H; grid_row++)
-                for (int x = 0; x < REGION_W; x++) apply_cell(r, grid, x, grid_row, ' ', ground, rep, line_no);
+                for (int x = 0; x < REGION_W; x++) apply_cell(r, grid, x, grid_row, ' ', ground, ground_cover, rep, line_no);
         }
 
         char *s = str_trim(line);
@@ -165,11 +165,11 @@ bool region_doc_parse(Region *r, const char *text, RegionDocReport *rep, char *e
 
         /* HEADER */
         if (strncmp(s, "REGION", 6) == 0) { saw_magic = true; continue; }
-        GridKind gk = strcmp(s, "base:") == 0 ? GRID_BASE : strcmp(s, "features:") == 0 ? GRID_FEATURES
-                    : strcmp(s, "grid:") == 0 ? GRID_COMBINED : GRID_NONE;
+        GridKind gk = strcmp(s, "base:") == 0 ? GRID_BASE : strcmp(s, "cover:") == 0 ? GRID_COVER
+                    : strcmp(s, "features:") == 0 ? GRID_FEATURES : strcmp(s, "grid:") == 0 ? GRID_COMBINED : GRID_NONE;
         if (gk != GRID_NONE) {
             mode = GRID; grid = gk; grid_row = 0; saw_any_grid = true;
-            if (gk != GRID_FEATURES) saw_base_grid = true;
+            if (gk == GRID_BASE || gk == GRID_COMBINED) saw_base_grid = true;
             continue;
         }
         if (strcmp(s, "entities:") == 0) { mode = ENTITIES; continue; }
@@ -184,6 +184,10 @@ bool region_doc_parse(Region *r, const char *text, RegionDocReport *rep, char *e
         else if (strcmp(key, "ground") == 0) {
             int t = terrain_parse(val);
             if (terrain_is_base(t)) ground = t; else warn(rep, "ground must be a base terrain", line_no);
+        } else if (strcmp(key, "ground_cover") == 0) {
+            int t = terrain_parse(val);
+            if (terrain_is_cover(t) || t == TERRAIN_NONE) ground_cover = t;
+            else warn(rep, "ground_cover must be a cover terrain or none", line_no);
         } else if (strcmp(key, "spawn") == 0) {
             int sx, sy;
             if (sscanf(val, "%d %d", &sx, &sy) == 2 && region_in_bounds(sx, sy)) { r->spawn_x = sx; r->spawn_y = sy; }
@@ -193,7 +197,7 @@ bool region_doc_parse(Region *r, const char *text, RegionDocReport *rep, char *e
     if (mode == GRID && grid_row < REGION_H) { /* document ended inside a grid */
         warn(rep, "grid has fewer than 50 rows (padded)", line_no);
         for (; grid_row < REGION_H; grid_row++)
-            for (int x = 0; x < REGION_W; x++) apply_cell(r, grid, x, grid_row, ' ', ground, rep, line_no);
+            for (int x = 0; x < REGION_W; x++) apply_cell(r, grid, x, grid_row, ' ', ground, ground_cover, rep, line_no);
     }
 
     if (!saw_magic && !saw_any_grid)
@@ -201,7 +205,7 @@ bool region_doc_parse(Region *r, const char *text, RegionDocReport *rep, char *e
     if (!saw_base_grid) memset(r->base, ground, sizeof r->base);
     int bad = region_enforce_constraints(r);
     if (rep) rep->invalid_features = bad;
-    if (bad) warn(rep, "features on disallowed bases were removed (see allowed_on in the legend)", line_no);
+    if (bad) warn(rep, "cover/features on disallowed ground were removed (see allowed_on in the legend)", line_no);
     if (!r->name[0]) strcpy(r->name, "Untitled region");
     if (r->spawn_x < 0) { r->spawn_x = REGION_W / 2; r->spawn_y = REGION_H / 2; }
     return true;
@@ -228,15 +232,15 @@ void region_doc_write(const Region *r, FILE *f)
         for (int x = 0; x < REGION_W; x++) fputc(TERRAIN_DEFS[r->base[y][x]].glyph, f);
         fputc('\n', f);
     }
-    fprintf(f, "features:\n");
-    for (int y = 0; y < REGION_H; y++) {
-        int last = REGION_W - 1; /* trim trailing "no feature" spaces */
-        while (last >= 0 && !terrain_is_feature(r->feature[y][last])) last--;
-        for (int x = 0; x <= last; x++) {
-            int t = r->feature[y][x];
-            fputc(terrain_is_feature(t) ? TERRAIN_DEFS[t].glyph : ' ', f);
+    for (int layer = 0; layer < 2; layer++) {
+        fprintf(f, layer == 0 ? "cover:\n" : "features:\n");
+        for (int y = 0; y < REGION_H; y++) {
+            const uint8_t *row = layer == 0 ? r->cover[y] : r->feature[y];
+            int last = REGION_W - 1; /* trim trailing "empty" spaces */
+            while (last >= 0 && row[last] == TERRAIN_NONE) last--;
+            for (int x = 0; x <= last; x++) fputc(row[x] == TERRAIN_NONE ? ' ' : TERRAIN_DEFS[row[x]].glyph, f);
+            fputc('\n', f);
         }
-        fputc('\n', f);
     }
     fprintf(f, "entities:\n");
     for (int i = 0; i < r->n_entities; i++) {

@@ -16,6 +16,7 @@
 #include <stdint.h>
 
 #include "region.h"
+#include "registry.h"
 
 typedef enum {
     EDIT_OK = 0,
@@ -31,14 +32,15 @@ typedef enum {
 const char *edit_result_str(EditResult r);
 
 /* ---- terrain ----------------------------------------------------------
- * `terrain` may be a BASE type (writes the base layer), a FEATURE type
- * (writes the feature layer, base untouched) or FEATURE_NONE (clears the
- * feature layer). The layer is chosen automatically from the type.
+ * `terrain` may be a BASE, COVER or FEATURE type; the layer is chosen
+ * automatically from the type (use the erase functions to clear layers).
  *
- * Constraints (allowed_on in terrain.def) are always enforced: a feature is
- * never written onto a base that disallows it (those tiles are skipped; if
- * every tile was refused the result is EDIT_ERR_CONSTRAINT), and writing a
- * base removes any feature that is not allowed on the new base.
+ * Constraints (allowed_on in terrain.def) are always enforced:
+ *  - a cover is never written onto a base that disallows it, and a feature
+ *    never onto a surface that disallows it (those tiles are skipped; if every
+ *    tile was refused the result is EDIT_ERR_CONSTRAINT);
+ *  - writing a lower layer always succeeds and REPLACES what was there; any
+ *    cover/feature that no longer fits is removed with it (cascade).
  */
 EditResult edit_set_terrain(Region *r, int x, int y, int terrain);
 /* Square brush of the given radius (0 = single tile) centred on (cx,cy).
@@ -48,56 +50,59 @@ EditResult edit_brush(Region *r, int cx, int cy, int radius, int terrain);
 EditResult edit_brush_line(Region *r, int x0, int y0, int x1, int y1, int radius, int terrain);
 /* Filled rectangle, corners inclusive (any order). */
 EditResult edit_fill_rect(Region *r, int x0, int y0, int x1, int y1, int terrain);
-/* 4-connected flood fill. Base type: fills the contiguous area of the same
- * base. Feature type / FEATURE_NONE: fills the contiguous area that has the
- * same feature AND the same base (so "fill this meadow with tall grass"
- * stops at water). */
+/* 4-connected flood fill over the contiguous area that matches the start
+ * tile on the target layer AND every layer below it (so filling grass cover
+ * stays on one kind of base, filling trees stays on one kind of surface). */
 EditResult edit_flood_fill(Region *r, int x, int y, int terrain);
+
+/* ---- erasing ------------------------------------------------------------ */
+enum { ERASE_COVER = 1, ERASE_FEATURE = 2, ERASE_ENTITY = 4, ERASE_ALL = 7 };
+/* Clear the selected layers (ERASE_* mask) in a square brush. The base layer
+ * can't be erased (every tile has ground); paint another base instead. */
+EditResult edit_erase(Region *r, int cx, int cy, int radius, unsigned layers);
+/* Same over a rectangle, corners inclusive. */
+EditResult edit_erase_rect(Region *r, int x0, int y0, int x1, int y1, unsigned layers);
+/* Parse "cover,feature,entity" / "all" into an ERASE_* mask (0 on error). */
+unsigned edit_erase_parse(const char *s);
 
 /* ---- procedural tools ------------------------------------------------- */
 #define NOISE_MAX_BANDS 16
 
 typedef struct {
-    int terrain;   /* base noise: a BASE type; feature noise: a FEATURE type or FEATURE_NONE */
-    float weight;  /* relative share of the map (0 = unused) */
+    int terrain;   /* a type of the target layer, or TERRAIN_NONE ("leave empty"; cover/feature only) */
+    float weight;  /* relative share (0 = unused) */
 } NoiseBand;
 
 typedef struct {
     uint32_t seed;
     float scale;        /* approximate blob size in tiles (e.g. 12) */
-    int octaves;        /* detail layers (1..8), default 4 */
+    int octaves;        /* detail layers (1..8), default 3 */
     float persistence;  /* amplitude falloff per octave, default 0.5 */
     int n_bands;
     NoiseBand bands[NOISE_MAX_BANDS]; /* ordered low -> high noise value */
 } NoiseParams;
 
-void noise_params_default(NoiseParams *np);
-void feature_noise_params_default(NoiseParams *np);
+void noise_params_default(NoiseParams *np, TerrainLayer layer);
 
-/* Repaint the ENTIRE base layer from fractal Perlin noise. Bands are ordered
- * from lowest to highest noise value (think elevation: water, sand, grass,
- * stone) and each band covers a share of the map proportional to its weight
- * (quantile-based, so weights 1:1 give exactly half the map each). Entities
- * are untouched; features survive unless their new base disallows them.
- * Deterministic for a given seed. */
-EditResult edit_noise_base(Region *r, const NoiseParams *np);
-
-/* Scatter features from fractal Perlin noise, respecting allowed_on.
- * Bands are features or FEATURE_NONE ("leave empty"), ordered low -> high so
- * neighbouring bands blend (e.g. none, grass, tall_grass, tree = meadow
- * thickening into forest). Each base terrain is filled independently: only
- * bands allowed on it compete, and weights are its share of THAT base.
- * Only empty tiles and tiles holding a listed feature are regenerated, so
- * hand-placed walls, doors, bridges etc. survive a re-roll. */
-EditResult edit_noise_features(Region *r, const NoiseParams *np);
+/* Regenerate one terrain layer from fractal Perlin noise.
+ *
+ * Bands are ordered from lowest to highest noise value, so neighbouring bands
+ * blend (water, sand, dirt, stone / none, grass, tall_grass, tree). Weights are
+ * shares, quantile-based (weights 1:1 give exactly half each).
+ *  - LAYER_BASE: repaints every tile; weights are shares of the whole map.
+ *  - LAYER_COVER / LAYER_FEATURE: each kind of ground below (base for cover,
+ *    surface for features) is filled separately: only bands allowed on it
+ *    compete, and weights are shares of THAT ground. Only empty tiles and
+ *    tiles holding a listed type are regenerated, so hand-placed floors,
+ *    walls, doors etc. survive a re-roll.
+ * Upper layers that no longer fit are removed afterwards. Deterministic per seed. */
+EditResult edit_noise(Region *r, TerrainLayer layer, const NoiseParams *np);
 
 /* ---- entities --------------------------------------------------------- */
 /* Place an entity, replacing any entity already on that tile. Placing the
  * PLAYER type moves the region's spawn point instead. props may be NULL. */
 EditResult edit_place_entity(Region *r, int type, int x, int y, const char *props);
 EditResult edit_remove_entity_at(Region *r, int x, int y);
-/* Remove every entity within the brush square. */
-EditResult edit_erase_entities(Region *r, int cx, int cy, int radius);
 EditResult edit_move_entity(Region *r, int from_x, int from_y, int to_x, int to_y);
 /* Set or (with empty value) clear a property on the entity at (x,y). */
 EditResult edit_set_entity_prop(Region *r, int x, int y, const char *key, const char *value);

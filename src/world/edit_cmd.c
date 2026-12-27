@@ -54,7 +54,8 @@ static bool want(const Args *a, int n, const char *usage, char *err, size_t errc
 static bool terrain_arg(const char *s, int *out, char *err, size_t errcap)
 {
     *out = terrain_parse(s);
-    if (*out < 0) return set_err(err, errcap, "unknown terrain '%s' (use a glyph or id from the legend, or 'none' to clear a feature)", s);
+    if (*out < 0 || *out == TERRAIN_NONE)
+        return set_err(err, errcap, "unknown terrain '%s' (use a glyph or id from the legend; use 'erase' to clear layers)", s);
     return true;
 }
 
@@ -64,14 +65,14 @@ static bool result(EditResult r, const char *cmd, char *err, size_t errcap)
     return set_err(err, errcap, "%s: %s", cmd, edit_result_str(r));
 }
 
-/* noise / feature_noise <seed> <scale> <terrain>:<weight> ... [octaves=N] [persistence=P] */
-static bool parse_noise(const Args *a, bool feature, NoiseParams *np, char *err, size_t errcap)
+/* noise / cover_noise / feature_noise <seed> <scale> <terrain>:<weight> ... [octaves=N] [persistence=P] */
+static bool parse_noise(const Args *a, TerrainLayer layer, NoiseParams *np, char *err, size_t errcap)
 {
     const char *cmd = a->argv[0];
+    const char *kind = layer == LAYER_BASE ? "base" : layer == LAYER_COVER ? "cover|none" : "feature|none";
     if (a->argc < 4)
-        return set_err(err, errcap, "usage: %s <seed> <scale> <%s>:<weight> ... [octaves=N] [persistence=P]", cmd,
-                       feature ? "feature|none" : "base");
-    if (feature) feature_noise_params_default(np); else noise_params_default(np);
+        return set_err(err, errcap, "usage: %s <seed> <scale> <%s>:<weight> ... [octaves=N] [persistence=P]", cmd, kind);
+    noise_params_default(np, layer);
     np->n_bands = 0;
     char *end;
     unsigned long seed = strtoul(a->argv[1], &end, 10);
@@ -93,8 +94,8 @@ static bool parse_noise(const Args *a, bool feature, NoiseParams *np, char *err,
         if (!colon || colon == tokbuf) return set_err(err, errcap, "%s: band '%s' must be <terrain>:<weight>", cmd, a->argv[i]);
         *colon = '\0';
         int t = terrain_parse(tokbuf);
-        if (feature ? !(terrain_is_feature(t) || t == FEATURE_NONE) : !terrain_is_base(t))
-            return set_err(err, errcap, "%s: '%s' is not a %s", cmd, tokbuf, feature ? "feature (or none)" : "base terrain");
+        bool ok = terrain_layer(t) == (int)layer || (t == TERRAIN_NONE && layer != LAYER_BASE);
+        if (!ok) return set_err(err, errcap, "%s: '%s' is not a %s terrain", cmd, tokbuf, kind);
         if (np->n_bands >= NOISE_MAX_BANDS) return set_err(err, errcap, "%s: at most %d bands", cmd, NOISE_MAX_BANDS);
         np->bands[np->n_bands++] = (NoiseBand){ t, strtof(colon + 1, NULL) };
     }
@@ -145,11 +146,11 @@ bool edit_cmd_exec(Region *r, const char *line, char *err, size_t errcap)
             !terrain_arg(a.argv[3], &t, err, errcap)) return false;
         return terrain_result(edit_flood_fill(r, v[0], v[1], t), cmd, t, err, errcap);
     }
-    if (strcmp(cmd, "noise") == 0 || strcmp(cmd, "feature_noise") == 0) {
-        bool feat = cmd[0] == 'f';
+    if (strcmp(cmd, "noise") == 0 || strcmp(cmd, "cover_noise") == 0 || strcmp(cmd, "feature_noise") == 0) {
+        TerrainLayer layer = cmd[0] == 'n' ? LAYER_BASE : cmd[0] == 'c' ? LAYER_COVER : LAYER_FEATURE;
         NoiseParams np;
-        if (!parse_noise(&a, feat, &np, err, errcap)) return false;
-        return result(feat ? edit_noise_features(r, &np) : edit_noise_base(r, &np), cmd, err, errcap);
+        if (!parse_noise(&a, layer, &np, err, errcap)) return false;
+        return result(edit_noise(r, layer, &np), cmd, err, errcap);
     }
     if (strcmp(cmd, "place") == 0) {
         if (!want(&a, 4, "place <entity> <x> <y> [key=value ...]", err, errcap) || !ints(&a, 2, 2, v, err, errcap))
@@ -177,9 +178,18 @@ bool edit_cmd_exec(Region *r, const char *line, char *err, size_t errcap)
         return result(edit_remove_entity_at(r, v[0], v[1]), cmd, err, errcap);
     }
     if (strcmp(cmd, "erase") == 0) {
-        if (!want(&a, 4, "erase <x> <y> <radius>", err, errcap) || !ints(&a, 1, 3, v, err, errcap)) return false;
-        EditResult res = edit_erase_entities(r, v[0], v[1], v[2]);
-        return res == EDIT_ERR_NOT_FOUND ? true : result(res, cmd, err, errcap);
+        if (!want(&a, 4, "erase <x> <y> <radius> [cover,feature,entity|all]", err, errcap) || !ints(&a, 1, 3, v, err, errcap))
+            return false;
+        unsigned layers = a.argc > 4 ? edit_erase_parse(a.argv[4]) : ERASE_ALL;
+        if (!layers) return set_err(err, errcap, "erase: layers must be a comma list of cover, feature, entity (or all)");
+        return result(edit_erase(r, v[0], v[1], v[2], layers), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "clear") == 0) {
+        if (!want(&a, 5, "clear <x0> <y0> <x1> <y1> [cover,feature,entity|all]", err, errcap) || !ints(&a, 1, 4, v, err, errcap))
+            return false;
+        unsigned layers = a.argc > 5 ? edit_erase_parse(a.argv[5]) : ERASE_ALL;
+        if (!layers) return set_err(err, errcap, "clear: layers must be a comma list of cover, feature, entity (or all)");
+        return result(edit_erase_rect(r, v[0], v[1], v[2], v[3], layers), cmd, err, errcap);
     }
     if (strcmp(cmd, "move") == 0) {
         if (!want(&a, 5, "move <x0> <y0> <x1> <y1>", err, errcap) || !ints(&a, 1, 4, v, err, errcap)) return false;

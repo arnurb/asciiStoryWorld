@@ -10,7 +10,7 @@
 #include "../world/region.h"
 #include "gfx.h"
 
-enum { SHOW_BASE = 1, SHOW_FEATURES = 2, SHOW_ENTITIES = 4, SHOW_ALL = 7 };
+enum { SHOW_BASE = 1, SHOW_COVER = 2, SHOW_FEATURES = 4, SHOW_ENTITIES = 8, SHOW_ALL = 15 };
 
 typedef struct {
     int view_x, view_y;     /* top-left region tile of the view */

@@ -5,56 +5,96 @@
 #include "../core/util.h"
 
 #define ON(b) (1u << TER_##b)
-#define ON_LAND (ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE) | ON(FLOOR))
+#define ON_LAND_BASE (ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE))
+#define ON_GROUND (ON(DIRT) | ON(SAND) | ON(STONE) | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS))
+#define ON_LAND_SURFACE (ON_LAND_BASE | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS) | ON(SOIL) | ON(FLOOR))
 
 const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
 #define BASE(id, g, s, n, c, r, R, G, B, f, d) { g, s, n, LAYER_BASE, c, r, { R, G, B, 255 }, 0, f, d },
+#define COVER(id, ...)
 #define FEATURE(id, ...)
 #include "terrain.def"
 #undef BASE
+#undef COVER
 #undef FEATURE
 #define BASE(id, ...)
+#define COVER(id, g, s, n, c, r, R, G, B, A, on, f, d) { g, s, n, LAYER_COVER, c, r, { R, G, B, A }, on, f, d },
+#define FEATURE(id, ...)
+#include "terrain.def"
+#undef BASE
+#undef COVER
+#undef FEATURE
+#define BASE(id, ...)
+#define COVER(id, ...)
 #define FEATURE(id, g, s, n, c, r, R, G, B, A, on, f, d) { g, s, n, LAYER_FEATURE, c, r, { R, G, B, A }, on, f, d },
 #include "terrain.def"
 #undef BASE
+#undef COVER
 #undef FEATURE
 };
 
-_Static_assert(TER_COUNT < FEATURE_NONE, "too many terrain types for uint8 storage");
-_Static_assert(TER_BASE_END <= 32, "allowed_on bitmask holds at most 32 base types");
+_Static_assert(TER_COUNT < TERRAIN_NONE, "too many terrain types for uint8 storage");
+_Static_assert(TER_COVER_END <= 32, "allowed_on bitmask holds at most 32 base+cover types");
 
-bool terrain_feature_allowed(int feature, int base)
+int terrain_layer(int t)
 {
-    if (!terrain_is_feature(feature)) return true;
-    return terrain_is_base(base) && (TERRAIN_DEFS[feature].allowed & (1u << base));
+    if (terrain_is_base(t)) return LAYER_BASE;
+    if (terrain_is_cover(t)) return LAYER_COVER;
+    if (terrain_is_feature(t)) return LAYER_FEATURE;
+    return -1;
 }
 
-void terrain_allowed_str(int feature, char *out, size_t cap)
+const char *terrain_layer_name(int layer)
+{
+    static const char *names[] = { "base", "cover", "feature" };
+    return layer >= 0 && layer < LAYER_TERRAIN_COUNT ? names[layer] : "?";
+}
+
+bool terrain_cover_allowed(int cover, int base)
+{
+    if (!terrain_is_cover(cover)) return true;
+    return terrain_is_base(base) && (TERRAIN_DEFS[cover].allowed & (1u << base));
+}
+
+bool terrain_feature_allowed(int feature, int surface)
+{
+    if (!terrain_is_feature(feature)) return true;
+    return surface >= 0 && surface < TER_COVER_END && (TERRAIN_DEFS[feature].allowed & (1u << surface));
+}
+
+void terrain_allowed_str(int t, char *out, size_t cap)
 {
     size_t n = 0;
     if (cap) out[0] = '\0';
-    if (!terrain_is_feature(feature)) { snprintf(out, cap, "any base"); return; }
-    for (int b = 0; b < TER_BASE_COUNT; b++) {
-        if (!(TERRAIN_DEFS[feature].allowed & (1u << b))) continue;
+    if (!terrain_is_cover(t) && !terrain_is_feature(t)) { snprintf(out, cap, "anything"); return; }
+    for (int b = 0; b < TER_COVER_END; b++) {
+        if (!(TERRAIN_DEFS[t].allowed & (1u << b))) continue;
         int w = snprintf(out + n, cap > n ? cap - n : 0, "%s%s", n ? ", " : "", TERRAIN_DEFS[b].id);
         if (w > 0) n += (size_t)w;
         if (n >= cap) break;
     }
 }
 
-bool terrain_pair_walkable(int base, int feature)
+bool terrain_stack_walkable(int base, int cover, int feature)
 {
-    bool base_ok = terrain_is_base(base) && (TERRAIN_DEFS[base].flags & T_WALK);
-    if (!terrain_is_feature(feature)) return base_ok;
-    unsigned ff = TERRAIN_DEFS[feature].flags;
-    if (ff & T_SPAN) return true;
-    return base_ok && (ff & T_WALK);
+    bool ok = terrain_is_base(base) && (TERRAIN_DEFS[base].flags & T_WALK);
+    if (terrain_is_cover(cover)) {
+        unsigned cf = TERRAIN_DEFS[cover].flags;
+        ok = (cf & T_SPAN) ? true : ok && (cf & T_WALK);
+    }
+    if (terrain_is_feature(feature)) {
+        unsigned ff = TERRAIN_DEFS[feature].flags;
+        ok = (ff & T_SPAN) ? true : ok && (ff & T_WALK);
+    }
+    return ok;
 }
 
-bool terrain_pair_opaque(int base, int feature)
+bool terrain_stack_opaque(int base, int cover, int feature)
 {
-    if (terrain_is_base(base) && (TERRAIN_DEFS[base].flags & T_OPAQUE)) return true;
-    return terrain_is_feature(feature) && (TERRAIN_DEFS[feature].flags & T_OPAQUE);
+    int ids[3] = { base, cover, feature };
+    for (int i = 0; i < 3; i++)
+        if (ids[i] >= 0 && ids[i] < TER_COUNT && (TERRAIN_DEFS[ids[i]].flags & T_OPAQUE)) return true;
+    return false;
 }
 
 const EntityDef ENTITY_DEFS[ENT_COUNT] = {
@@ -101,7 +141,7 @@ int entity_from_id(const char *id)
 int terrain_parse(const char *s)
 {
     if (!s || !*s) return -1;
-    if (strcmp(s, "none") == 0) return FEATURE_NONE;
+    if (strcmp(s, "none") == 0) return TERRAIN_NONE;
     if (s[1] == '\0') return terrain_from_glyph(s[0]);
     return terrain_from_id(s);
 }
@@ -163,9 +203,11 @@ void registry_write_legend(FILE *f, bool json)
 {
     if (json) {
         fprintf(f, "{\n  \"rules\": \"Each tile has one BASE terrain and at most one FEATURE on top. "
-                   "A feature may only sit on the bases listed in its allowed_on. "
-                   "A tile is walkable if its base is walkable and its feature (if any) is walkable, "
-                   "or if the feature spans water (bridge). Entities are a separate layer above terrain.\",\n");
+                   "Each tile stacks: one BASE (ground), at most one COVER lying on it (grass, snow, floor...), "
+                   "and at most one FEATURE standing on the surface (cover if present, else base). "
+                   "A cover's allowed_on lists bases; a feature's allowed_on lists surfaces. "
+                   "A tile is walkable if every layer present is walkable, or a feature spans water (bridge). "
+                   "Entities are a separate layer above terrain.\",\n");
         fprintf(f, "  \"terrain\": [\n");
         for (int i = 0; i < TER_COUNT; i++) {
             const TerrainDef *t = &TERRAIN_DEFS[i];
@@ -178,15 +220,15 @@ void registry_write_legend(FILE *f, bool json)
             json_str(f, t->name);
             fprintf(f, ", \"layer\": \"%s\", \"walkable\": %s, \"spans_water\": %s, \"blocks_sight\": %s, "
                        "\"water\": %s, \"hazard\": %s, \"door\": %s, \"description\": ",
-                    t->layer == LAYER_BASE ? "base" : "feature",
+                    terrain_layer_name(t->layer),
                     (t->flags & T_WALK) ? "true" : "false", (t->flags & T_SPAN) ? "true" : "false",
                     (t->flags & T_OPAQUE) ? "true" : "false", (t->flags & T_WATER) ? "true" : "false",
                     (t->flags & T_HAZARD) ? "true" : "false", (t->flags & T_DOOR) ? "true" : "false");
             json_str(f, t->desc);
-            if (t->layer == LAYER_FEATURE) {
+            if (t->layer != LAYER_BASE) {
                 fprintf(f, ", \"allowed_on\": [");
                 bool first = true;
-                for (int b = 0; b < TER_BASE_COUNT; b++)
+                for (int b = 0; b < TER_COVER_END; b++)
                     if (t->allowed & (1u << b)) { fprintf(f, "%s\"%s\"", first ? "" : ", ", TERRAIN_DEFS[b].id); first = false; }
                 fprintf(f, "]");
             }
@@ -214,14 +256,16 @@ void registry_write_legend(FILE *f, bool json)
         return;
     }
 
-    fprintf(f, "Each tile = one BASE terrain + optional FEATURE on top + optional ENTITY.\n"
-               "Walkable if base and feature are walkable, or the feature spans water (S).\n");
+    fprintf(f, "Each tile = one BASE + optional COVER on the base + optional FEATURE on the surface\n"
+               "(surface = cover if present, else base) + optional ENTITY.\n"
+               "Walkable if every layer present is walkable, or a feature spans water (S).\n");
     for (int i = 0; i < TER_COUNT; i++) {
         const TerrainDef *t = &TERRAIN_DEFS[i];
         if (i == 0) fprintf(f, "BASE TERRAIN (W=walkable)\n");
-        if (i == TER_BASE_COUNT) fprintf(f, "FEATURES (W=walkable on walkable base, S=spans water, O=blocks sight)\n");
+        if (i == TER_BASE_END) fprintf(f, "COVER (lies on a base; W=walkable)\n");
+        if (i == TER_COVER_END) fprintf(f, "FEATURES (stand on the surface; W=walkable, S=spans water, O=blocks sight)\n");
         char on[128] = "";
-        if (t->layer == LAYER_FEATURE) {
+        if (t->layer != LAYER_BASE) {
             char lst[112];
             terrain_allowed_str(i, lst, sizeof lst);
             snprintf(on, sizeof on, "  [on: %s]", lst);

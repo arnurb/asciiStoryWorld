@@ -18,13 +18,14 @@ make test                    # headless tests
 
 | Input | Action |
 |---|---|
-| click palette icon | choose base terrain / feature / entity / eraser |
+| click palette icon | choose base / cover / feature / entity |
 | left click / drag on map | paint with the brush |
 | Shift + left click | flood fill (terrain) |
 | right click | pick the tile/entity under the cursor |
 | `[` `]` | brush size |
-| `B` / `F` / `E` (or the Show buttons) | show/hide the base, feature and entity layers |
-| `N` | noise panel. **Base** tab regenerates the ground; **Feature** tab scatters grass, trees, cacti, moss … only where each is allowed (weights, order, seed, blob size, detail) |
+| `B` / `C` / `F` / `E` (or the Show buttons) | show/hide the base, cover, feature and entity layers |
+| `X` (or the eraser icon) | eraser; the toggles next to it choose which layers it clears (cover / feature / entity, any combination) |
+| `N` | noise panel with **Base / Cover / Feature** tabs: ground, then grass/snow/moss, then trees/cacti/boulders — each only where allowed (weights, order, seed, blob size, detail) |
 | `Ctrl+Z` / `Ctrl+S` | undo / save |
 | `:` or Enter | command line (same language as `docs/EDIT_COMMANDS.md`), e.g. `prop 24 24 name "Old Gardener"` |
 | `P` / `F5` | play-test from the `@` spawn (Esc returns; changes discarded) |

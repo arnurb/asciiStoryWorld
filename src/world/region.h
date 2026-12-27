@@ -1,7 +1,8 @@
 /*
- * region.h — one 50x50 region with three layers:
+ * region.h — one 50x50 region with four layers:
  *   base[y][x]     ground terrain (always set)
- *   feature[y][x]  terrain feature on top, or FEATURE_NONE
+ *   cover[y][x]    upper layer lying on the base (grass, snow, floor ...), or TERRAIN_NONE
+ *   feature[y][x]  thing standing on the surface (tree, wall ...), or TERRAIN_NONE
  *   entities       NPCs, creatures, objects, items (sparse list)
  *
  * Plain data, fixed size, no pointers: a Region can be copied with memcpy
@@ -29,13 +30,14 @@ typedef struct {
     char biome[32];
     char description[256];
     uint8_t base[REGION_H][REGION_W];    /* TerrainId of a BASE type */
-    uint8_t feature[REGION_H][REGION_W]; /* TerrainId of a FEATURE type, or FEATURE_NONE */
+    uint8_t cover[REGION_H][REGION_W];   /* TerrainId of a COVER type, or TERRAIN_NONE */
+    uint8_t feature[REGION_H][REGION_W]; /* TerrainId of a FEATURE type, or TERRAIN_NONE */
     int spawn_x, spawn_y;                /* player start (-1 if none) */
     int n_entities;
     Entity entities[REGION_MAX_ENTITIES];
 } Region;
 
-/* Reset to a blank region: all base = fill_base, no features, no entities,
+/* Reset to a blank region: all base = fill_base, no cover/features/entities,
  * spawn at centre. */
 void region_init(Region *r, int fill_base);
 
@@ -53,12 +55,17 @@ bool region_opaque(const Region *r, int x, int y);
 /* True if the tile can be entered: walkable terrain and no blocking entity. */
 bool region_passable(const Region *r, int x, int y);
 
-/* Remove every feature that is not allowed on its base (see allowed_on in
- * terrain.def). Returns the number of features removed. */
+/* Surface of a tile: its cover if present, else its base. */
+int region_surface(const Region *r, int x, int y);
+
+/* Cascade the allowed_on rules at one tile / everywhere: a cover that its base
+ * disallows is removed, then a feature that its surface disallows is removed.
+ * Returns the number of layers removed. */
+int region_fix_tile(Region *r, int x, int y);
 int region_enforce_constraints(Region *r);
 
 /* The glyph shown at (x,y) in the combined ASCII view: entity glyph if any,
- * else feature glyph, else base glyph. */
+ * else feature glyph, else cover glyph, else base glyph. */
 char region_glyph_at(const Region *r, int x, int y, bool show_spawn);
 
 #endif

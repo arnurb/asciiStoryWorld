@@ -3,13 +3,15 @@ meta name Whispering Meadow
 meta biome meadow
 meta description A sunlit field humming with bees.
 noise 7 16 water:2 sand:1 dirt:7 stone:2
-feature_noise 8 8 none:3 grass:8 tall_grass:3 flowers:1 tree:4 cactus:1 rocks:1 moss:3
+cover_noise 5 12 none:2 grass:8 gravel:1 moss:2
+feature_noise 8 8 none:6 tall_grass:2 flowers:1 tree:3 cactus:1 stones:1 boulder:1
+brush 25 25 4 grass
 brush 25 25 4 flowers
-line 0 10 49 10 0 none
+clear 0 10 49 10 cover,feature
 rect 30 30 40 36 dirt
 rect 30 30 40 36 stone_wall
 rect 31 31 39 35 floor
-rect 31 31 39 35 none
+clear 31 31 39 35 feature
 terrain 35 36 door
 rect 3 38 12 46 water
 line 7 38 7 46 0 bridge

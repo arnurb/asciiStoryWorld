@@ -60,7 +60,7 @@ def build_font(ttf):
 
 def parse_defs():
     rows = []
-    for fname, macros in (("terrain.def", ("BASE", "FEATURE")), ("entities.def", ("ENTITY",))):
+    for fname, macros in (("terrain.def", ("BASE", "COVER", "FEATURE")), ("entities.def", ("ENTITY",))):
         with open(os.path.join(ROOT, "src", "world", fname)) as f:
             for line in f:
                 m = re.match(r"(\w+)\((.*)\)\s*$", line.strip())
@@ -72,10 +72,10 @@ def parse_defs():
                 raw = parts[1]
                 glyph = raw[1:-1].replace("\\'", "'").replace("\\\\", "\\")  # strip quotes, unescape
                 name = parts[3].strip('"')
-                if macro in ("BASE", "FEATURE"):
+                if macro in ("BASE", "COVER", "FEATURE"):
                     col, row = int(parts[4]), int(parts[5])
                     bg = tuple(int(v) for v in parts[6:9])
-                    if macro == "FEATURE" and int(parts[9]) == 0:
+                    if macro != "BASE" and int(parts[9]) == 0:
                         bg = None
                     name = f"{name} ({macro.lower()})"
                 else:

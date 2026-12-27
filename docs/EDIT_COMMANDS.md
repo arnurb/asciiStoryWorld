@@ -7,18 +7,19 @@ A line-based command language over the region editing API
 Terrain/entity arguments accept a **glyph** (`T`) or an **id** (`tree`).
 Lines starting with `#` are comments; markdown fences are skipped.
 
-Terrain commands write the **layer implied by the type**: a base type
-(`dirt`, `water` …) changes the ground, a feature type (`grass`, `tree`,
-`stone_wall` …) changes the feature layer and leaves the ground alone, and
-`none` clears the feature layer. So `rect 0 0 9 9 water` then
-`line 0 5 9 5 0 bridge` gives a bridge over water.
+Terrain commands write the **layer implied by the type**: base (`dirt`,
+`water` …), cover (`grass`, `snow`, `floor` …) or feature (`tree`,
+`stone_wall` …). So `rect 0 0 9 9 water` then `line 0 5 9 5 0 bridge` gives a
+bridge over water. Use `erase`/`clear` to remove cover, features or entities.
 
-**Constraints.** Every feature lists the bases it may sit on (`allowed_on` in
-the legend; e.g. cactus → sand, grass/trees/flowers → dirt, moss → stone,
-bridge → water/lava, walls/doors → any land). They are always enforced:
-area commands skip disallowed tiles, a command that could place nothing fails
-with an error naming the allowed bases, and changing a base removes features
-that no longer fit.
+**Constraints and cascade.** Every cover lists the bases it may lie on, every
+feature the surfaces (cover, or bare base) it may stand on — `allowed_on` in
+the legend; e.g. grass → dirt, cactus → sand, trees → grass/dirt/moss,
+bridge → water/lava. They are always enforced:
+* covers/features are never placed where they aren't allowed (area commands
+  skip those tiles; a command that placed nothing fails, naming what's allowed);
+* painting a lower layer always **replaces** it and removes any upper layer
+  that no longer fits (sand over grass+tree → bare sand).
 
 | Command | Effect |
 |---|---|
@@ -26,12 +27,14 @@ that no longer fit.
 | `brush <x> <y> <radius> <terrain>` | square brush, radius 0 = one tile |
 | `line <x0> <y0> <x1> <y1> <radius> <terrain>` | line of brush stamps |
 | `rect <x0> <y0> <x1> <y1> <terrain>` | filled rectangle (inclusive) |
-| `fill <x> <y> <terrain>` | flood fill. Base type: contiguous same base. Feature/`none`: contiguous same feature *and* same base |
+| `fill <x> <y> <terrain>` | flood fill the contiguous area matching the start tile on the target layer and every layer below it |
 | `noise <seed> <scale> <base>:<weight> ... [octaves=N] [persistence=P]` | repaint the **whole base layer** from fractal Perlin noise (see below) |
-| `feature_noise <seed> <scale> <feature\|none>:<weight> ... [octaves=N]` | scatter features from noise, respecting constraints (see below) |
+| `cover_noise <seed> <scale> <cover\|none>:<weight> ... [octaves=N]` | scatter cover from noise, per base, respecting constraints |
+| `feature_noise <seed> <scale> <feature\|none>:<weight> ... [octaves=N]` | scatter features from noise, per surface, respecting constraints |
 | `place <entity> <x> <y> [key=value ...]` | place entity (replaces occupant); `type=` picks a specific type; `place @ x y` moves spawn |
 | `remove <x> <y>` | remove entity at tile |
-| `erase <x> <y> <radius>` | remove all entities in square |
+| `erase <x> <y> <radius> [layers]` | clear layers in a square; `layers` = comma list of `cover`, `feature`, `entity`, or `all` (default) |
+| `clear <x0> <y0> <x1> <y1> [layers]` | same over a rectangle |
 | `move <x0> <y0> <x1> <y1>` | move an entity |
 | `prop <x> <y> <key> <value>` | set entity property (`""` clears) |
 | `spawn <x> <y>` | set player start |
@@ -51,33 +54,38 @@ director can be told exactly which tool calls failed and why.
   `1 1` give exactly half each).
 * `scale` ≈ blob size in tiles; `octaves` = detail (1 smooth … 8 rough).
 * Deterministic for a given seed; features and entities are untouched.
-* Features that don't fit their new base are removed.
+* Cover and features that don't fit the new ground are removed.
 * The editor's noise panel (N) shows the equivalent command for every change.
 
-## Feature noise
+## Cover and feature noise
 
-`feature_noise 8 8 none:3 grass:8 tall_grass:3 flowers:1 tree:4 cactus:1 rocks:1 moss:3`
+```
+cover_noise 5 12 none:2 grass:8 gravel:1 moss:2
+feature_noise 8 8 none:6 tall_grass:2 flowers:1 tree:3 cactus:1 stones:1 boulder:1
+```
 
-* Bands are features or `none` (leave empty), ordered low → high so
-  neighbours blend: `none, grass, tall_grass, tree` reads as a clearing
-  thickening into forest.
-* **Each base is filled separately**: only the bands allowed on that base
-  compete, and weights are shares *of that base*. Above, sand gets
-  none:cactus:rocks = 3:1:1, stone gets none:rocks:moss = 3:1:3, dirt gets the
-  rest — wherever those bases are.
-* Only empty tiles and tiles holding a listed feature are regenerated, so
-  hand-built walls, doors and bridges survive a re-roll.
+* Bands are types of that layer or `none` (leave empty), ordered low → high so
+  neighbours blend: `none, tall_grass, tree` reads as a clearing thickening
+  into forest.
+* **Each kind of ground below is filled separately** (cover: per base;
+  features: per surface). Only bands allowed there compete and weights are
+  shares *of that ground*: above, sand gets none:cactus:stones:boulder =
+  6:1:1:1 wherever the sand is.
+* Only empty tiles and tiles holding a listed type are regenerated, so floors,
+  walls, doors and bridges survive a re-roll.
+* Typical workflow: `noise` (ground) → `cover_noise` → `feature_noise`.
 
 ## Example
 
 ```
 meta name Whispering Meadow
 noise 7 16 water:2 sand:1 dirt:7 stone:2
-feature_noise 8 8 none:3 grass:8 tall_grass:3 tree:4 cactus:1 moss:3
+cover_noise 5 12 none:2 grass:8 moss:2
+feature_noise 8 8 none:6 tall_grass:2 tree:3 cactus:1
 rect 30 30 40 36 dirt
 rect 30 30 40 36 stone_wall
 rect 31 31 39 35 floor
-rect 31 31 39 35 none
+clear 31 31 39 35 feature
 terrain 35 36 door
 place N 24 24 type=elder name="Old Gardener" tag=opp1
 prop 24 24 dialogue "The garden is dying...|Will you help?"

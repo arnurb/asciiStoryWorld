@@ -70,8 +70,9 @@ static void try_move(App *a, int dx, int dy)
         return;
     }
     if (!region_walkable(w, nx, ny)) {
-        int f = w->feature[ny][nx];
-        int t = terrain_is_feature(f) && !(TERRAIN_DEFS[f].flags & T_WALK) ? f : w->base[ny][nx];
+        int f = w->feature[ny][nx], c = w->cover[ny][nx];
+        int t = terrain_is_feature(f) && !(TERRAIN_DEFS[f].flags & (T_WALK | T_SPAN)) ? f
+              : terrain_is_cover(c) && !(TERRAIN_DEFS[c].flags & T_WALK) ? c : w->base[ny][nx];
         snprintf(p->message, sizeof p->message, "%s blocks your path.", TERRAIN_DEFS[t].name);
         return;
     }
@@ -128,9 +129,11 @@ void play_draw(App *a)
     snprintf(buf, sizeof buf, "Position (%d,%d)   Turn %d", p->px, p->py, p->turn);
     gfx_text(g, x, y, buf, COL_TEXT);
     y += FONT_H;
-    int b = p->world->base[p->py][p->px], f = p->world->feature[p->py][p->px];
-    if (terrain_is_feature(f)) snprintf(buf, sizeof buf, "Standing on: %s (%s)", TERRAIN_DEFS[f].name, TERRAIN_DEFS[b].name);
-    else snprintf(buf, sizeof buf, "Standing on: %s", TERRAIN_DEFS[b].name);
+    int b = p->world->base[p->py][p->px], c = p->world->cover[p->py][p->px], f = p->world->feature[p->py][p->px];
+    int n = snprintf(buf, sizeof buf, "Standing on: ");
+    if (terrain_is_feature(f)) n += snprintf(buf + n, sizeof buf - (size_t)n, "%s, ", TERRAIN_DEFS[f].name);
+    if (terrain_is_cover(c)) n += snprintf(buf + n, sizeof buf - (size_t)n, "%s, ", TERRAIN_DEFS[c].name);
+    snprintf(buf + n, sizeof buf - (size_t)n, "%s", TERRAIN_DEFS[b].name);
     gfx_text(g, x, y, buf, COL_DIM);
     y += FONT_H + 10;
 

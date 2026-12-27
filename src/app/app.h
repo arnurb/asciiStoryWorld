@@ -20,14 +20,14 @@
 
 typedef enum { MODE_EDITOR, MODE_PLAY } AppMode;
 
-typedef enum { PAL_TERRAIN, PAL_CLEAR_FEATURE, PAL_ENTITY, PAL_ERASER } PaletteKind;
+typedef enum { PAL_TERRAIN, PAL_ENTITY, PAL_ERASER } PaletteKind;
 typedef struct { PaletteKind kind; int id; } PaletteEntry;
 
 /* Editable band list for a noise tool. Rows are in band order (low -> high). */
 #define NOISE_UI_ROWS 48
 typedef struct {
     int n;
-    int ids[NOISE_UI_ROWS];       /* terrain id, or FEATURE_NONE for "leave empty" */
+    int ids[NOISE_UI_ROWS];       /* terrain id, or TERRAIN_NONE for "leave empty" */
     float weight[NOISE_UI_ROWS];
     NoiseParams p;                /* seed / scale / octaves (bands rebuilt on apply) */
     char cmd[768];                /* equivalent edit command (shown + logged) */
@@ -50,11 +50,13 @@ typedef struct {
     int click_x, click_y;
     int mouse_x, mouse_y;
 
-    /* noise tools (N): tab 0 = base layer, tab 1 = features */
+    unsigned erase_mask;   /* ERASE_* layers the eraser clears */
+
+    /* noise tools (N): one tab per terrain layer (TerrainLayer order) */
     bool noise_open;
     int noise_tab;
     bool noise_snapshotted;            /* undo snapshot taken for this session */
-    NoiseUI noise_ui[2];
+    NoiseUI noise_ui[LAYER_TERRAIN_COUNT];
 
     Region *undo[UNDO_MAX]; /* ring of snapshots, oldest overwritten */
     int undo_top, undo_count;

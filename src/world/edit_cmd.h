@@ -4,8 +4,9 @@
  * One command per line; designed to be emitted by a narrative director / LLM
  * as "tool calls", or written by hand. Terrain/entity arguments accept either
  * a glyph ("T") or an id ("tree"). Lines starting with '#' are comments.
- * Terrain commands write the layer implied by the type: base types change the
- * ground, feature types change the feature layer, `none` clears features.
+ * Terrain commands write the layer implied by the type (base, cover or
+ * feature); lower layers replace what was there and drop upper layers that no
+ * longer fit. Use `erase` to clear cover/features/entities.
  *
  *   terrain <x> <y> <terrain>                 set one tile
  *   brush   <x> <y> <radius> <terrain>        square brush (radius 0 = 1 tile)
@@ -14,11 +15,13 @@
  *   fill    <x> <y> <terrain>                 flood fill
  *   noise   <seed> <scale> <base>:<w> ... [octaves=N] [persistence=P]
  *                                             regenerate the whole base layer
+ *   cover_noise   <seed> <scale> <cover|none>:<w> ... [octaves=N]
  *   feature_noise <seed> <scale> <feature|none>:<w> ... [octaves=N]
- *                                             scatter features (respects allowed_on)
+ *                                             scatter cover / features (respect allowed_on)
  *   place   <entity> <x> <y> [key=value ...]  place entity (replaces occupant)
  *   remove  <x> <y>                           remove entity at tile
- *   erase   <x> <y> <radius>                  remove entities in square
+ *   erase   <x> <y> <radius> [cover,feature,entity|all]   clear layers in a square (default all)
+ *   clear   <x0> <y0> <x1> <y1> [cover,feature,entity|all] clear layers in a rectangle
  *   move    <x0> <y0> <x1> <y1>               move entity
  *   prop    <x> <y> <key> <value>             set entity property ("" clears)
  *   spawn   <x> <y>                           set player start
