@@ -43,6 +43,9 @@ const char *edit_result_str(EditResult r);
  *    cover/feature that no longer fits is removed with it (cascade).
  */
 EditResult edit_set_terrain(Region *r, int x, int y, int terrain);
+/* Lowest-level write used by every tool: one in-bounds tile, layer from the
+ * type, constraints + cascade applied. Returns false if refused. */
+bool edit_put(Region *r, int x, int y, int terrain);
 /* Square brush of the given radius (0 = single tile) centred on (cx,cy).
  * Out-of-bounds parts are clipped; returns BOUNDS only if fully outside. */
 EditResult edit_brush(Region *r, int cx, int cy, int radius, int terrain);

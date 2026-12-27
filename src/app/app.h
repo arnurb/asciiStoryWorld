@@ -17,6 +17,8 @@
 #include "../world/registry.h"
 
 #define UNDO_MAX 64
+#define TOOL_MAX 20
+#define TOOL_MAX_PARAMS 12
 #define CONSOLE_CAP 512
 
 typedef enum { MODE_EDITOR, MODE_PLAY } AppMode;
@@ -67,6 +69,15 @@ typedef struct {
     PopulateParams pop;                /* creatures tab (noise_tab == LAYER_TERRAIN_COUNT) */
     char pop_cmd[256];
 
+    /* generation tools panel (T) — see tools.c */
+    bool tools_open;
+    int tool;                          /* selected tool index */
+    float tool_val[TOOL_MAX][TOOL_MAX_PARAMS];
+    int tool_pick;                     /* param waiting for a palette click, -1 none */
+    bool g_active;                     /* gesture in progress */
+    int g_x0, g_y0, g_x1, g_y1;
+    int g_pts[64], g_n;                /* polyline points (x,y pairs) */
+
     Region *undo[UNDO_MAX]; /* ring of snapshots, oldest overwritten */
     int undo_top, undo_count;
 
@@ -103,6 +114,20 @@ void editor_init(App *a);
 void editor_free(App *a);
 void editor_handle_event(App *a, const SDL_Event *ev);
 void editor_draw(App *a);
+
+/* editor widgets shared with tools.c */
+bool editor_ui_button(App *a, int x, int y, int w, int h, const char *label, bool active);
+void editor_draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int size);
+void editor_undo_push(App *a);
+void editor_run_commands(App *a, const char *const *cmds, int n); /* one undo step; status shows them */
+
+/* generation tools panel (tools.c) */
+void tools_init(Editor *e);
+void tools_draw_panel(App *a, int y);
+void tools_draw_overlay(App *a, int tile_px);
+bool tools_map_event(App *a, const SDL_Event *ev, int tx, int ty, bool on_map); /* true = consumed */
+bool tools_palette_pick(App *a, const PaletteEntry *p);                       /* true = consumed */
+bool tools_key(App *a, SDL_Keycode key);                                       /* true = consumed */
 
 void play_start(App *a);
 void play_free(App *a);

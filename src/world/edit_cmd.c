@@ -1,11 +1,13 @@
 #include "edit_cmd.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "../core/props.h"
 #include "../core/util.h"
 #include "ecology.h"
+#include "gen_tools.h"
 #include "region_edit.h"
 #include "registry.h"
 
@@ -114,6 +116,271 @@ static bool terrain_result(EditResult res, const char *cmd, int t, char *err, si
     return result(res, cmd, err, errcap);
 }
 
+/* ===================================================================== */
+/* Generation tools (gen_tools.h): options are key=value or bare flags.  */
+
+/* Value of key=value among argv[from..], or NULL. */
+static const char *opt(const Args *a, int from, const char *key)
+{
+    size_t n = strlen(key);
+    for (int i = from; i < a->argc; i++)
+        if (strncmp(a->argv[i], key, n) == 0 && a->argv[i][n] == '=') return a->argv[i] + n + 1;
+    return NULL;
+}
+
+static bool flag(const Args *a, int from, const char *name)
+{
+    for (int i = from; i < a->argc; i++)
+        if (strcmp(a->argv[i], name) == 0) return true;
+    return false;
+}
+
+static int opt_int(const Args *a, int from, const char *key, int def)
+{
+    const char *v = opt(a, from, key);
+    return v ? atoi(v) : def;
+}
+
+static float opt_float(const Args *a, int from, const char *key, float def)
+{
+    const char *v = opt(a, from, key);
+    return v ? strtof(v, NULL) : def;
+}
+
+/* Terrain option: returns def if absent, -1 for "none", -3 if unknown. */
+static int opt_terrain(const Args *a, int from, const char *key, int def)
+{
+    const char *v = opt(a, from, key);
+    if (!v) return def;
+    if (strcmp(v, "none") == 0) return -1;
+    int t = terrain_parse(v);
+    return (t < 0 || t == TERRAIN_NONE) ? -3 : t;
+}
+
+/* Default seed: a hash of the command text, so the same command always gives
+ * the same result; seed=N overrides. */
+static uint32_t cmd_seed(const Args *a, int from, const char *line)
+{
+    const char *v = opt(a, from, "seed");
+    if (v) return (uint32_t)strtoul(v, NULL, 10);
+    uint32_t h = 2166136261u;
+    for (const char *p = line; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u;
+    return h;
+}
+
+/* in=all|rect:x0,y0,x1,y1|disk:cx,cy,r  on=a|b  field=name>v|name<v|name:lo..hi */
+static bool parse_filter(const Args *a, int from, GenFilter *f, char *err, size_t errcap)
+{
+    gen_filter_init(f);
+    const char *in = opt(a, from, "in");
+    if (in && strncmp(in, "rect:", 5) == 0) {
+        if (sscanf(in + 5, "%d,%d,%d,%d", &f->x0, &f->y0, &f->x1, &f->y1) != 4)
+            return set_err(err, errcap, "in=rect:x0,y0,x1,y1");
+        if (f->x0 > f->x1) { int t = f->x0; f->x0 = f->x1; f->x1 = t; }
+        if (f->y0 > f->y1) { int t = f->y0; f->y0 = f->y1; f->y1 = t; }
+        f->shape = 1;
+    } else if (in && strncmp(in, "disk:", 5) == 0) {
+        if (sscanf(in + 5, "%d,%d,%d", &f->cx, &f->cy, &f->r) != 3) return set_err(err, errcap, "in=disk:cx,cy,r");
+        f->shape = 2;
+    } else if (in && strcmp(in, "all") != 0) {
+        return set_err(err, errcap, "in= must be all, rect:x0,y0,x1,y1 or disk:cx,cy,r");
+    }
+    const char *on = opt(a, from, "on");
+    if (on) {
+        char buf[256];
+        str_copy(buf, sizeof buf, on);
+        char *save = NULL;
+        for (char *t = str_tok(buf, "|,", &save); t && f->n_on < GEN_FILTER_MAX_ON; t = str_tok(NULL, "|,", &save)) {
+            int id = terrain_parse(t);
+            if (id < 0 || id == TERRAIN_NONE) return set_err(err, errcap, "on=: unknown terrain '%s'", t);
+            f->on[f->n_on++] = id;
+        }
+    }
+    const char *fv = opt(a, from, "field");
+    if (fv) {
+        char name[32];
+        float lo, hi;
+        if (sscanf(fv, "%31[^:<>]:%f..%f", name, &lo, &hi) == 3) { f->lo = lo; f->hi = hi; }
+        else if (sscanf(fv, "%31[^<>]>%f", name, &lo) == 2) { f->lo = lo; f->hi = 1.0f; }
+        else if (sscanf(fv, "%31[^<>]<%f", name, &hi) == 2) { f->lo = 0.0f; f->hi = hi; }
+        else return set_err(err, errcap, "field= must be name>v, name<v or name:lo..hi");
+        f->field = gen_field_find(name);
+        if (f->field < 0) return set_err(err, errcap, "unknown field '%s' (create it with: field %s <scale>)", name, name);
+    }
+    return true;
+}
+
+static bool need_terrain(int t, const char *what, char *err, size_t errcap)
+{
+    if (t == -3) return set_err(err, errcap, "%s: unknown terrain (use an id from the legend)", what);
+    return true;
+}
+
+/* Returns 1 handled ok, 0 handled with error, -1 not a generation command. */
+static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, size_t errcap)
+{
+    const char *cmd = a->argv[0];
+    int v[8] = { 0 };
+
+    if (strcmp(cmd, "field") == 0) {
+        if (!want(a, 3, "field <name> <scale> [octaves=3] [seed=N]", err, errcap)) return 0;
+        if (gen_field(a->argv[1], strtof(a->argv[2], NULL), opt_int(a, 3, "octaves", 3), cmd_seed(a, 3, line)) < 0)
+            return set_err(err, errcap, "field: too many fields (max %d)", GEN_MAX_FIELDS), 0;
+        return 1;
+    }
+    if (strcmp(cmd, "bands") == 0) {
+        if (!want(a, 3, "bands <field> <th>:<terrain|keep> ... [in=..] [on=..]", err, errcap)) return 0;
+        int f = gen_field_find(a->argv[1]);
+        if (f < 0) return set_err(err, errcap, "bands: unknown field '%s'", a->argv[1]), 0;
+        float th[16];
+        int types[16], n = 0;
+        for (int i = 2; i < a->argc && n < 16; i++) {
+            if (strchr(a->argv[i], '=')) continue; /* option */
+            char buf[128];
+            str_copy(buf, sizeof buf, a->argv[i]);
+            char *c = strchr(buf, ':');
+            if (!c) return set_err(err, errcap, "bands: '%s' must be <threshold>:<terrain|keep>", a->argv[i]), 0;
+            *c = '\0';
+            th[n] = strtof(buf, NULL);
+            if (strcmp(c + 1, "keep") == 0) types[n] = GEN_KEEP;
+            else {
+                types[n] = terrain_parse(c + 1);
+                if (types[n] < 0 || types[n] == TERRAIN_NONE)
+                    return set_err(err, errcap, "bands: unknown terrain '%s'", c + 1), 0;
+            }
+            n++;
+        }
+        GenFilter flt;
+        if (!parse_filter(a, 2, &flt, err, errcap)) return 0;
+        return result(gen_bands(r, f, th, types, n, &flt), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "scatter") == 0) {
+        if (!want(a, 3, "scatter <terrain|entity> <prob> [in=..] [on=..] [field=..] [spacing=N] [max=N] [seed=N]", err,
+                  errcap)) return 0;
+        int t = terrain_parse(a->argv[1]);
+        bool ent = false;
+        if (t < 0 || t == TERRAIN_NONE) {
+            t = entity_parse(a->argv[1]);
+            ent = true;
+            if (t < 0) return set_err(err, errcap, "scatter: unknown terrain or entity '%s'", a->argv[1]), 0;
+        }
+        GenFilter flt;
+        if (!parse_filter(a, 3, &flt, err, errcap)) return 0;
+        int placed = 0;
+        gen_scatter(r, t, ent, strtof(a->argv[2], NULL), &flt, opt_int(a, 3, "spacing", 0), opt_int(a, 3, "max", 0),
+                    cmd_seed(a, 3, line), &placed);
+        return 1;
+    }
+    if (strcmp(cmd, "river") == 0) {
+        if (!want(a, 5, "river <x0> <y0> <x1> <y1> [width=3] [wobble=4] [kind=water] [bank=sand|none] [bank_width=1] "
+                        "[crossings=0] [seed=N]", err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
+        int kind = opt_terrain(a, 5, "kind", TER_WATER), bank = opt_terrain(a, 5, "bank", TER_SAND);
+        if (!need_terrain(kind, "river kind", err, errcap) || !need_terrain(bank, "river bank", err, errcap)) return 0;
+        return result(gen_river(r, v[0], v[1], v[2], v[3], opt_int(a, 5, "width", 3), opt_int(a, 5, "wobble", 4), kind,
+                                bank, opt_int(a, 5, "bank_width", 1), opt_int(a, 5, "crossings", 0), cmd_seed(a, 5, line)),
+                      cmd, err, errcap);
+    }
+    if (strcmp(cmd, "path") == 0) {
+        int pts[64], n = 0, i = 1;
+        for (; i < a->argc && n < 32; i++) {
+            int x, y;
+            if (sscanf(a->argv[i], "%d,%d", &x, &y) != 2 || strchr(a->argv[i], '=')) break;
+            pts[2 * n] = x;
+            pts[2 * n + 1] = y;
+            n++;
+        }
+        if (n < 2) return set_err(err, errcap, "usage: path <x,y> <x,y> ... [type=dirt|none] [width=1] [wobble=0] [clear] [wear] [seed=N]"), 0;
+        int type = opt_terrain(a, i, "type", -1);
+        if (!need_terrain(type, "path type", err, errcap)) return 0;
+        return result(gen_path(r, pts, n, type, opt_int(a, i, "width", 1), opt_int(a, i, "wobble", 0), flag(a, i, "clear"),
+                               flag(a, i, "wear"), cmd_seed(a, i, line)), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "exits") == 0) {
+        if (!want(a, 2, "exits <sides e.g. nsw> [type=dirt] [width=2] [wobble=2] [from=x,y] [seed=N]", err, errcap)) return 0;
+        int fx = REGION_W / 2, fy = REGION_H / 2;
+        const char *from = opt(a, 2, "from");
+        if (from && sscanf(from, "%d,%d", &fx, &fy) != 2) return set_err(err, errcap, "exits: from=x,y"), 0;
+        int type = opt_terrain(a, 2, "type", TER_DIRT);
+        if (!need_terrain(type, "exits type", err, errcap)) return 0;
+        return result(gen_exits(r, a->argv[1], fx, fy, type, opt_int(a, 2, "width", 2), opt_int(a, 2, "wobble", 2),
+                                cmd_seed(a, 2, line)), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "blob") == 0 || strcmp(cmd, "ring") == 0) {
+        bool blob = cmd[0] == 'b';
+        if (!want(a, 5, blob ? "blob <cx> <cy> <r> <terrain> [jitter=0.3] [seed=N]" : "ring <cx> <cy> <r> <terrain> [gaps=0] [seed=N]",
+                  err, errcap) || !ints(a, 1, 3, v, err, errcap)) return 0;
+        int t;
+        if (!terrain_arg(a->argv[4], &t, err, errcap)) return 0;
+        EditResult res = blob ? gen_blob(r, v[0], v[1], v[2], t, opt_float(a, 5, "jitter", 0.3f), cmd_seed(a, 5, line))
+                              : gen_ring(r, v[0], v[1], v[2], t, opt_int(a, 5, "gaps", 0), cmd_seed(a, 5, line));
+        return result(res, cmd, err, errcap);
+    }
+    if (strcmp(cmd, "frame") == 0) {
+        if (!want(a, 6, "frame <x0> <y0> <x1> <y1> <terrain>", err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
+        int t;
+        if (!terrain_arg(a->argv[5], &t, err, errcap)) return 0;
+        return result(gen_frame(r, v[0], v[1], v[2], v[3], t), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "frame_region") == 0) {
+        if (!want(a, 4, "frame_region <x> <y> <terrain> [outer]", err, errcap) || !ints(a, 1, 2, v, err, errcap)) return 0;
+        int t;
+        if (!terrain_arg(a->argv[3], &t, err, errcap)) return 0;
+        return result(gen_frame_region(r, v[0], v[1], t, flag(a, 4, "outer")), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "building") == 0 || strcmp(cmd, "floorplan") == 0) {
+        bool fp = cmd[0] == 'f';
+        if (!want(a, 5, fp ? "floorplan <x0> <y0> <x1> <y1> [walls=stone_wall] [floor=floor] [room=4] [door=auto] [furnish=auto] [seed=N]"
+                           : "building <x0> <y0> <x1> <y1> [walls=wood_wall] [floor=floor] [door=auto|n|s|e|w|none] [locked] "
+                             "[windows=0] [furnish=none] [seed=N]", err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
+        int wall = opt_terrain(a, 5, "walls", fp ? TER_WALL : TER_WOODWALL), floor = opt_terrain(a, 5, "floor", TER_FLOOR);
+        if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
+        DoorSide d = gen_door_side_parse(opt(a, 5, "door"));
+        FurnishPreset fu = gen_furnish_parse(opt(a, 5, "furnish") ? opt(a, 5, "furnish") : (fp ? "auto" : "none"));
+        if ((int)d < 0) return set_err(err, errcap, "door= must be auto, n, s, e, w or none"), 0;
+        if ((int)fu < 0) return set_err(err, errcap, "furnish= must be none, auto, house, tavern, library, smithy, storage, "
+                                                     "barracks, throne, kitchen or shrine"), 0;
+        if (fp) {
+            int rooms = gen_floorplan(r, v[0], v[1], v[2], v[3], wall, floor, opt_int(a, 5, "room", 4), d, fu, cmd_seed(a, 5, line));
+            return rooms > 0 ? 1 : (set_err(err, errcap, "floorplan: area too small"), 0);
+        }
+        return result(gen_building(r, v[0], v[1], v[2], v[3], wall, floor, d, flag(a, 5, "locked"), opt_int(a, 5, "windows", 0),
+                                   fu, cmd_seed(a, 5, line), NULL, NULL), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "furnish") == 0) {
+        if (!want(a, 6, "furnish <x0> <y0> <x1> <y1> <preset> [seed=N]", err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
+        FurnishPreset fu = gen_furnish_parse(a->argv[5]);
+        if ((int)fu < 0) return set_err(err, errcap, "furnish: unknown preset '%s'", a->argv[5]), 0;
+        return result(gen_furnish(r, v[0], v[1], v[2], v[3], fu, cmd_seed(a, 6, line)), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "ruin") == 0) {
+        if (!want(a, 5, "ruin <x0> <y0> <x1> <y1> [walls=stone_wall] [floor=none] [decay=0.4] [seed=N]", err, errcap) ||
+            !ints(a, 1, 4, v, err, errcap)) return 0;
+        int wall = opt_terrain(a, 5, "walls", TER_WALL), floor = opt_terrain(a, 5, "floor", -1);
+        if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
+        return result(gen_ruin(r, v[0], v[1], v[2], v[3], wall, floor, opt_float(a, 5, "decay", 0.4f), cmd_seed(a, 5, line)),
+                      cmd, err, errcap);
+    }
+    if (strcmp(cmd, "maze") == 0) {
+        if (!want(a, 5, "maze <x0> <y0> <x1> <y1> [cell=3] [walls=stone_wall] [floor=none] [braid=0.05] [entrance=auto|n|s|e|w] [seed=N]",
+                  err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
+        int wall = opt_terrain(a, 5, "walls", TER_WALL), floor = opt_terrain(a, 5, "floor", -1);
+        if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
+        DoorSide e = gen_door_side_parse(opt(a, 5, "entrance"));
+        if ((int)e < 0 || e == DOOR_NONE) return set_err(err, errcap, "entrance= must be auto, n, s, e or w"), 0;
+        return result(gen_maze(r, v[0], v[1], v[2], v[3], opt_int(a, 5, "cell", 3), wall, floor, opt_float(a, 5, "braid", 0.05f),
+                               e, cmd_seed(a, 5, line), NULL, NULL, NULL, NULL), cmd, err, errcap);
+    }
+    if (strcmp(cmd, "cave") == 0) {
+        if (!want(a, 5, "cave <x0> <y0> <x1> <y1> [walls=rock_wall] [floor=stone] [fill=0.45] [steps=4] [seed=N]", err, errcap) ||
+            !ints(a, 1, 4, v, err, errcap)) return 0;
+        int wall = opt_terrain(a, 5, "walls", TER_CAVEWALL), floor = opt_terrain(a, 5, "floor", TER_STONE);
+        if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
+        return result(gen_cave(r, v[0], v[1], v[2], v[3], wall, floor, opt_float(a, 5, "fill", 0.45f), opt_int(a, 5, "steps", 4),
+                               cmd_seed(a, 5, line)), cmd, err, errcap);
+    }
+    return -1;
+}
+
 bool edit_cmd_exec(Region *r, const char *line, char *err, size_t errcap)
 {
     Args a;
@@ -121,6 +388,8 @@ bool edit_cmd_exec(Region *r, const char *line, char *err, size_t errcap)
     if (a.argc == 0 || a.argv[0][0] == '#') return true;
     const char *cmd = a.argv[0];
     int v[6] = { 0 }, t = -1;
+    int gen = gen_cmd_exec(r, &a, line, err, errcap);
+    if (gen >= 0) return gen == 1;
 
     if (strcmp(cmd, "terrain") == 0) {
         if (!want(&a, 4, "terrain <x> <y> <terrain>", err, errcap) || !ints(&a, 1, 2, v, err, errcap) ||

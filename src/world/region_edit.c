@@ -28,7 +28,7 @@ static bool valid_entity(int t)  { return t >= 0 && t < ENT_COUNT; }
 
 /* Write one tile on the layer implied by the type (no bounds check), with
  * constraint checks and the cascade. Returns false if refused. */
-static bool put(Region *r, int x, int y, int t)
+bool edit_put(Region *r, int x, int y, int t)
 {
     if (terrain_is_base(t)) {
         r->base[y][x] = (uint8_t)t;
@@ -55,7 +55,7 @@ EditResult edit_set_terrain(Region *r, int x, int y, int terrain)
 {
     if (!valid_paint(terrain)) return EDIT_ERR_UNKNOWN_TYPE;
     if (!region_in_bounds(x, y)) return EDIT_ERR_BOUNDS;
-    return put(r, x, y, terrain) ? EDIT_OK : EDIT_ERR_CONSTRAINT;
+    return edit_put(r, x, y, terrain) ? EDIT_OK : EDIT_ERR_CONSTRAINT;
 }
 
 EditResult edit_brush(Region *r, int cx, int cy, int radius, int terrain)
@@ -65,7 +65,7 @@ EditResult edit_brush(Region *r, int cx, int cy, int radius, int terrain)
     int placed = 0, refused = 0;
     for (int y = cy - radius; y <= cy + radius; y++)
         for (int x = cx - radius; x <= cx + radius; x++)
-            if (region_in_bounds(x, y)) { if (put(r, x, y, terrain)) placed++; else refused++; }
+            if (region_in_bounds(x, y)) { if (edit_put(r, x, y, terrain)) placed++; else refused++; }
     return area_result(placed, refused);
 }
 
@@ -104,7 +104,7 @@ EditResult edit_fill_rect(Region *r, int x0, int y0, int x1, int y1, int terrain
     int placed = 0, refused = 0;
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
-            if (region_in_bounds(x, y)) { if (put(r, x, y, terrain)) placed++; else refused++; }
+            if (region_in_bounds(x, y)) { if (edit_put(r, x, y, terrain)) placed++; else refused++; }
     return area_result(placed, refused);
 }
 
@@ -130,7 +130,7 @@ EditResult edit_replace_rect(Region *r, int x0, int y0, int x1, int y1, int from
                 if (layer == LAYER_COVER) r->cover[y][x] = TERRAIN_NONE; else r->feature[y][x] = TERRAIN_NONE;
                 region_fix_tile(r, x, y);
                 placed++;
-            } else if (put(r, x, y, to)) placed++;
+            } else if (edit_put(r, x, y, to)) placed++;
             else refused++;
         }
     if (!in) return EDIT_ERR_BOUNDS;
@@ -173,7 +173,7 @@ EditResult edit_flood_fill(Region *r, int x, int y, int terrain)
             seen[ny][nx] = true;
             stack[top][0] = (int16_t)nx; stack[top][1] = (int16_t)ny; top++;
         }
-        put(r, px, py, terrain);
+        edit_put(r, px, py, terrain);
     }
     return EDIT_OK;
 }

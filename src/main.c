@@ -6,6 +6,7 @@
  *   asciigame --check                         validate the registry
  *   asciigame --print [--region PATH]         print the region as combined ASCII
  *   asciigame --walkmap [--region PATH]       print passability ('.' passable, '#' blocked)
+ *   asciigame --validate [--region PATH]      reachability / unreachable-entity report
  *   asciigame --apply SCRIPT [--region PATH] [--out PATH]
  *                                             run an edit-command script headlessly
  *   asciigame --screenshot OUT.bmp [--play] [--ascii] [--layers base|cover|features|all]
@@ -22,6 +23,7 @@
 #include "app/app.h"
 #include "core/util.h"
 #include "world/edit_cmd.h"
+#include "world/gen_tools.h"
 #include "world/region_doc.h"
 #include "world/registry.h"
 
@@ -87,7 +89,7 @@ static const char *find_assets(void)
     return "assets";
 }
 
-typedef struct { const char *screenshot; bool play; bool ascii; int layers; bool noise_panel; int tab; bool has_sel; int sel[4]; } GuiOpts;
+typedef struct { const char *screenshot; bool play; bool ascii; int layers; bool noise_panel; int tab; bool has_sel; int sel[4]; int tool; } GuiOpts;
 
 static bool save_screenshot(Gfx *g, const char *path)
 {
@@ -118,6 +120,13 @@ static int run_gui(const char *region_path, GuiOpts opts)
     if (opts.layers) app.editor.layers = opts.layers;
     app.editor.noise_open = opts.noise_panel;
     app.editor.noise_tab = opts.tab;
+    if (opts.tool >= 0) { /* simulate pressing T and choosing a tool */
+        SDL_Event ev = { 0 };
+        ev.type = SDL_KEYDOWN;
+        ev.key.keysym.sym = SDLK_t;
+        editor_handle_event(&app, &ev);
+        app.editor.tool = opts.tool;
+    }
     if (opts.has_sel) {
         app.editor.has_sel = true;
         app.editor.sel_x0 = opts.sel[0]; app.editor.sel_y0 = opts.sel[1];
@@ -173,8 +182,8 @@ static int run_gui(const char *region_path, GuiOpts opts)
 int main(int argc, char **argv)
 {
     const char *region_path = DEFAULT_REGION, *apply = NULL, *out = NULL;
-    bool legend = false, json = false, check = false, print = false, walkmap = false;
-    GuiOpts gui = { NULL, false, false, 0, false, 0, false, { 0, 0, 0, 0 } };
+    bool legend = false, json = false, check = false, print = false, walkmap = false, validate = false;
+    GuiOpts gui = { NULL, false, false, 0, false, 0, false, { 0, 0, 0, 0 }, -1 };
 
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
@@ -187,12 +196,14 @@ int main(int argc, char **argv)
         else if (strcmp(a, "--check") == 0) check = true;
         else if (strcmp(a, "--print") == 0) print = true;
         else if (strcmp(a, "--walkmap") == 0) walkmap = true;
+        else if (strcmp(a, "--validate") == 0) validate = true;
         else if (strcmp(a, "--screenshot") == 0 && has_next) gui.screenshot = argv[++i];
         else if (strcmp(a, "--play") == 0) gui.play = true;
         else if (strcmp(a, "--ascii") == 0) gui.ascii = true;
         else if (strcmp(a, "--noise-panel") == 0) gui.noise_panel = true;
         else if (strcmp(a, "--feature-noise-panel") == 0) { gui.noise_panel = true; gui.tab = 2; }
         else if (strcmp(a, "--creature-panel") == 0) { gui.noise_panel = true; gui.tab = 3; }
+        else if (strcmp(a, "--tools") == 0 && has_next) gui.tool = atoi(argv[++i]); /* screenshot: open Tools panel on tool N */
         else if (strcmp(a, "--select") == 0 && i + 4 < argc) { /* screenshot helper: show a selection */
             gui.sel[0] = atoi(argv[++i]); gui.sel[1] = atoi(argv[++i]); gui.sel[2] = atoi(argv[++i]); gui.sel[3] = atoi(argv[++i]);
             gui.has_sel = true;
@@ -202,7 +213,7 @@ int main(int argc, char **argv)
             gui.layers = strcmp(l, "base") == 0 ? 1 : strcmp(l, "cover") == 0 ? 2 : strcmp(l, "features") == 0 ? 4 | 8 : 15;
         }
         else {
-            fprintf(stderr, "usage: %s [--region PATH] [--dump-legend [--json]] [--check] [--print] [--walkmap]\n"
+            fprintf(stderr, "usage: %s [--region PATH] [--dump-legend [--json]] [--check] [--print] [--walkmap] [--validate]\n"
                             "       %*s [--screenshot OUT.bmp [--play] [--ascii] [--layers base|cover|features|all] [--noise-panel]]\n"
                             "       %*s [--apply SCRIPT [--out PATH]]\n", argv[0], (int)strlen(argv[0]), "", (int)strlen(argv[0]), "");
             return 1;
@@ -217,6 +228,15 @@ int main(int argc, char **argv)
     if (check) { printf("registry ok: %d terrain types, %d entity types\n", TER_COUNT, ENT_COUNT); return 0; }
     if (legend) { registry_write_legend(stdout, json); return 0; }
     if (apply) return run_apply(apply, region_path, out);
+    if (validate) {
+        Region *r = load_or_blank(region_path, true);
+        if (!r) return 1;
+        char buf[512];
+        gen_validate_text(r, buf, sizeof buf);
+        printf("%s\n", buf);
+        free(r);
+        return 0;
+    }
     if (print || walkmap) {
         Region *r = load_or_blank(region_path, true);
         if (!r) return 1;

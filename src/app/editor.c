@@ -29,9 +29,8 @@
 #define PANEL_X 800
 #define PANEL_W (GFX_W - PANEL_X)
 #define PX0 (PANEL_X + 14) /* panel content left edge */
-#define PAL_ICON 32
-#define PAL_STEP 34
-#define PAL_COLS 13
+/* palette geometry: normal, or compact while a side panel (noise / tools) is open */
+static int PAL_ICON = 32, PAL_STEP = 34, PAL_COLS = 13;
 #define TOOLS_Y 64
 #define PAL_TOP 104
 #define SECTION_HEAD 20
@@ -71,7 +70,7 @@ static bool in_rect(int px, int py, int x, int y, int w, int h)
     return px >= x && py >= y && px < x + w && py < y + h;
 }
 
-static bool ui_button(App *a, int x, int y, int w, int h, const char *label, bool active)
+bool editor_ui_button(App *a, int x, int y, int w, int h, const char *label, bool active)
 {
     Editor *e = &a->editor;
     Gfx *g = &a->gfx;
@@ -90,8 +89,11 @@ static bool ui_button(App *a, int x, int y, int w, int h, const char *label, boo
 /* ---- palette ------------------------------------------------------------ */
 static int palette_rows(int count) { return (count + PAL_COLS - 1) / PAL_COLS; }
 
-static void layout_palette(void)
+static void layout_palette(bool compact)
 {
+    PAL_ICON = compact ? 22 : 32;
+    PAL_STEP = compact ? 24 : 34;
+    PAL_COLS = compact ? 18 : 13;
     static const char *titles[SEC_COUNT] = { "BASE  (ground)", "COVER  (lies on the base)",
                                              "FEATURES  (stand on the surface)", "ENTITIES  (glyph = class)" };
     int counts[SEC_COUNT] = { TER_BASE_END, TER_COVER_END - TER_BASE_END, TER_COUNT - TER_COVER_END, ENT_COUNT };
@@ -125,11 +127,9 @@ static void palette_rect(int i, int *x, int *y)
     *x = *y = -1000;
 }
 
-/* Number of palette entries currently drawn (entities hide under the noise panel). */
-static int palette_visible(const Editor *e)
-{
-    return e->noise_open ? g_sections[SEC_ENTITY].first : e->n_palette;
-}
+static int palette_visible(const Editor *e) { return e->n_palette; }
+
+static void relayout(Editor *e) { layout_palette(e->noise_open || e->tools_open); }
 
 static int palette_hit(const Editor *e, int mx, int my)
 {
@@ -192,7 +192,7 @@ static int palette_layer(const Editor *e, const PaletteEntry *p)
            ((e->erase_mask & ERASE_ENTITY) ? SHOW_ENTITIES : 0);
 }
 
-static void draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int size)
+void editor_draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int size)
 {
     Gfx *g = &a->gfx;
     gfx_fill(g, x, y, size, size, COL_BG);
@@ -230,7 +230,10 @@ static void draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int s
 }
 
 /* ---- undo --------------------------------------------------------------- */
-static void undo_push(App *a)
+void editor_undo_push(App *a);
+static void undo_push(App *a) { editor_undo_push(a); }
+
+void editor_undo_push(App *a)
 {
     Editor *e = &a->editor;
     int slot = e->undo_top;
@@ -432,7 +435,7 @@ static int draw_noise_tabs(App *a, int y)
     static const int W[LAYER_TERRAIN_COUNT + 1] = { 76, 86, 100, 114 };
     int x = PX0;
     for (int t = 0; t <= LAYER_TERRAIN_COUNT; t++) {
-        if (ui_button(a, x, y, W[t], 22, TABS[t], e->noise_tab == t)) { e->noise_tab = t; e->noise_snapshotted = false; }
+        if (editor_ui_button(a, x, y, W[t], 22, TABS[t], e->noise_tab == t)) { e->noise_tab = t; e->noise_snapshotted = false; }
         x += W[t] + 6;
     }
     return y + 26;
@@ -479,12 +482,12 @@ static void draw_creature_panel(App *a, int y)
         int count = 0;
         for (int k = 0; k < a->region->n_entities; k++) count += a->region->entities[k].type == r->entity;
         PaletteEntry pe = { PAL_ENTITY, r->entity };
-        draw_palette_icon(a, &pe, PX0, y + 1, 18);
+        editor_draw_palette_icon(a, &pe, PX0, y + 1, 18);
         snprintf(buf, sizeof buf, "L%d %s", r->level, d->name);
         gfx_text(g, PX0 + 26, y, buf, on ? COL_TEXT : COL_DIM);
         snprintf(buf, sizeof buf, "x%d", count);
         gfx_text(g, PX0 + 210, y, buf, count ? COL_ACCENT : COL_DIM);
-        if (ui_button(a, PX0 + 260, y, 52, 18, on ? "on" : "off", on)) { e->pop.enabled ^= 1u << i; changed = true; }
+        if (editor_ui_button(a, PX0 + 260, y, 52, 18, on ? "on" : "off", on)) { e->pop.enabled ^= 1u << i; changed = true; }
         snprintf(buf, sizeof buf, "r%d: %s", r->radius, r->requires);
         if (strlen(buf) > 44) strcpy(buf + 41, "...");
         gfx_text(g, PX0 + 26, y + 18, buf, COL_DIM);
@@ -493,19 +496,19 @@ static void draw_creature_panel(App *a, int y)
     y += 2;
     snprintf(buf, sizeof buf, "Seed %u", (unsigned)e->pop.seed);
     gfx_text(g, PX0, y + 2, buf, COL_TEXT);
-    if (ui_button(a, PX0 + 150, y, 100, 22, "New seed", false)) {
+    if (editor_ui_button(a, PX0 + 150, y, 100, 22, "New seed", false)) {
         uint32_t st = e->pop.seed ^ SDL_GetTicks();
         e->pop.seed = rng_next(&st) % 1000000u;
         changed = true;
     }
-    if (ui_button(a, PX0 + 262, y, 90, 22, "Populate", false)) changed = true;
-    if (ui_button(a, PX0 + 358, y, 60, 22, "Close", false)) e->noise_open = false;
+    if (editor_ui_button(a, PX0 + 262, y, 90, 22, "Populate", false)) changed = true;
+    if (editor_ui_button(a, PX0 + 358, y, 60, 22, "Close", false)) e->noise_open = false;
     y += 28;
     snprintf(buf, sizeof buf, "Density %.2g", e->pop.density);
     gfx_text(g, PX0, y + 2, buf, COL_TEXT);
-    if (ui_button(a, PX0 + 150, y, 22, 22, "-", false) && e->pop.density > 0.25f) { e->pop.density -= 0.25f; changed = true; }
-    if (ui_button(a, PX0 + 176, y, 22, 22, "+", false) && e->pop.density < 4.0f) { e->pop.density += 0.25f; changed = true; }
-    if (ui_button(a, PX0 + 228, y, 150, 22, e->pop.keep ? "keep existing" : "re-roll all", e->pop.keep)) {
+    if (editor_ui_button(a, PX0 + 150, y, 22, 22, "-", false) && e->pop.density > 0.25f) { e->pop.density -= 0.25f; changed = true; }
+    if (editor_ui_button(a, PX0 + 176, y, 22, 22, "+", false) && e->pop.density < 4.0f) { e->pop.density += 0.25f; changed = true; }
+    if (editor_ui_button(a, PX0 + 228, y, 150, 22, e->pop.keep ? "keep existing" : "re-roll all", e->pop.keep)) {
         e->pop.keep = !e->pop.keep;
     }
     if (changed) populate_apply(a);
@@ -544,13 +547,13 @@ static void draw_terrain_noise_panel(App *a, int y)
             gfx_text(g, PX0 + 26, y, "(empty)", used ? COL_TEXT : COL_DIM);
         } else {
             PaletteEntry pe = { PAL_TERRAIN, t };
-            draw_palette_icon(a, &pe, PX0, y + 1, 18);
+            editor_draw_palette_icon(a, &pe, PX0, y + 1, 18);
             gfx_text(g, PX0 + 26, y, TERRAIN_DEFS[t].name, used ? COL_TEXT : COL_DIM);
         }
-        if (ui_button(a, PX0 + 150, y, 20, 18, "-", false) && u->weight[i] > 0) { u->weight[i] -= 1; changed = true; }
+        if (editor_ui_button(a, PX0 + 150, y, 20, 18, "-", false) && u->weight[i] > 0) { u->weight[i] -= 1; changed = true; }
         snprintf(buf, sizeof buf, "%2g", u->weight[i]);
         gfx_text(g, PX0 + 176, y, buf, used ? COL_ACCENT : COL_DIM);
-        if (ui_button(a, PX0 + 202, y, 20, 18, "+", false) && u->weight[i] < 20) { u->weight[i] += 1; changed = true; }
+        if (editor_ui_button(a, PX0 + 202, y, 20, 18, "+", false) && u->weight[i] < 20) { u->weight[i] += 1; changed = true; }
         if (layer != LAYER_BASE) {
             allowed_glyphs(t, buf, sizeof buf);
             gfx_text(g, PX0 + 236, y, buf, COL_DIM);
@@ -559,8 +562,8 @@ static void draw_terrain_noise_panel(App *a, int y)
             gfx_text(g, PX0 + 236, y, buf, COL_DIM);
         }
         int swap = -1;
-        if (ui_button(a, PX0 + 360, y, 24, 18, "^", false) && i > 0) swap = i - 1;
-        if (ui_button(a, PX0 + 388, y, 24, 18, "v", false) && i < u->n - 1) swap = i + 1;
+        if (editor_ui_button(a, PX0 + 360, y, 24, 18, "^", false) && i > 0) swap = i - 1;
+        if (editor_ui_button(a, PX0 + 388, y, 24, 18, "v", false) && i < u->n - 1) swap = i + 1;
         if (swap >= 0) {
             int ti = u->ids[i]; u->ids[i] = u->ids[swap]; u->ids[swap] = ti;
             float tw = u->weight[i]; u->weight[i] = u->weight[swap]; u->weight[swap] = tw;
@@ -572,22 +575,22 @@ static void draw_terrain_noise_panel(App *a, int y)
 
     snprintf(buf, sizeof buf, "Seed %u", (unsigned)u->p.seed);
     gfx_text(g, PX0, y + 2, buf, COL_TEXT);
-    if (ui_button(a, PX0 + 150, y, 100, 22, "New seed", false)) {
+    if (editor_ui_button(a, PX0 + 150, y, 100, 22, "New seed", false)) {
         uint32_t st = u->p.seed ^ SDL_GetTicks();
         u->p.seed = rng_next(&st) % 1000000u;
         changed = true;
     }
-    if (ui_button(a, PX0 + 262, y, 70, 22, "Apply", false)) changed = true;
-    if (ui_button(a, PX0 + 342, y, 70, 22, "Close", false)) e->noise_open = false;
+    if (editor_ui_button(a, PX0 + 262, y, 70, 22, "Apply", false)) changed = true;
+    if (editor_ui_button(a, PX0 + 342, y, 70, 22, "Close", false)) e->noise_open = false;
     y += 28;
     snprintf(buf, sizeof buf, "Blob size %g", u->p.scale);
     gfx_text(g, PX0, y + 2, buf, COL_TEXT);
-    if (ui_button(a, PX0 + 150, y, 22, 22, "-", false) && u->p.scale > 2) { u->p.scale -= 2; changed = true; }
-    if (ui_button(a, PX0 + 176, y, 22, 22, "+", false) && u->p.scale < 60) { u->p.scale += 2; changed = true; }
+    if (editor_ui_button(a, PX0 + 150, y, 22, 22, "-", false) && u->p.scale > 2) { u->p.scale -= 2; changed = true; }
+    if (editor_ui_button(a, PX0 + 176, y, 22, 22, "+", false) && u->p.scale < 60) { u->p.scale += 2; changed = true; }
     snprintf(buf, sizeof buf, "Detail %d", u->p.octaves);
     gfx_text(g, PX0 + 228, y + 2, buf, COL_TEXT);
-    if (ui_button(a, PX0 + 320, y, 22, 22, "-", false) && u->p.octaves > 1) { u->p.octaves--; changed = true; }
-    if (ui_button(a, PX0 + 346, y, 22, 22, "+", false) && u->p.octaves < 8) { u->p.octaves++; changed = true; }
+    if (editor_ui_button(a, PX0 + 320, y, 22, 22, "-", false) && u->p.octaves > 1) { u->p.octaves--; changed = true; }
+    if (editor_ui_button(a, PX0 + 346, y, 22, 22, "+", false) && u->p.octaves < 8) { u->p.octaves++; changed = true; }
 
     if (changed) noise_apply(a);
 }
@@ -607,7 +610,8 @@ void editor_init(App *a)
     e->palette[e->n_palette++] = (PaletteEntry){ PAL_SELECT, 0 };
     for (int i = 0; i < TER_COUNT; i++) e->palette[e->n_palette++] = (PaletteEntry){ PAL_TERRAIN, i };
     for (int i = 0; i < ENT_COUNT; i++) e->palette[e->n_palette++] = (PaletteEntry){ PAL_ENTITY, i };
-    layout_palette();
+    layout_palette(false);
+    tools_init(e);
     select_entry(e, PAL_TERRAIN, TER_TREE);
     e->last_brush = e->selected;
     e->sel_from = TERRAIN_ANY;
@@ -683,7 +687,36 @@ static void toggle_erase(App *a, unsigned bit)
 static void toggle_noise(Editor *e)
 {
     e->noise_open = !e->noise_open;
+    e->tools_open = false;
     e->noise_snapshotted = false;
+    relayout(e);
+}
+
+static void toggle_tools(Editor *e)
+{
+    e->tools_open = !e->tools_open;
+    e->noise_open = false;
+    e->tool_pick = -1;
+    e->g_active = false;
+    e->g_n = 0;
+    relayout(e);
+}
+
+void editor_run_commands(App *a, const char *const *cmds, int n)
+{
+    Editor *e = &a->editor;
+    undo_push(a);
+    e->noise_snapshotted = false;
+    char err[256];
+    for (int i = 0; i < n; i++)
+        if (!edit_cmd_exec(a->region, cmds[i], err, sizeof err)) {
+            undo_pop(a);
+            app_set_status(a, true, "%s", err);
+            return;
+        }
+    e->dirty = true;
+    e->layers = SHOW_ALL;
+    app_set_status(a, false, "> %s%s%s", cmds[0], n > 1 ? "  ;  " : "", n > 1 ? cmds[1] : "");
 }
 
 void editor_handle_event(App *a, const SDL_Event *ev)
@@ -704,6 +737,7 @@ void editor_handle_event(App *a, const SDL_Event *ev)
     case SDL_KEYDOWN: {
         if (e->console_open) { handle_console_key(a, &ev->key); break; }
         SDL_Keycode key = ev->key.keysym.sym;
+        if (tools_key(a, key)) break;
         bool ctrl = (ev->key.keysym.mod & KMOD_CTRL) != 0;
         if (key != SDLK_ESCAPE) e->confirm_quit = false;
         if (ctrl && key == SDLK_s) save_region(a);
@@ -720,6 +754,7 @@ void editor_handle_event(App *a, const SDL_Event *ev)
         else if (key == SDLK_DELETE && e->has_sel) sel_apply(a, true);
         else if ((key == SDLK_a && !ctrl) && e->has_sel) sel_apply(a, false);
         else if (key == SDLK_n) toggle_noise(e);
+        else if (key == SDLK_t) toggle_tools(e);
         else if (key == SDLK_p || key == SDLK_F5) play_start(a);
         else if (key == SDLK_SEMICOLON || key == SDLK_RETURN) {
             e->console_open = true;
@@ -727,7 +762,8 @@ void editor_handle_event(App *a, const SDL_Event *ev)
             SDL_StartTextInput();
         } else if (key == SDLK_ESCAPE) {
             if (e->has_sel) e->has_sel = false;
-            else if (e->noise_open) e->noise_open = false;
+            else if (e->noise_open) toggle_noise(e);
+            else if (e->tools_open) toggle_tools(e);
             else if (e->dirty && !e->confirm_quit) {
                 e->confirm_quit = true;
                 app_set_status(a, true, "Unsaved changes! Esc again to quit without saving, Ctrl+S to save.");
@@ -744,6 +780,7 @@ void editor_handle_event(App *a, const SDL_Event *ev)
         e->hover_palette = palette_hit(e, ev->motion.x, ev->motion.y);
         if (map_view_pick(&v, ev->motion.x, ev->motion.y, &tx, &ty)) {
             e->hover_x = tx; e->hover_y = ty;
+            if (tools_map_event(a, ev, tx, ty, true)) break;
             if (e->sel_dragging) { e->sel_x1 = tx; e->sel_y1 = ty; }
             else if (e->painting && (tx != e->last_x || ty != e->last_y)) {
                 apply_tool(a, e->last_x, e->last_y, tx, ty, false);
@@ -764,6 +801,7 @@ void editor_handle_event(App *a, const SDL_Event *ev)
                 }
                 break;
             }
+            if (hit >= 0 && tools_palette_pick(a, &e->palette[hit])) break;
             if (hit >= 0) {
                 e->selected = hit;
                 if (e->palette[hit].kind == PAL_TERRAIN) e->last_brush = hit;
@@ -777,6 +815,7 @@ void editor_handle_event(App *a, const SDL_Event *ev)
             break;
         }
         if (!map_view_pick(&v, ev->button.x, ev->button.y, &tx, &ty)) break;
+        if (tools_map_event(a, ev, tx, ty, true)) break;
         if (ev->button.button == SDL_BUTTON_RIGHT) { eyedrop(a, tx, ty); break; }
         if (ev->button.button != SDL_BUTTON_LEFT) break;
         if (e->palette[e->selected].kind == PAL_SELECT) {
@@ -801,6 +840,7 @@ void editor_handle_event(App *a, const SDL_Event *ev)
     }
 
     case SDL_MOUSEBUTTONUP:
+        if (tools_map_event(a, ev, e->hover_x, e->hover_y, e->hover_x >= 0)) break;
         if (ev->button.button == SDL_BUTTON_LEFT) { e->painting = e->sel_dragging = false; e->last_x = e->last_y = -1; }
         break;
     }
@@ -813,29 +853,29 @@ static void draw_bars(App *a)
     Gfx *g = &a->gfx;
     int y = 32;
     gfx_text(g, PX0, y + 2, "Show:", COL_DIM);
-    if (ui_button(a, PX0 + 56, y, 76, 24, "Base B", (e->layers & SHOW_BASE) != 0)) toggle_layer(a, SHOW_BASE, "Base");
-    if (ui_button(a, PX0 + 138, y, 86, 24, "Cover C", (e->layers & SHOW_COVER) != 0)) toggle_layer(a, SHOW_COVER, "Cover");
-    if (ui_button(a, PX0 + 230, y, 106, 24, "Feature F", (e->layers & SHOW_FEATURES) != 0)) toggle_layer(a, SHOW_FEATURES, "Feature");
-    if (ui_button(a, PX0 + 342, y, 106, 24, "Entity E", (e->layers & SHOW_ENTITIES) != 0)) toggle_layer(a, SHOW_ENTITIES, "Entity");
+    if (editor_ui_button(a, PX0 + 56, y, 76, 24, "Base B", (e->layers & SHOW_BASE) != 0)) toggle_layer(a, SHOW_BASE, "Base");
+    if (editor_ui_button(a, PX0 + 138, y, 86, 24, "Cover C", (e->layers & SHOW_COVER) != 0)) toggle_layer(a, SHOW_COVER, "Cover");
+    if (editor_ui_button(a, PX0 + 230, y, 106, 24, "Feature F", (e->layers & SHOW_FEATURES) != 0)) toggle_layer(a, SHOW_FEATURES, "Feature");
+    if (editor_ui_button(a, PX0 + 342, y, 106, 24, "Entity E", (e->layers & SHOW_ENTITIES) != 0)) toggle_layer(a, SHOW_ENTITIES, "Entity");
 
     /* tools row: eraser (palette entry 0) + its target layers, noise toggle */
     y = TOOLS_Y;
     gfx_text(g, PX0 + 76, y + 6, "x:", COL_DIM);
-    if (ui_button(a, PX0 + 98, y + 4, 66, 24, "cover", (e->erase_mask & ERASE_COVER) != 0)) toggle_erase(a, ERASE_COVER);
-    if (ui_button(a, PX0 + 168, y + 4, 84, 24, "feature", (e->erase_mask & ERASE_FEATURE) != 0)) toggle_erase(a, ERASE_FEATURE);
-    if (ui_button(a, PX0 + 256, y + 4, 74, 24, "entity", (e->erase_mask & ERASE_ENTITY) != 0)) toggle_erase(a, ERASE_ENTITY);
-    if (ui_button(a, PX0 + 368, y + 4, 80, 24, "Noise N", e->noise_open)) toggle_noise(e);
+    if (editor_ui_button(a, PX0 + 98, y + 4, 66, 24, "cover", (e->erase_mask & ERASE_COVER) != 0)) toggle_erase(a, ERASE_COVER);
+    if (editor_ui_button(a, PX0 + 168, y + 4, 84, 24, "feature", (e->erase_mask & ERASE_FEATURE) != 0)) toggle_erase(a, ERASE_FEATURE);
+    if (editor_ui_button(a, PX0 + 256, y + 4, 74, 24, "entity", (e->erase_mask & ERASE_ENTITY) != 0)) toggle_erase(a, ERASE_ENTITY);
+    if (editor_ui_button(a, PX0 + 336, y + 4, 54, 24, "Noise", e->noise_open)) toggle_noise(e);
+    if (editor_ui_button(a, PX0 + 394, y + 4, 58, 24, "Tools", e->tools_open)) toggle_tools(e);
 }
 
 static void draw_palette(App *a)
 {
     Editor *e = &a->editor;
-    int nsec = e->noise_open ? SEC_ENTITY : SEC_COUNT;
-    for (int s = 0; s < nsec; s++) gfx_text(&a->gfx, PX0, g_sections[s].y - SECTION_HEAD, g_sections[s].title, COL_DIM);
+    for (int s = 0; s < SEC_COUNT; s++) gfx_text(&a->gfx, PX0, g_sections[s].y - SECTION_HEAD, g_sections[s].title, COL_DIM);
     for (int i = 0; i < palette_visible(e); i++) {
         int x, y;
         palette_rect(i, &x, &y);
-        draw_palette_icon(a, &e->palette[i], x, y, PAL_ICON);
+        editor_draw_palette_icon(a, &e->palette[i], x, y, PAL_ICON);
         if (i == e->selected) {
             gfx_outline(&a->gfx, x - 2, y - 2, PAL_ICON + 4, PAL_ICON + 4, COL_ACCENT);
             gfx_outline(&a->gfx, x - 1, y - 1, PAL_ICON + 2, PAL_ICON + 2, COL_ACCENT);
@@ -876,22 +916,22 @@ static void draw_info(App *a, int y)
         y += 4;
         snprintf(buf, sizeof buf, "Selection %dx%d at (%d,%d)", x1 - x0 + 1, y1 - y0 + 1, x0, y0);
         gfx_text(g, x, y + 2, buf, COL_ACCENT);
-        if (ui_button(a, x + w - 90, y, 90, 22, "Deselect", false)) e->has_sel = false;
+        if (editor_ui_button(a, x + w - 90, y, 90, 22, "Deselect", false)) e->has_sel = false;
         y += 26;
         gfx_text(g, x, y + 2, "from", COL_DIM);
         if (e->sel_from >= 0 && e->sel_from != TERRAIN_NONE) {
             PaletteEntry pe = { PAL_TERRAIN, e->sel_from };
-            draw_palette_icon(a, &pe, x + 46, y + 1, 20);
+            editor_draw_palette_icon(a, &pe, x + 46, y + 1, 20);
         }
-        if (ui_button(a, x + 70, y, 80, 22, from_name(e->sel_from), false))
+        if (editor_ui_button(a, x + 70, y, 80, 22, from_name(e->sel_from), false))
             e->sel_from = e->sel_from == TERRAIN_ANY ? TERRAIN_NONE : TERRAIN_ANY; /* click cycles any/none */
         gfx_text(g, x + 158, y + 2, "to", COL_DIM);
         const PaletteEntry *to = &e->palette[e->last_brush];
-        draw_palette_icon(a, to, x + 184, y + 1, 20);
+        editor_draw_palette_icon(a, to, x + 184, y + 1, 20);
         gfx_text(g, x + 210, y + 2, to->kind == PAL_TERRAIN ? TERRAIN_DEFS[to->id].id : "?", COL_TEXT);
         y += 26;
-        if (ui_button(a, x, y, 120, 22, "Apply (A)", false)) sel_apply(a, false);
-        if (ui_button(a, x + 126, y, 130, 22, "Erase (Del)", false)) sel_apply(a, true);
+        if (editor_ui_button(a, x, y, 120, 22, "Apply (A)", false)) sel_apply(a, false);
+        if (editor_ui_button(a, x + 126, y, 130, 22, "Erase (Del)", false)) sel_apply(a, true);
         y += 30;
     }
 
@@ -933,7 +973,7 @@ static void draw_help(App *a)
 {
     static const char *lines[] = {
         "Drag paint  Shift+click fill  R-click pick",
-        "X eraser  R select  N noise  B/C/F/E layers",
+        "X eraser R select N noise T tools B/C/F/E",
         ": command  Ctrl+Z undo  Ctrl+S save  P play",
     };
     int y = GFX_H - 50 - (int)ARRAY_LEN(lines) * FONT_H;
@@ -972,8 +1012,11 @@ void editor_draw(App *a)
     gfx_text(g, PX0, 8, title, COL_ACCENT);
     draw_bars(a);
     draw_palette(a);
+    tools_draw_overlay(a, MAP_PX);
     if (e->noise_open) {
-        draw_noise_panel(a, g_sections[SEC_ENTITY].y - SECTION_HEAD);
+        draw_noise_panel(a, palette_bottom() + 6);
+    } else if (e->tools_open) {
+        tools_draw_panel(a, palette_bottom() + 6);
     } else {
         draw_info(a, palette_bottom() + 6);
         draw_help(a);
