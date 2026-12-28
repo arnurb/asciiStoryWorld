@@ -1,58 +1,79 @@
 Each tile = one BASE + optional COVER on the base + optional FEATURE on the surface
 (surface = cover if present, else base) + optional ENTITY.
 Walkable if every layer present is walkable, or a feature spans water (S).
+Terrain glyphs name a CLASS (same layer and walkability); the letter after it names the
+type within the class (stored in cover_types: / feature_types:). * = class default.
 BASE TERRAIN (W=walkable)
-  .  dirt         W--  Bare packed earth.
-  :  sand         W--  Loose, pale sand.
-  0  stone        W--  Hard bare rock.
-  ~  water        W--  Shallow water you can wade through.
-  8  deep_water   ---  Dark, deep water. Too deep to wade.
-  {  lava         ---  Molten rock, glowing and deadly.
-  }  ice          W--  A slick sheet of ice.
+  . d* dirt             W--  Bare packed earth.
+  : s* sand             W--  Loose, pale sand.
+  0 r* stone            W--  Hard bare rock.
+  ~ w* water            W--  Shallow water you can wade through.
+  8 d* deep_water       ---  Dark, deep water. Too deep to wade.
+  { l* lava             ---  Molten rock, glowing and deadly.
+  m m* mud              W--  Dark, wet mud.
+  } i* ice              W--  A slick sheet of ice.
 COVER (lies on a base; W=walkable)
-  ,  grass        W--  Meadow grass, thick in the middle, thin at the edges.  [on: dirt]
-  ]  snow         W--  Fresh snow, drifting deeper away from its edges.  [on: dirt, sand, stone, ice]
-  M  moss         W--  Soft green moss creeping over the ground.  [on: dirt, stone]
-  '  gravel       W--  Crunchy loose gravel.  [on: dirt, sand, stone]
-  ;  tilled_soil  W--  Furrowed earth ready for planting.  [on: dirt]
-  _  floor        W--  Worn wooden floorboards.  [on: dirt, sand, stone, ice]
-  Q  cobblestone  W--  A paved cobblestone street.  [on: dirt, sand, stone, ice]
-  K  stone_floor  W--  Fitted stone flagstones, as in a hall or dungeon.  [on: dirt, sand, stone, ice]
-  E  carpet       W--  A rich red carpet with a gold border.  [on: dirt, sand, stone, ice]
+  , g* grass            W--  Meadow grass, thick in the middle, thin at the edges.  [on: dirt, mud]
+    m  moss             W--  Soft green moss creeping over the ground.  [on: dirt, stone, mud]
+  ] s* snow             W--  Fresh snow, drifting deeper away from its edges.  [on: dirt, sand, stone, ice]
+  ' g* gravel           W--  Crunchy loose gravel.  [on: dirt, sand, stone]
+    a  ash              W--  Charred ground and ash where something burned.  [on: dirt, sand, stone, mud, ice]
+  ; t* tilled_soil      W--  Furrowed earth ready for planting.  [on: dirt]
+  _ w* floor            W--  Worn wooden floorboards.  [on: dirt, sand, stone, mud, ice]
+    s  stone_floor      W--  Fitted stone flagstones, as in a hall or dungeon.  [on: dirt, sand, stone, mud, ice]
+    b  brick_floor      W--  A floor of fired red bricks.  [on: dirt, sand, stone, mud, ice]
+    t  tile_floor       W--  Chequered floor tiles.  [on: dirt, sand, stone, mud, ice]
+    d  sandstone_floor  W--  Smooth slabs of pale sandstone.  [on: dirt, sand, stone, mud, ice]
+    x  straw            W--  Loose straw, as in a barn or stable.  [on: dirt, sand, stone, mud, ice]
+    c  carpet           W--  A rich red carpet with a gold border.  [on: dirt, sand, stone, mud, ice]
+  Q c* cobblestone      W--  A paved cobblestone street.  [on: dirt, sand, stone, mud, ice]
 FEATURES (stand on the surface; W=walkable, S=spans water, O=blocks sight)
-  "  tall_grass   W--  Waist-high grass that sways in the wind.  [on: dirt, grass]
-  *  flowers      W--  A bed of wildflowers growing up through the grass.  [on: dirt, grass, moss]
-  T  tree         W-O  A broad leafy tree.  [on: dirt, grass, moss]
-  P  pine         W-O  A tall evergreen pine.  [on: dirt, grass, snow, moss]
-  &  bush         W--  A dense bush dotted with berries.  [on: dirt, grass]
-  Y  dead_tree    W-O  A leafless, withered tree.  [on: dirt, sand, stone, grass, snow, moss, gravel]
-  V  cactus       W--  A spiny cactus.  [on: sand]
-  9  mushrooms    W--  A cluster of pale mushrooms.  [on: dirt, stone, grass, moss]
-  R  stones       W--  A scatter of fist-sized stones.  [on: dirt, sand, stone, grass, snow, moss, gravel]
-  ^  boulder      W--  A heavy boulder you can clamber over.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel]
-  6  crop_sprouts W--  Rows of young green shoots.  [on: dirt, tilled_soil]
-  7  crops        W--  Crops ready for harvest.  [on: dirt, tilled_soil]
-  #  stone_wall   --O  A solid wall of fitted stone.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  1  stone_wall_broken ---  A collapsed stretch of stone wall, too high to step over.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  4  stone_window ---  A stone wall with a glazed window.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  W  wood_wall    --O  A wall of rough timber planks.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  2  wood_wall_broken ---  Splintered, half-fallen timber wall.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  5  wood_window  ---  A timber wall with a small window.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  3  rubble       W--  Fallen masonry you can pick your way over.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  X  cliff        --O  A sheer face of sandstone rock.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel]
-  Z  rock_wall    --O  Solid grey rock, the wall of a cave.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel]
-  +  door         --O  A closed wooden door. Opens when you walk into it.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  /  door_open    W--  An open doorway.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  D  door_locked  --O  A sturdy iron-banded door. It is locked.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  |  fence        ---  A low wooden fence.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  [  gate         ---  A closed wooden gate in a fence. Opens when you walk into it.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  <  gate_open    W--  An open fence gate.  [on: dirt, sand, stone, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, carpet]
-  =  bridge       WS-  Wooden planks spanning water or lava.  [on: water, deep_water, lava]
+  " g* tall_grass       W--  Waist-high grass that sways in the wind.  [on: dirt, mud, grass]
+    f  flowers          W--  A bed of wildflowers growing up through the grass.  [on: dirt, mud, grass, moss]
+    b  bush             W--  A dense bush dotted with berries.  [on: dirt, mud, grass]
+    c  cactus           W--  A spiny cactus.  [on: sand]
+    m  mushrooms        W--  A cluster of pale mushrooms.  [on: dirt, stone, mud, grass, moss]
+  T t* tree             W-O  A broad leafy tree.  [on: dirt, mud, grass, moss]
+    p  pine             W-O  A tall evergreen pine.  [on: dirt, mud, grass, snow, moss]
+    w  willow           W-O  A drooping swamp willow, roots in the wet.  [on: dirt, water, mud, grass, moss]
+    a  palm             W-O  A tall palm with a crown of fronds.  [on: dirt, sand, grass]
+    d  dead_tree        W-O  A leafless, withered tree.  [on: dirt, sand, stone, mud, grass, snow, moss, gravel]
+  ^ b* boulder          W--  A heavy boulder you can clamber over.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel]
+    s  stones           W--  A scatter of fist-sized stones.  [on: dirt, sand, stone, mud, grass, snow, moss, gravel]
+    r  rubble           W--  Fallen masonry you can pick your way over.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+  7 c* crops            W--  Crops ready for harvest.  [on: dirt, tilled_soil]
+    s  crop_sprouts     W--  Rows of young green shoots.  [on: dirt, tilled_soil]
+  # s* stone_wall       --O  A solid wall of fitted stone.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    w  wood_wall        --O  A wall of rough timber planks.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    h  hedge            --O  A dense, clipped hedge you cannot push through.  [on: dirt, sand, stone, mud, grass, snow, moss, gravel]
+    b  brick_wall       --O  A wall of red brick.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    p  plaster_wall     --O  A whitewashed, half-timbered wall.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    y  sandstone_wall   --O  A wall of dressed sandstone blocks.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+  1 s* stone_wall_broken ---  A collapsed stretch of stone wall, too high to step over.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    w  wood_wall_broken ---  Splintered, half-fallen timber wall.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+  4 s* stone_window     ---  A stone wall with a glazed window.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    g  stained_window   ---  A stone wall with a window of coloured glass.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    w  wood_window      ---  A timber wall with a small window.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    b  brick_window     ---  A brick wall with a window.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    p  plaster_window   ---  A half-timbered wall with a window.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    y  sandstone_window ---  A sandstone wall with a window.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+  e e* embers           W--  Glowing coals still smouldering.  [on: dirt, stone, ash]
+    b  blood            W--  A dark stain of blood.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+  X c* cliff            --O  A sheer face of sandstone rock.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel]
+    r  rock_wall        --O  Solid grey rock, the wall of a cave.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel]
+  + d* door             --O  A closed wooden door. Opens when you walk into it.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    g  gate             ---  A closed wooden gate in a fence. Opens when you walk into it.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+  / d* door_open        W--  An open doorway.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+    g  gate_open        W--  An open fence gate.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+  D l* door_locked      --O  A sturdy iron-banded door. It is locked.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+  | f* fence            ---  A low wooden fence.  [on: dirt, sand, stone, mud, ice, grass, snow, moss, gravel, tilled_soil, floor, cobblestone, stone_floor, brick_flo]
+  = b* bridge           WS-  Wooden planks spanning water or lava.  [on: water, deep_water, lava]
 ENTITIES (glyph = class; several types may share a glyph, * = default type for that glyph)
   @  player        player   * blocks  You.
   N  villager      npc      * blocks  An ordinary local going about their day.
   N  merchant      npc        blocks  A travelling trader with a heavy pack.
   N  elder         npc        blocks  A stooped figure with knowing eyes.
+  N  monk          npc        blocks  A robed, hooded monk.
   N  guard         npc        blocks  An armoured sentry.
   w  wolf          creature * blocks  A lean grey wolf.
   s  slime         creature * blocks  A quivering green ooze.
@@ -60,6 +81,11 @@ ENTITIES (glyph = class; several types may share a glyph, * = default type for t
   b  bat           creature * blocks  A twitching cave bat.
   g  ghost         creature * blocks  A pale, flickering apparition.
   d  deer          creature * blocks  A skittish deer.
+  d  cow           creature   blocks  A placid spotted cow.
+  d  sheep         creature   blocks  A woolly sheep.
+  d  pig           creature   blocks  A pink, snuffling pig.
+  d  chicken       creature           A clucking hen.
+  d  horse         creature   blocks  A sturdy brown horse.
   u  duck          creature * blocks  A plump duck that never strays far from water.
   n  snake         creature * blocks  A coiled snake, tasting the air.
   B  bear          creature * blocks  A huge brown bear.
@@ -79,8 +105,27 @@ ENTITIES (glyph = class; several types may share a glyph, * = default type for t
   c  barrel        feature  * blocks  An oak barrel.
   c  crate         feature    blocks  A nailed-shut wooden crate.
   c  anvil         feature    blocks  A blacksmith's anvil.
-  c  statue        feature    blocks  A weathered stone statue.
-  i  torch         feature  *         A burning torch on a post.
+  c  statue        feature    blocks  A weathered stone statue on a pedestal.
+  c  pillar        feature    blocks  A carved stone column.
+  c  broken_pillar feature    blocks  The stump of a fallen column.
+  c  banner        feature            A banner on a pole.
+  c  well          feature    blocks  A stone well with a little roof.
+  c  cart          feature    blocks  A wooden handcart with a load.
+  c  hay_bale      feature    blocks  A round bale of hay.
+  c  tent          feature    blocks  A canvas tent.
+  c  boat          feature    blocks  A small wooden rowboat.
+  i  lamp_post     feature  * blocks  An iron street lamp.
+  c  market_stall  feature    blocks  A stall under a striped awning.
+  c  woodpile      feature    blocks  Stacked firewood.
+  c  sacks         feature    blocks  Sacks of grain.
+  c  scarecrow     feature    blocks  A ragged scarecrow.
+  c  trough        feature    blocks  A water trough for animals.
+  c  skull         feature            A bleached skull.
+  c  skeleton      feature            The remains of someone who fell here.
+  c  bell          feature    blocks  A bronze bell in a wooden frame.
+  f  lectern       feature    blocks  A reading stand with an open book.
+  i  brazier       feature    blocks  An iron brazier of glowing coals.
+  i  torch         feature            A burning torch on a post.
   i  candelabra    feature    blocks  A branched candle stand.
   i  fireplace     feature    blocks  A stone hearth with a fire.
   !  potion        item     *         A small flask of glowing liquid.

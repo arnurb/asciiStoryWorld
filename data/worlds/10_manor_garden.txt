@@ -1,4 +1,4 @@
-REGION v1
+REGION v2
 name: Ashcombe Manor
 biome: countryside
 description: A country manor: a long house with two wings, a hedged garden, a fountain on the drive.
@@ -61,21 +61,21 @@ cover:
 ,,,,,,,,,,,,,,,, ,     ,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,, ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,, ,,,_______EEEEEEEEEEEEEEEEEEEEEEEEEqqqqqqq,,,,,
-,,,,,,_______EEEEEEEEEEEEEEEEEEEEEEEEEqqqqqqq,,,,,
-,,,,,,_______EEEEEEEEEEEEEEEEEEEEEEEEEqqqqqqq,,,,,
-,,,,,,_______EEEEEEEEEEEEEEEEEEEEEEEEEqqqqqqq,,,,,
-,,,,,,_______EEEEEEEEEEEEEEEEEEEEEEEEEqqqqqqq,,,,,
-,,,,,,_______EEEEEEEEEEEEEEEEEEEEEEEEEqqqqqqq,,,,,
-,,,,,,_______EEEEEEEEEEEEEEEEEEEEEEEEEqqqqqqq,,,,,
-,,,,,,_______EEEEEEEEEEEEEEEEEEEEEEEEEqqqqqqq,,,,,
-,,,,,,_______EEEEEEEEEEEEEEEEEEEEEEEEEqqqqqqq,,,,,
-,,,,,,_______,,,,,,,,,,  ',,,,,,,,,   qqqqqqq,,,,,
-,,,,,,_______,,,,,,,,,   ',,,,,,,,,,,,qqqqqqq,,,,,
-,,,,,,_______,,,,,,,,    ',,,,,,,,,,,,qqqqqqq,,,,,
-,,,,,,_______,,,,,,,,  ,'',,,,,,,,,,,,qqqqqqq,,,,,
-,,,,,,_______,,,,,,,,   ',,,,,,,,,,,,,qqqqqqq,,,,,
-,,,,,,_______,,,,,,     ',,,,,,,,,,,,,qqqqqqq,,,,,
+,, ,,,_______________________________________,,,,,
+,,,,,,_______________________________________,,,,,
+,,,,,,_______________________________________,,,,,
+,,,,,,_______________________________________,,,,,
+,,,,,,_______________________________________,,,,,
+,,,,,,_______________________________________,,,,,
+,,,,,,_______________________________________,,,,,
+,,,,,,_______________________________________,,,,,
+,,,,,,_______________________________________,,,,,
+,,,,,,_______,,,,,,,,,,  ',,,,,,,,,   _______,,,,,
+,,,,,,_______,,,,,,,,,   ',,,,,,,,,,,,_______,,,,,
+,,,,,,_______,,,,,,,,    ',,,,,,,,,,,,_______,,,,,
+,,,,,,_______,,,,,,,,  ,'',,,,,,,,,,,,_______,,,,,
+,,,,,,_______,,,,,,,,   ',,,,,,,,,,,,,_______,,,,,
+,,,,,,_______,,,,,,     ',,,,,,,,,,,,,_______,,,,,
 ,,,,,  ,,,,,,,,,,,     ,',,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,  ,,,,,,,,,,,,     ,',,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,    ,,'',,,,,,,,,,,,,,,,,,,,,,,,,
@@ -105,57 +105,159 @@ cover:
    ,,,,,,,,,,,,,,,, ,,,,,',, ,,,,,,,,,,,,, ,,,,,,,
     ,,,,,,,,,,,,,,,,,,,,,', ,,,,,,,,,,,,,,,  ,,,,,
     ,,,,,,,,,,,,,,,,,,,,,'  ,,,,,,,,,,,,,,,,,,,,,,
+cover_types:
+
+
+
+
+
+
+             cccccccccccccccccccccccccttttttt
+             cccccccccccccccccccccccccttttttt
+             cccccccccccccccccccccccccttttttt
+             cccccccccccccccccccccccccttttttt
+             cccccccccccccccccccccccccttttttt
+             cccccccccccccccccccccccccttttttt
+             cccccccccccccccccccccccccttttttt
+             cccccccccccccccccccccccccttttttt
+             cccccccccccccccccccccccccttttttt
+                                      ttttttt
+                                      ttttttt
+                                      ttttttt
+                                      ttttttt
+                                      ttttttt
+                                      ttttttt
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 features:
    TTTT          TTTTTTT   TTTT
-   TT           TTTT&&T   TT
-   TTTT           TTT&T   T
+   TT           TTTT""T   TT
+   TTTT           TTT"T   T
     T             TTTTT
                    T  T T
        TT T
-      IpIIIIIpIIpIIIIpIIIIIIIIIIIIIIIIIIIIIII
-TT    I     I                         I     I    T
-T     I     I                         I     IT   T
-TT    I     I                         I     I    T
- TT   I     +                         +     I
-      I     I                         I     I   T&
-      I     I                         I     I   T&
-      I     I                         I     I   T&
-      I     IpIIIIIIIIIII+IIIIIIIIIIIII     pT  TT
-      I     I    TT&&T                I     I
-      I     I    T&&&&T         TTT   I     I
-      I     I    T&&&T T         TTT  I     I
-T     I     I     TT   T         T    I     I
-&&TT  I     p             T           I     I
-T&&T  IIIIIII          T              IIIpIII
-TT&&T   T                 TT
- T&&&   hhhhhhhhhhhhhhhh hhhhhhhhhhhhhhhhhh
- T&&&TT h                                 h
- TT&&&& h *   ***                         h
-   T&&& h  **                     *       h      T
-    TTT h *  *   **             **      * h T  TTT
-    TTT h                             *   hTTTTTTT
-    T&& h      *                 *** ** * h&&&&&TT
-  T&&&& h *  *****              *     * * hT&&&&TT
- T&&&&&&h **  * *                *** ***  hTTT&TTT
-TT&&&&&Th   *  * *              *     **  h TTTTT
-  T&&&& h   * * *                **  *  * hT&T
-   TT&T h *    ****             *         hT&T
-     TT h **  * **                 *   *  h&&&
- T      h    **                  *   *    h&&&
- TT     h ** **  **             *  *** *  h&&T
- TT     h       * *             **        h&&T
-        h         *              ****** * hTTTTTTT
-        h                                 h TT&&TT
-        hhhhhhhhhhhhhhh  hhhhhhhhhhhhhhhhhh T&&T
+      #4#####4##4####4#######################
+TT    #     #                         #     #    T
+T     #     #                         #     #T   T
+TT    #     #                         #     #    T
+ TT   #     +                         +     #
+      #     #                         #     #   T"
+      #     #                         #     #   T"
+      #     #                         #     #   T"
+      #     #4###########+#############     4T  TT
+      #     #    TT""T                #     #
+      #     #    T""""T         TTT   #     #
+      #     #    T"""T T         TTT  #     #
+T     #     #     TT   T         T    #     #
+""TT  #     4             T           #     #
+T""T  #######          T              ###4###
+TT""T   T                 TT
+ T"""   ################ ##################
+ T"""TT #                                 #
+ TT"""" # "   """                         #
+   T""" #  ""                     "       #      T
+    TTT # "  "   ""             ""      " # T  TTT
+    TTT #                             "   #TTTTTTT
+    T"" #      "                 """ "" " #"""""TT
+  T"""" # "  """""              "     " " #T""""TT
+ T""""""# ""  " "                """ """  #TTT"TTT
+TT"""""T#   "  " "              "     ""  # TTTTT
+  T"""" #   " " "                ""  "  " #T"T
+   TT"T # "    """"             "         #T"T
+     TT # ""  " ""                 "   "  #"""
+ T      #    ""                  "   "    #"""
+ TT     # "" ""  ""             "  """ "  #""T
+ TT     #       " "             ""        #""T
+        #         "              """""" " #TTTTTTT
+        #                                 # TT""TT
+        ###############  ################## T""T
            T TTT     TTT         TTT        TTT
-          T  TTT   TTT&T          T&         T
-                    TT&T  T      T&&        TTT
-                     T&& TT     T&&T        TTTT
-      T              TTT T     TT&&T      TTTTT
-      TT TTT        TT          TTT     TT&&T&T
-      T   TT       TTT          TT      TT&&&T
-              TTT  T&                   TTT&TT
+          T  TTT   TTT"T          T"         T
+                    TT"T  T      T""        TTT
+                     T"" TT     T""T        TTTT
+      T              TTT T     TT""T      TTTTT
+      TT TTT        TT          TTT     TT""T"T
+      T   TT       TTT          TT      TT"""T
+              TTT  T"                   TTT"TT
  TT          TT    TTT
+feature_types:
+
+                    bb
+                     b
+
+
+
+      ppppppppppppppppppppppppppppppppppppppp
+      p     p                         p     p
+      p     p                         p     p
+      p     p                         p     p
+      p                                     p
+      p     p                         p     p    b
+      p     p                         p     p    b
+      p     p                         p     p    b
+      p     ppppppppppppp ppppppppppppp     p
+      p     p      bb                 p     p
+      p     p     bbbb                p     p
+      p     p     bbb                 p     p
+      p     p                         p     p
+bb    p     p                         p     p
+ bb   ppppppp                         ppppppp
+  bb
+  bbb   hhhhhhhhhhhhhhhh hhhhhhhhhhhhhhhhhh
+  bbb   h                                 h
+   bbbb h f   fff                         h
+    bbb h  ff                     f       h
+        h f  f   ff             ff      f h
+        h                             f   h
+     bb h      f                 fff ff f hbbbbb
+   bbbb h f  fffff              f     f f h bbbb
+  bbbbbbh ff  f f                fff fff  h   b
+  bbbbb h   f  f f              f     ff  h
+   bbbb h   f f f                ff  f  f h b
+     b  h f    ffff             f         h b
+        h ff  f ff                 f   f  hbbb
+        h    ff                  f   f    hbbb
+        h ff ff  ff             f  fff f  hbb
+        h       f f             ff        hbb
+        h         f              ffffff f h
+        h                                 h   bb
+        hhhhhhhhhhhhhhh  hhhhhhhhhhhhhhhhhh  bb
+
+                      b            b
+                      b           bb
+                      bb         bb
+                                 bb
+                                          bb b
+                                          bbb
+                    b                      b
+
 entities:
 f 20 12 type=table
 f 19 12 type=chair

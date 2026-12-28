@@ -1,4 +1,4 @@
-REGION v1
+REGION v2
 name: Abbey of the Ridge
 biome: mountain
 description: A quiet abbey under the cliffs: a cloister garden, a chapel bell, monks copying books by brazier light.
@@ -55,107 +55,209 @@ base:
 ..................................................
 ..................................................
 cover:
- MM M ,, MMMMM  M  MMM   ,,,,,, MM MMMMMM   ,,
- MM  ,,, M   MMMMM MMM ,,,,,,,,    MMMM
-    ,,,        MM MMMM ,,,,,        MM   ,,,,,  M
-     ,          ,  MMM ,,,,,     M MMM ,,,,,,,,
-MM     M   M      MMM,,,  M M  MMMMMMM ,,,,,,,,,
-      MM M    ,,, MM ,, MMMMM  M MMMMM ,  ,,,,,
-      MM          MM    MMMM      MMM, ,,,, ,,,, M
-      MM           MM   MMMMM     MM,,,,,,  ,,,, M
-                   MM   MMMM      ,,,,,,,, ,    MM
-      ,,,,,,, MM   MM         ,,,,,,,,,,,, ,, ,, M
-  ,,,,,,,,,,, KKKKKKKKKKqqqqqqqqqqq,,,,,,,   ,,,
- ,,,,,,,,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,,,,,  ,,
-,,,,,,,,,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,,,,, ,,,
-,,,,,,, ,, ,,,KKKKKKKKKKqqqqqqqqqqq,,,,,     ,,, M
-,,, MMM     ,,KKKKKKKKKKqqqqqqqqqqq,,,,, M   ,,, M
-,, MMMM  ,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,       ,
-,,MMM   ,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,, , ,   ,
-  MM  ,,,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,,,,,,, ,,,
-  M  ,,,,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,,,,,,,,,,,
-MMM  ,,,,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,, ,,,,,,,,,
- MM  ,,,,,,,,,KKKKKKKKKKqqqqqqqqqq_________,,,,,,,
-  M ,,,,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,,,,
-   ,,,,,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,,,,
- ,,,,,  ,,,,,,KKKKKKKKKKKKKKKKKKKK_________,  ,,,,
- ,,,,   ,,,,,,KKKKKKKKKKKKKKKKKKKK_________,   ,,,
-,,,,    ,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,    ,
-,,,,,  ,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,
-,,,,  ,,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,  ,
-,,,  M ,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,,,,
-, ,  M ,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,,,,
-,,  M  ,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,,,,
-, MMMMM ,,,,,,,,,, MM  ,',,, M M ,,,,,,,,,,,,,,  ,
- MMMMMM ,,,,,,,,,, M   ,',,, M   ,,,,  ,,,,,,,   ,
-  MMMMM ,,,,,,,,,,MMMMM  ,,, M  ,,,,     ,,,,    ,
-,, MMMMM ,,,,,,,,,,,,,,,',,,,,,,,,,,      ,, MM
-,,,,  MM     ,,,,,,,,,,,',,,,,,,  ,,    ,,,, MMMM
-,,,   MM   MM ,,,,,,,,,,',,,,,,,MMMMM   ,,,,MMMMM
-,,,   MMM MMMM,,,,,,,,,,',,,,,,,MMMM  ,,,,,,MMMMM
-,,    M    MMM ,,,,,,,,,',,,,,,,      ,,,,,, MMM ,
-,, ,,, , , MMMMM,,,,,,,,',,,,,,,   ,,,,,,,,, MM ,,
-,  ,,,,,,,,MMMM ,,,,,,,,',,,,,,,,  ,,,,,,,,  M ,,,
-    ,,,,,,, MMMM,,,,,,,,',,,,,,,,,  MM  ,,,    ,,,
-    ,,,,,,,,MMM ,,,,,,,,',,,,,,,,,, MMMM   MM ,,,,
-,,MM ,,,,,,,    ,,, ,   ,,,,,,,,,,,,MMMMMMMMMM,,,,
-,,  , ,,,,,,,,, , ,,,  ,',,,,,,,,,,,MMM    MM ,,,,
-,,,,  ,,,,,,,,,,,,,, M ,',,,,,,,,,,, MMMMM MM  ,,,
-,,,   ,,,,,,,,,,,,,MMMM ',,,,,,,,,,,, MMMM     ,,,
-,, MM  ,,,,,,,,,,, MMMM ',,,,,  ,,,,,, MM      ,,,
-,, MMM ,,,,,,,,,,,,MMM ,',,,,   ,,,,,,          ,,
-, MMM     ,,,,,, , MMMM ',,, M  ,,,,,,,,,,    M ,,
+ ,, , ,, ,,,,,  ,  ,,,   ,,,,,, ,, ,,,,,,   ,,
+ ,,  ,,, ,   ,,,,, ,,, ,,,,,,,,    ,,,,
+    ,,,        ,, ,,,, ,,,,,        ,,   ,,,,,  ,
+     ,          ,  ,,, ,,,,,     , ,,, ,,,,,,,,
+,,     ,   ,      ,,,,,,  , ,  ,,,,,,, ,,,,,,,,,
+      ,, ,    ,,, ,, ,, ,,,,,  , ,,,,, ,  ,,,,,
+      ,,          ,,    ,,,,      ,,,, ,,,, ,,,, ,
+      ,,           ,,   ,,,,,     ,,,,,,,,  ,,,, ,
+                   ,,   ,,,,      ,,,,,,,, ,    ,,
+      ,,,,,,, ,,   ,,         ,,,,,,,,,,,, ,, ,, ,
+  ,,,,,,,,,,, _____________________,,,,,,,   ,,,
+ ,,,,,,,,,,,,,_____________________,,,,,,,,,  ,,
+,,,,,,,,,,,,,,_____________________,,,,,,,,, ,,,
+,,,,,,, ,, ,,,_____________________,,,,,     ,,, ,
+,,, ,,,     ,,_____________________,,,,, ,   ,,, ,
+,, ,,,,  ,,,,,_____________________,,,,,       ,
+,,,,,   ,,,,,,_____________________,,,,,, , ,   ,
+  ,,  ,,,,,,,,_____________________,,,,,,,,,,, ,,,
+  ,  ,,,,,,,,,_____________________,,,,,,,,,,,,,,,
+,,,  ,,,,,,,,,_____________________,,,,, ,,,,,,,,,
+ ,,  ,,,,,,,,,_____________________________,,,,,,,
+  , ,,,,,,,,,,_____________________________,,,,,,,
+   ,,,,,,,,,,,_____________________________,,,,,,,
+ ,,,,,  ,,,,,,_____________________________,  ,,,,
+ ,,,,   ,,,,,,_____________________________,   ,,,
+,,,,    ,,,,,,_____________________________,,    ,
+,,,,,  ,,,,,,,_____________________________,,,
+,,,,  ,,,,,,,,_____________________________,,,,  ,
+,,,  , ,,,,,,,_____________________________,,,,,,,
+, ,  , ,,,,,,,_____________________________,,,,,,,
+,,  ,  ,,,,,,,_____________________________,,,,,,,
+, ,,,,, ,,,,,,,,,, ,,  ,',,, , , ,,,,,,,,,,,,,,  ,
+ ,,,,,, ,,,,,,,,,, ,   ,',,, ,   ,,,,  ,,,,,,,   ,
+  ,,,,, ,,,,,,,,,,,,,,,  ,,, ,  ,,,,     ,,,,    ,
+,, ,,,,, ,,,,,,,,,,,,,,,',,,,,,,,,,,      ,, ,,
+,,,,  ,,     ,,,,,,,,,,,',,,,,,,  ,,    ,,,, ,,,,
+,,,   ,,   ,, ,,,,,,,,,,',,,,,,,,,,,,   ,,,,,,,,,
+,,,   ,,, ,,,,,,,,,,,,,,',,,,,,,,,,,  ,,,,,,,,,,,
+,,    ,    ,,, ,,,,,,,,,',,,,,,,      ,,,,,, ,,, ,
+,, ,,, , , ,,,,,,,,,,,,,',,,,,,,   ,,,,,,,,, ,, ,,
+,  ,,,,,,,,,,,, ,,,,,,,,',,,,,,,,  ,,,,,,,,  , ,,,
+    ,,,,,,, ,,,,,,,,,,,,',,,,,,,,,  ,,  ,,,    ,,,
+    ,,,,,,,,,,, ,,,,,,,,',,,,,,,,,, ,,,,   ,, ,,,,
+,,,, ,,,,,,,    ,,, ,   ,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,  , ,,,,,,,,, , ,,,  ,',,,,,,,,,,,,,,    ,, ,,,,
+,,,,  ,,,,,,,,,,,,,, , ,',,,,,,,,,,, ,,,,, ,,  ,,,
+,,,   ,,,,,,,,,,,,,,,,, ',,,,,,,,,,,, ,,,,     ,,,
+,, ,,  ,,,,,,,,,,, ,,,, ',,,,,  ,,,,,, ,,      ,,,
+,, ,,, ,,,,,,,,,,,,,,, ,',,,,   ,,,,,,          ,,
+, ,,,     ,,,,,, , ,,,, ',,, ,  ,,,,,,,,,,    , ,,
+cover_types:
+ mm m    mmmmm  m  mmm          mm mmmmmm
+ mm      m   mmmmm mmm             mmmm
+               mm mmmm              mm          m
+                   mmm           m mmm
+mm     m   m      mmm     m m  mmmmmmm
+      mm m        mm    mmmmm  m mmmmm
+      mm          mm    mmmm      mmm            m
+      mm           mm   mmmmm     mm             m
+                   mm   mmmm                    mm
+              mm   mm                            m
+              ssssssssssttttttttttt
+              ssssssssssttttttttttt
+              ssssssssssttttttttttt
+              ssssssssssttttttttttt              m
+    mmm       ssssssssssttttttttttt      m       m
+   mmmm       ssssssssssttttttttttt
+  mmm         ssssssssssttttttttttt
+  mm          ssssssssssttttttttttt
+  m           ssssssssssttttttttttt
+mmm           ssssssssssttttttttttt
+ mm           sssssssssstttttttttt
+  m           ssssssssssssssssssss
+              ssssssssssssssssssss
+              ssssssssssssssssssss
+              ssssssssssssssssssss
+              ssssssssssssssssssss
+              ssssssssssssssssssss
+              ssssssssssssssssssss
+     m        ssssssssssssssssssss
+     m        ssssssssssssssssssss
+    m         ssssssssssssssssssss
+  mmmmm            mm        m m
+ mmmmmm            m         m
+  mmmmm           mmmmm      m
+   mmmmm                                     mm
+      mm                                     mmmm
+      mm   mm                   mmmmm       mmmmm
+      mmm mmmm                  mmmm        mmmmm
+      m    mmm                               mmm
+           mmmmm                             mm
+           mmmm                              m
+            mmmm                    mm
+            mmm                     mmmm   mm
+  mm                                mmmmmmmmmm
+                                    mmm    mm
+                     m               mmmmm mm
+                   mmmm               mmmm
+   mm              mmmm                mm
+   mmm             mmm
+  mmm              mmmm      m                m
 features:
-XX P      XXXXXXXXXX              XXXX         XXX
-XX PPP   XXXXXXX                XXXXXXX        XXX
-XXXRRP  XXXXXXX                XXXXXX R     PRRRXX
-XXX    XXXXXXX                XXXXXXXRRP     PRR X
-XXXX  XXXXXX       RRPP      XXXXXXXR P       PP X
-XXXXX XXXXXX       RRPPP     XXXXXXX             X
+XX T      XXXXXXXXXX              XXXX         XXX
+XX TTT   XXXXXXX                XXXXXXX        XXX
+XXX^^T  XXXXXXX                XXXXXX ^     T^^^XX
+XXX    XXXXXXX                XXXXXXX^^T     T^^ X
+XXXX  XXXXXX       ^^TT      XXXXXXX^ T       TT X
+XXXXX XXXXXX       ^^TTT     XXXXXXX             X
 XXXXX XXXXXX             XXX XXXXXX
-XXXXX                    X              PPP
-XX   R                  XX              PPR
-X  RRRPPPRRP                            P
-  RRRRPP PRR  #######O########4####
- PRRRRRP  PP  #         #         #
- PRRP         #         #         # PRP
-  P           #         #         #  RP  P    PP
-              #         #         # PPP PPPPPRP PP
-              #         +         #   PPRRRPPPPPRR
- P            #         #         #R   PRRP    PRR
-              #         #         #P    P       PP
-              #         #         #              P
-       P PP   #         #         #
-    P PP P P  ##O##+#########+###4##4######
-    P P       #                   #       #
-    PP        #                   #       #
+XXXXX                    X              TTT
+XX   ^                  XX              TT^
+X  ^^^TTT^^T                            T
+  ^^^^TT T^^  #######4########4####
+ T^^^^^T  TT  #         #         #
+ T^^T         #         #         # T^T
+  T           #         #         #  ^T  T    TT
+              #         #         # TTT TTTTT^T TT
+              #         +         #   TT^^^TTTTT^^
+ T            #         #         #^   T^^T    T^^
+              #         #         #T    T       TT
+              #         #         #              T
+       T TT   #         #         #
+    T TT T T  ##4##+#########+###4##4######
+    T T       #                   #       #
+    TT        #                   #       #
               #                   4       #
-            PP#                   #       #      P
-            PP#                   +       #     PP
-            PP#                   #       #     PP
-          PPPR#                   #       #     PR
-         PRRPP#                   #       #   PPRR
-  PP    PPRRRP#                   #       #  PPPPP
- PPP   PP     ########+#################### PP
-PPPP   RP       PP         P  P            PP P
-    PRRRRP       PP         PRRP          PPRRP
-P   PRPP P      h hhhhhhhhhhhhhhh          RRP
-    PPP         h  ***   * **   h          PP
-    PP       PP h      * * *    h
-    PP          h     *  **     h            P
-                h     ** *  **  h        P PRP
-RP            P h   ** *    *   h        P PRR
-RR           P  h * **    * * * h           PP
- P           PP h*  *      *    hP
-            PP  h      * *  *** hRP       P      P
-               Ph   *  *   *    hP         P    P
-     P  P       hhhhhhhhhhhhhhhhhRRP             P
-     RPP       PPP PP          PRRRRP            P
-     P    P    PRP  PP         PRPRRRP    PPPP  P
-          P         PP          PPRRP     PRP
-                     P          PPPPP     PP
-                     PP       PPP  P
-    PR              PPPP      PRPP              PP
+            TT#                   #       #      T
+            TT#                   +       #     TT
+            TT#                   #       #     TT
+          TTT^#                   #       #     T^
+         T^^TT#                   #       #   TT^^
+  TT    TT^^^T#                   #       #  TTTTT
+ TTT   TT     ########+#################### TT
+TTTT   ^T       TT         T  T            TT T
+    T^^^^T       TT         T^^T          TT^^T
+T   T^TT T      # ###############          ^^T
+    TTT         #  """   " ""   #          TT
+    TT       TT #      " " "    #
+    TT          #     "  ""     #            T
+                #     "" "  ""  #        T T^T
+^T            T #   "" "    "   #        T T^^
+^^           T  # " ""    " " " #           TT
+ T           TT #"  "      "    #T
+            TT  #      " "  """ #^T       T      T
+               T#   "  "   "    #T         T    T
+     T  T       #################^^T             T
+     ^TT       TTT TT          T^^^^T            T
+     T    T    T^T  TT         T^T^^^T    TTTT  T
+          T         TT          TT^^T     T^T
+                     T          TTTTT     TT
+                     TT       TTT  T
+    T^              TTTT      T^TT              TT
+feature_types:
+   p
+   ppp
+   ssp                                s     psss
+                                     ssp     pss
+                   sspp             s p       pp
+                   ssppp
+
+                                        ppp
+     s                                  pps
+   ssspppssp                            p
+  sssspp pss         g
+ psssssp  pp
+ pssp                               psp
+  p                                  sp  p    pp
+                                    ppp pppppsp pp
+                                      ppssspppppss
+ p                                 s   pssp    pss
+                                   p    p       pp
+                                                 p
+       p pp
+    p pp p p    g
+    p p
+    pp
+
+            pp                                   p
+            pp                                  pp
+            pp                                  pp
+          ppps                                  ps
+         psspp                                ppss
+  pp    ppsssp                               ppppp
+ ppp   pp                                   pp
+pppp   sp       pp         p  p            pp p
+    pssssp       pp         pssp          ppssp
+p   pspp p      h hhhhhhhhhhhhhhh          ssp
+    ppp         h  fff   f ff   h          pp
+    pp       pp h      f f f    h
+    pp          h     f  ff     h            p
+                h     ff f  ff  h        p psp
+sp            p h   ff f    f   h        p pss
+ss           p  h f ff    f f f h           pp
+ p           pp hf  f      f    hp
+            pp  h      f f  fff hsp       p      p
+               ph   f  f   f    hp         p    p
+     p  p       hhhhhhhhhhhhhhhhhssp             p
+     spp       ppp pp          pssssp            p
+     p    p    psp  pp         pspsssp    pppp  p
+          p         pp          ppssp     psp
+                     p          ppppp     pp
+                     pp       ppp  p
+    ps              pppp      pspp              pp
 entities:
 A 19 12 type=altar
 i 15 11 type=candelabra

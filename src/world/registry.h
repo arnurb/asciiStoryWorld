@@ -61,7 +61,8 @@ typedef enum {
 typedef struct { unsigned char r, g, b, a; } Rgba;
 
 typedef struct {
-    char glyph;
+    char glyph;       /* class glyph (shared by the types of a class) */
+    char sub;         /* letter naming the type within its class */
     const char *id;   /* stable machine name, e.g. "tall_grass" */
     const char *name; /* display name */
     TerrainLayer layer;
@@ -117,7 +118,9 @@ Spr entity_sprite_at(int e, int x, int y);
 unsigned tile_hash(int x, int y, unsigned salt);
 
 /* ---- lookups (return -1 when not found) -------------------------------- */
-int terrain_from_glyph(char glyph);
+int terrain_from_glyph(char glyph); /* class default (first type with that glyph) */
+int terrain_from_class(char glyph, char sub); /* exact type in a class, -1 if none */
+bool terrain_is_class_default(int t);
 int terrain_from_id(const char *id);
 int entity_from_glyph(char glyph); /* default (first) type for a class glyph */
 int entity_from_id(const char *id);

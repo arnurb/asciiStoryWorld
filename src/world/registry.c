@@ -13,7 +13,7 @@
                          ON(STRAW) | ON(ASH))
 
 const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
-#define BASE(id, g, s, n, spr, R, G, B, f, d) { g, s, n, LAYER_BASE, spr, { R, G, B, 255 }, 0, f, d },
+#define BASE(id, g, sub, s, n, spr, R, G, B, f, d) { g, sub, s, n, LAYER_BASE, spr, { R, G, B, 255 }, 0, f, d },
 #define COVER(id, ...)
 #define FEATURE(id, ...)
 #include "terrain.def"
@@ -21,7 +21,7 @@ const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
 #undef COVER
 #undef FEATURE
 #define BASE(id, ...)
-#define COVER(id, g, s, n, spr, R, G, B, A, on, f, d) { g, s, n, LAYER_COVER, spr, { R, G, B, A }, on, f, d },
+#define COVER(id, g, sub, s, n, spr, R, G, B, A, on, f, d) { g, sub, s, n, LAYER_COVER, spr, { R, G, B, A }, on, f, d },
 #define FEATURE(id, ...)
 #include "terrain.def"
 #undef BASE
@@ -29,7 +29,7 @@ const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
 #undef FEATURE
 #define BASE(id, ...)
 #define COVER(id, ...)
-#define FEATURE(id, g, s, n, spr, R, G, B, A, on, f, d) { g, s, n, LAYER_FEATURE, spr, { R, G, B, A }, on, f, d },
+#define FEATURE(id, g, sub, s, n, spr, R, G, B, A, on, f, d) { g, sub, s, n, LAYER_FEATURE, spr, { R, G, B, A }, on, f, d },
 #include "terrain.def"
 #undef BASE
 #undef COVER
@@ -188,6 +188,18 @@ int terrain_from_glyph(char glyph)
     return -1;
 }
 
+int terrain_from_class(char glyph, char sub)
+{
+    for (int i = 0; i < TER_COUNT; i++)
+        if (TERRAIN_DEFS[i].glyph == glyph && TERRAIN_DEFS[i].sub == sub) return i;
+    return -1;
+}
+
+bool terrain_is_class_default(int t)
+{
+    return t >= 0 && t < TER_COUNT && terrain_from_glyph(TERRAIN_DEFS[t].glyph) == t;
+}
+
 int terrain_from_id(const char *id)
 {
     for (int i = 0; i < TER_COUNT; i++)
@@ -231,10 +243,21 @@ bool registry_check(char *err, size_t errcap)
         if (g <= ' ' || g > '~' || g == '`')
             return set_err(err, errcap, "terrain '%s' has a forbidden glyph (non-printable, space or backtick)",
                            TERRAIN_DEFS[i].id);
+        if (TERRAIN_DEFS[i].sub < 'a' || TERRAIN_DEFS[i].sub > 'z')
+            return set_err(err, errcap, "terrain '%s' needs a lowercase sub letter", TERRAIN_DEFS[i].id);
         for (int j = i + 1; j < TER_COUNT; j++) {
-            if (TERRAIN_DEFS[j].glyph == g)
-                return set_err(err, errcap, "terrain glyph '%c' used by both %s and %s", g,
-                               TERRAIN_DEFS[i].id, TERRAIN_DEFS[j].id);
+            if (TERRAIN_DEFS[j].glyph == g) {
+                const unsigned same = T_WALK | T_SPAN;
+                if (TERRAIN_DEFS[j].sub == TERRAIN_DEFS[i].sub)
+                    return set_err(err, errcap, "terrain class '%c': %s and %s share sub letter '%c'", g,
+                                   TERRAIN_DEFS[i].id, TERRAIN_DEFS[j].id, TERRAIN_DEFS[i].sub);
+                if (TERRAIN_DEFS[j].layer != TERRAIN_DEFS[i].layer)
+                    return set_err(err, errcap, "terrain class '%c' mixes layers (%s, %s)", g,
+                                   TERRAIN_DEFS[i].id, TERRAIN_DEFS[j].id);
+                if ((TERRAIN_DEFS[j].flags & same) != (TERRAIN_DEFS[i].flags & same))
+                    return set_err(err, errcap, "terrain class '%c' mixes walkability (%s, %s)", g,
+                                   TERRAIN_DEFS[i].id, TERRAIN_DEFS[j].id);
+            }
             if (strcmp(TERRAIN_DEFS[i].id, TERRAIN_DEFS[j].id) == 0)
                 return set_err(err, errcap, "duplicate terrain id %s", TERRAIN_DEFS[i].id);
         }
@@ -283,9 +306,12 @@ void registry_write_legend(FILE *f, bool json)
         for (int i = 0; i < TER_COUNT; i++) {
             const TerrainDef *t = &TERRAIN_DEFS[i];
             char g[2] = { t->glyph, 0 };
+            char sb[2] = { t->sub, 0 };
             fprintf(f, "    {\"glyph\": ");
             json_str(f, g);
-            fprintf(f, ", \"id\": ");
+            fprintf(f, ", \"sub\": ");
+            json_str(f, sb);
+            fprintf(f, ", \"default_for_glyph\": %s, \"id\": ", terrain_is_class_default(i) ? "true" : "false");
             json_str(f, t->id);
             fprintf(f, ", \"name\": ");
             json_str(f, t->name);
@@ -332,19 +358,27 @@ void registry_write_legend(FILE *f, bool json)
     fprintf(f, "Each tile = one BASE + optional COVER on the base + optional FEATURE on the surface\n"
                "(surface = cover if present, else base) + optional ENTITY.\n"
                "Walkable if every layer present is walkable, or a feature spans water (S).\n");
+    fprintf(f, "Terrain glyphs name a CLASS (same layer and walkability); the letter after it names the\n"
+               "type within the class (stored in cover_types: / feature_types:). * = class default.\n");
     for (int i = 0; i < TER_COUNT; i++) {
-        const TerrainDef *t = &TERRAIN_DEFS[i];
+        if (!terrain_is_class_default(i)) continue; /* print each class once, members together */
         if (i == 0) fprintf(f, "BASE TERRAIN (W=walkable)\n");
-        if (i == TER_BASE_END) fprintf(f, "COVER (lies on a base; W=walkable)\n");
-        if (i == TER_COVER_END) fprintf(f, "FEATURES (stand on the surface; W=walkable, S=spans water, O=blocks sight)\n");
-        char on[128] = "";
-        if (t->layer != LAYER_BASE) {
-            char lst[112];
-            terrain_allowed_str(i, lst, sizeof lst);
-            snprintf(on, sizeof on, "  [on: %s]", lst);
+        if (terrain_is_cover(i) && !terrain_is_cover(i - 1)) fprintf(f, "COVER (lies on a base; W=walkable)\n");
+        if (terrain_is_feature(i) && !terrain_is_feature(i - 1))
+            fprintf(f, "FEATURES (stand on the surface; W=walkable, S=spans water, O=blocks sight)\n");
+        for (int j = i; j < TER_COUNT; j++) {
+            const TerrainDef *t = &TERRAIN_DEFS[j];
+            if (t->glyph != TERRAIN_DEFS[i].glyph) continue;
+            char on[128] = "";
+            if (t->layer != LAYER_BASE) {
+                char lst[112];
+                terrain_allowed_str(j, lst, sizeof lst);
+                snprintf(on, sizeof on, "  [on: %s]", lst);
+            }
+            fprintf(f, "  %c %c%c %-16s %c%c%c  %s%s\n", j == i ? t->glyph : ' ', t->sub, j == i ? '*' : ' ', t->id,
+                    (t->flags & T_WALK) ? 'W' : '-', (t->flags & T_SPAN) ? 'S' : '-', (t->flags & T_OPAQUE) ? 'O' : '-',
+                    t->desc, on);
         }
-        fprintf(f, "  %c  %-12s %c%c%c  %s%s\n", t->glyph, t->id, (t->flags & T_WALK) ? 'W' : '-',
-                (t->flags & T_SPAN) ? 'S' : '-', (t->flags & T_OPAQUE) ? 'O' : '-', t->desc, on);
     }
     fprintf(f, "ENTITIES (glyph = class; several types may share a glyph, * = default type for that glyph)\n");
     for (int i = 0; i < ENT_COUNT; i++) {

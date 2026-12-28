@@ -1,4 +1,4 @@
-REGION v1
+REGION v2
 name: Greystep Quarry
 biome: hills
 description: An abandoned quarry: terraces of cut stone, rubble heaps, a mine adit into the hill.
@@ -106,56 +106,107 @@ cover:
     ',,,,  ,''',,,        '    ''         '',,'
 '  '           ,,            ',,,' ''      ',,,','
 features:
- R                             ZZZZZZZZZZZZZZZZZZZ
-                  ^            ZZZZZZZZZZZZZZZZZZZ
-  R               R  ^ R       ZZZZZZZZZZZZZZZZZZZ
-             R     R          RZZZZZZZZZZZZZZZZZZZ
- R           R        R R      ZZZZZZZZZZZZZZZZZZZ
-               R   ^   R     R ZZZZZZZZZZZZZZZZZZZ
-         R            R   R   ZZZZZZ9ZZZZZZZZZZZZZ
-                            R ZZZZZZZZZ  ZZZZZZZZZ
-            ^                 ZZZZZZZZ    ZZZZZZZZ
-  R   R             R          ZZZZZ       ZZ   ZZ
-              R      RR R R   Z9ZZZ              Z
-  R ^                   ^      9ZZZ              Z
-   R                         ^ ZZZZ       ZZZZ  ZZ
-               R              ZZZZZZ     ZZZZZ9ZZZ
-           R   R R            ZZZ9ZZZ   ZZZZZZZZZZ
-  R                          ZZZZZZZZ    Z  ZZZZZZ
-  ^             ^R            ZZZZZZZ         Z9ZZ
-                              ZZZZZZZ          ZZZ
-              R               ZZZZZZZZ       9ZZZ
-                                   ZZZ ZZZZZZZZZZ
-                                    ZZ ZZZZZZZZZR
-             R                  R
-            R                         R       R
-    R                                          R
-                             R       R      ^R
-                 R                R
-   ^ R     ^                 R
-              R             R  R   R
-      R                     R
- R^RR                           R
-      WWWWWWWW                 ^                R
-      W      W                      R  R        RR
-R R   W      +
-      W      W R R
-      5      5                  R
-      W      W          R
-      WWWWWWWW
-                     ^      R   RR
-                  RR
-                   R                             R
-         ^  R     ^ R  ^R      R  R
-               R              R
-                             R     R
+ ^                             XXXXXXXXXXXXXXXXXXX
+                  ^            XXXXXXXXXXXXXXXXXXX
+  ^               ^  ^ ^       XXXXXXXXXXXXXXXXXXX
+             ^     ^          ^XXXXXXXXXXXXXXXXXXX
+ ^           ^        ^ ^      XXXXXXXXXXXXXXXXXXX
+               ^   ^   ^     ^ XXXXXXXXXXXXXXXXXXX
+         ^            ^   ^   XXXXXX"XXXXXXXXXXXXX
+                            ^ XXXXXXXXX  XXXXXXXXX
+            ^                 XXXXXXXX    XXXXXXXX
+  ^   ^             ^          XXXXX       XX   XX
+              ^      ^^ ^ ^   X"XXX              X
+  ^ ^                   ^      "XXX              X
+   ^                         ^ XXXX       XXXX  XX
+               ^              XXXXXX     XXXXX"XXX
+           ^   ^ ^            XXX"XXX   XXXXXXXXXX
+  ^                          XXXXXXXX    X  XXXXXX
+  ^             ^^            XXXXXXX         X"XX
+                              XXXXXXX          XXX
+              ^               XXXXXXXX       "XXX
+                                   XXX XXXXXXXXXX
+                                    XX XXXXXXXXX^
+             ^                  ^
+            ^                         ^       ^
+    ^                                          ^
+                             ^       ^      ^^
+                 ^                ^
+   ^ ^     ^                 ^
+              ^             ^  ^   ^
+      ^                     ^
+ ^^^^                           ^
+      ########                 ^                ^
+      #      #                      ^  ^        ^^
+^ ^   #      +
+      #      # ^ ^
+      4      4                  ^
+      #      #          ^
+      ########
+                     ^      ^   ^^
+                  ^^
+                   ^                             ^
+         ^  ^     ^ ^  ^^      ^  ^
+               ^              ^
+                             ^     ^
                            ^
-                       R   R R
-                     ^          R       R
-                    R            R
-                    R    R  R      R  R  R
-             R             R    ^RR
-                   R             R   R
+                       ^   ^ ^
+                     ^          ^       ^
+                    ^            ^
+                    ^    ^  ^      ^  ^  ^
+             ^             ^    ^^^
+                   ^             ^   ^
+feature_types:
+ s                             rrrrrrrrrrrrrrrrrrr
+                               rrrrrrrrrrrrrrrrrrr
+  s               s    s       rrrrrrrrrrrrrrrrrrr
+             s     s          srrrrrrrrrrrrrrrrrrr
+ s           s        s s      rrrrrrrrrrrrrrrrrrr
+               s       s     s rrrrrrrrrrrrrrrrrrr
+         s            s   s   rrrrrrmrrrrrrrrrrrrr
+                            s rrrrrrrrr  rrrrrrrrr
+                              rrrrrrrr    rrrrrrrr
+  s   s             s          rrrrr       rr   rr
+              s      ss s s   rmrrr              r
+  s                            mrrr              r
+   s                           rrrr       rrrr  rr
+               s              rrrrrr     rrrrrmrrr
+           s   s s            rrrmrrr   rrrrrrrrrr
+  s                          rrrrrrrr    r  rrrrrr
+                 s            rrrrrrr         rmrr
+                              rrrrrrr          rrr
+              s               rrrrrrrr       mrrr
+                                   rrr rrrrrrrrrr
+                                    rr rrrrrrrrrs
+             s                  s
+            s                         s       s
+    s                                          s
+                             s       s       s
+                 s                s
+     s                       s
+              s             s  s   s
+      s                     s
+ s ss                           s
+      wwwwwwww                                  s
+      w      w                      s  s        ss
+s s   w
+      w      w s s
+      w      w                  s
+      w      w          s
+      wwwwwwww
+                            s   ss
+                  ss
+                   s                             s
+            s       s   s      s  s
+               s              s
+                             s     s
+
+                       s   s s
+                                s       s
+                    s            s
+                    s    s  s      s  s  s
+             s             s     ss
+                   s             s   s
 entities:
 ( 38 10 type=pickaxe
 c 22 24 type=cart

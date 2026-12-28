@@ -73,7 +73,7 @@ static bool parse_entity_line(Region *r, const char *line, RegionDocReport *rep,
     return add_entity(r, type, coords[0], coords[1], props, rep);
 }
 
-typedef enum { GRID_NONE, GRID_BASE, GRID_COVER, GRID_FEATURES, GRID_COMBINED } GridKind;
+typedef enum { GRID_NONE, GRID_BASE, GRID_COVER, GRID_FEATURES, GRID_COMBINED, GRID_COVER_TYPES, GRID_FEATURE_TYPES } GridKind;
 
 /* Interpret one grid character. Lenient: any layer's glyph is accepted in
  * any grid and routed to its own layer. `ground` / `ground_cover` fill in
@@ -81,6 +81,15 @@ typedef enum { GRID_NONE, GRID_BASE, GRID_COVER, GRID_FEATURES, GRID_COMBINED } 
 static void apply_cell(Region *r, GridKind kind, int x, int y, char c, int ground, int ground_cover,
                        RegionDocReport *rep, int line_no)
 {
+    if (kind == GRID_COVER_TYPES || kind == GRID_FEATURE_TYPES) { /* refine class defaults to exact types */
+        if (c == ' ' || c == '.') return;
+        uint8_t *cell = kind == GRID_COVER_TYPES ? &r->cover[y][x] : &r->feature[y][x];
+        if (*cell == TERRAIN_NONE) return;
+        int t = terrain_from_class(TERRAIN_DEFS[*cell].glyph, c);
+        if (t >= 0) *cell = (uint8_t)t;
+        else { if (rep) rep->unknown_glyphs++; warn(rep, "unknown type letter for this class (kept the default)", line_no); }
+        return;
+    }
     bool lower = kind == GRID_BASE || kind == GRID_COMBINED; /* grid also defines the base */
     if (c == ' ') {
         if (kind == GRID_COVER) r->cover[y][x] = TERRAIN_NONE;
@@ -136,7 +145,8 @@ bool region_doc_parse(Region *r, const char *text, RegionDocReport *rep, char *e
             if (grid_row >= REGION_H) {
                 mode = HEADER; /* grid finished; handle this line as a header line */
             } else if (strcmp(line, "entities:") == 0 || strcmp(line, "end") == 0 || strcmp(line, "base:") == 0 ||
-                       strcmp(line, "cover:") == 0 || strcmp(line, "features:") == 0 || strcmp(line, "grid:") == 0) {
+                       strcmp(line, "cover:") == 0 || strcmp(line, "features:") == 0 || strcmp(line, "grid:") == 0 ||
+                       strcmp(line, "cover_types:") == 0 || strcmp(line, "feature_types:") == 0) {
                 mode = HEADER; /* section ended early (short grid) */
             } else {
                 for (int x = 0; x < REGION_W; x++) {
@@ -166,9 +176,12 @@ bool region_doc_parse(Region *r, const char *text, RegionDocReport *rep, char *e
         /* HEADER */
         if (strncmp(s, "REGION", 6) == 0) { saw_magic = true; continue; }
         GridKind gk = strcmp(s, "base:") == 0 ? GRID_BASE : strcmp(s, "cover:") == 0 ? GRID_COVER
-                    : strcmp(s, "features:") == 0 ? GRID_FEATURES : strcmp(s, "grid:") == 0 ? GRID_COMBINED : GRID_NONE;
+                    : strcmp(s, "features:") == 0 ? GRID_FEATURES : strcmp(s, "grid:") == 0 ? GRID_COMBINED
+                    : strcmp(s, "cover_types:") == 0 ? GRID_COVER_TYPES : strcmp(s, "feature_types:") == 0 ? GRID_FEATURE_TYPES
+                    : GRID_NONE;
         if (gk != GRID_NONE) {
-            mode = GRID; grid = gk; grid_row = 0; saw_any_grid = true;
+            mode = GRID; grid = gk; grid_row = 0;
+            if (gk != GRID_COVER_TYPES && gk != GRID_FEATURE_TYPES) saw_any_grid = true;
             if (gk == GRID_BASE || gk == GRID_COMBINED) saw_base_grid = true;
             continue;
         }
@@ -222,7 +235,7 @@ bool region_doc_load(Region *r, const char *path, RegionDocReport *rep, char *er
 
 void region_doc_write(const Region *r, FILE *f)
 {
-    fprintf(f, "REGION v1\n");
+    fprintf(f, "REGION v2\n");
     fprintf(f, "name: %s\n", r->name);
     fprintf(f, "biome: %s\n", r->biome);
     fprintf(f, "description: %s\n", r->description);
@@ -240,6 +253,26 @@ void region_doc_write(const Region *r, FILE *f)
             while (last >= 0 && row[last] == TERRAIN_NONE) last--;
             for (int x = 0; x <= last; x++) fputc(row[x] == TERRAIN_NONE ? ' ' : TERRAIN_DEFS[row[x]].glyph, f);
             fputc('\n', f);
+        }
+        /* exact types: a letter per tile whose type isn't its class default */
+        bool any = false;
+        for (int y = 0; y < REGION_H && !any; y++)
+            for (int x = 0; x < REGION_W && !any; x++) {
+                int t = layer == 0 ? r->cover[y][x] : r->feature[y][x];
+                any = t != TERRAIN_NONE && !terrain_is_class_default(t);
+            }
+        if (!any) continue;
+        fprintf(f, layer == 0 ? "cover_types:\n" : "feature_types:\n");
+        for (int y = 0; y < REGION_H; y++) {
+            char buf[REGION_W + 1];
+            int last = -1;
+            for (int x = 0; x < REGION_W; x++) {
+                int t = layer == 0 ? r->cover[y][x] : r->feature[y][x];
+                buf[x] = (t == TERRAIN_NONE || terrain_is_class_default(t)) ? ' ' : TERRAIN_DEFS[t].sub;
+                if (buf[x] != ' ') last = x;
+            }
+            buf[last + 1] = '\0';
+            fprintf(f, "%s\n", buf);
         }
     }
     fprintf(f, "entities:\n");

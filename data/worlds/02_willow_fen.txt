@@ -1,4 +1,4 @@
-REGION v1
+REGION v2
 name: Willow Fen
 biome: swamp
 description: A dark fen of mud and still water, willows trailing into the pools, huts on the dry hummocks.
@@ -55,107 +55,209 @@ mmmmmmmmmmmmmmmmmmm~~~8888~~~mmmmmmmmmmmmmmm~~~~~~
 mmmmmmmmmmmmmmmmmmmm~~~8888~~~mmmmmmmmmmmmmmm~~~~~
 mmmmmmmmmmmmmmmmmmmmm~~~888~~~~mmmmmmmmmmmmmmm~~~~
 cover:
-,,,,,MM,,,     ,,,,,            ,,MMMM,
-,,,,MMM,,                        ,,MMM,
-,MMMMMMM                         ,,MMMM,,  ,,
- MMMMM                           ,,,MMMM   ,
-   ,                             ,,,,MM
-                ,,,,              ,,,M
-                ,MM,,    ,          ,
-    ,,         ,,MMM,,  ,,,                      ,
-    ,,,        ,,MM,,  ,,,M,   ,                 ,
-   ,,,,        ,,MM,, ,,MMMM,,,,                 ,
- ,,,,,,,xxxxx ,,,M,,  ,MMMMMMM,                ,,
-,,,,,MM,xxxxx, ,,,     ,,,MMM,,
- ,,,MMMMxxxxx,         ,,,,,,,  ,,,       ,
-   ,MMMMxxxxx           ,,MM,,  ,,        ,,
-    ,MMMxxxxx     ,     ,,MMM              ,,
-     ,,M         ,,,    ,MMMM              ,,,,
-    ,,MM         ,,,   ,,MMMMMMMM           ,,,,
-    ,MMM          ,    ,,,,,,,MMM           ,,, ,,
-,   ,MMM            ,    ,     ,M             ,,,,
-,,,,,MMM                                      ,,,,
-,,,,,MM                                        ,
-,,,,,M,
-  ,,,M                xxxxx
+,,,,,,,,,,     ,,,,,            ,,,,,,,
+,,,,,,,,,                        ,,,,,,
+,,,,,,,,                         ,,,,,,,,  ,,
+ ,,,,,                           ,,,,,,,   ,
+   ,                             ,,,,,,
+                ,,,,              ,,,,
+                ,,,,,    ,          ,
+    ,,         ,,,,,,,  ,,,                      ,
+    ,,,        ,,,,,,  ,,,,,   ,                 ,
+   ,,,,        ,,,,,, ,,,,,,,,,,                 ,
+ ,,,,,,,_____ ,,,,,,  ,,,,,,,,,                ,,
+,,,,,,,,_____, ,,,     ,,,,,,,,
+ ,,,,,,,_____,         ,,,,,,,  ,,,       ,
+   ,,,,,_____           ,,,,,,  ,,        ,,
+    ,,,,_____     ,     ,,,,,              ,,
+     ,,,         ,,,    ,,,,,              ,,,,
+    ,,,,         ,,,   ,,,,,,,,,,           ,,,,
+    ,,,,          ,    ,,,,,,,,,,           ,,, ,,
+,   ,,,,            ,    ,     ,,             ,,,,
+,,,,,,,,                                      ,,,,
+,,,,,,,                                        ,
+,,,,,,,
+  ,,,,                _____
+                      _____
+                      _____
+                      _____          ,
+                      _____      , ,,,,,,     ,
+                              ,,,,,,,,,,,
+                          ,,       ,,,,,,      ,,,
+                          ,,,      ,,,,,,      ,,,
+                         ,,,,      ,,,,,,     ,,,
+           ,,,,         ,,,,,       ,         ,,,
+         ,,,,,,       ,,,,,,,,                ,,,,
+        ,,,,,,,       ,,,,,,,,                ,,,,
+        ,,,,,,,         ,,,,,,,     _____   ,,,,,,
+        ,,,,,,,             ,,,,    _____  ,,,,,,,
+       ,,,,,,,               ,,,    _____   ,,,,
+       ,,,,,,               , ,,    _____   ,,,
+       ,,,,,                ,       _____ ,,,,,
+      ,,,,,                 ,             ,,,,,
+,      ,,,                  ,             ,,,,,
+,,,,   ,,         ,         ,             ,,,,,, ,
+,,,     ,                  ,              ,,,,,,,,
+,,,                        ,                   ,,,
+,,,,                       ,                    ,,
+,,,,,            ,                               ,
+,,,,,,  ,       ,,
+,,,,,,,,,,,,   ,,,,
+ ,,,,,,,,,,       ,,                ,,,
+   ,,,,,,,,      ,,,,              ,,,,,
+cover_types:
+     mm                           mmmm
+    mmm                            mmm
+ mmmmmmm                           mmmm
+ mmmmm                              mmmm
+                                     mm
+                                     m
+                 mm
+                 mmm
+                 mm       m
+                 mm     mmmm
+        xxxxx    m     mmmmmmm
+     mm xxxxx             mmm
+    mmmmxxxxx
+    mmmmxxxxx             mm
+     mmmxxxxx             mmm
+       m                 mmmm
+      mm                 mmmmmmmm
+     mmm                      mmm
+     mmm                        m
+     mmm
+     mm
+     m
+     m                xxxxx
                       xxxxx
                       xxxxx
-                      xxxxx          ,
-                      xxxxx      , ,MM,,,     ,
-                              ,,,,,,MM,,,
-                          ,,       ,MM,,,      ,,,
-                          ,,,      ,MM,,,      ,M,
-                         MM,,      ,,,,,,     ,,M
-           MM,,         MM,,,       ,         ,MM
-         ,MMMM,       ,MM,,,,,                ,MM,
-        ,MMMMM,       ,,,,,MM,                MMM,
-        ,MMMMM,         ,,,MM,,     xxxxx   ,,MMM,
-        ,,MMM,,             ,M,,    xxxxx  ,,MMM,,
-       ,,MMM,,               ,,,    xxxxx   ,MM,
-       ,,MM,,               , ,,    xxxxx   ,,,
-       ,MM,,                ,       xxxxx ,,,,,
-      ,,MM,                 ,             ,,,,,
-,      ,,,                  ,             ,MMM,
-,,,,   ,,         ,         ,             ,MM,,, ,
-,MM     ,                  ,              ,,,,,,,,
-,MM                        ,                   MMM
-MMMM                       ,                    MM
-MMMMM            ,                               M
-MMMMMM  ,       ,,
-MMMMMM,MM,,,   ,,,,
- ,,M,,,,,,,       ,,                ,,,
-   ,,,,,,,,      ,,,,              ,MM,,
+                      xxxxx
+                      xxxxx         mm
+                                    mm
+                                    mm
+                                    mm          m
+                         mm                     m
+           mm           mm                     mm
+          mmmm         mm                      mm
+         mmmmm             mm                 mmm
+         mmmmm             mm       xxxxx     mmm
+          mmm                m      xxxxx    mmm
+         mmm                        xxxxx    mm
+         mm                         xxxxx
+        mm                          xxxxx
+        mm
+                                           mmm
+                                           mm
+ mm
+ mm                                            mmm
+mmmm                                            mm
+mmmmm                                            m
+mmmmmm
+mmmmmm mm
+   m
+                                    mm
 features:
-    v  v"Yvvv     v9"       v"Y9""vv          v  v
-   vv  v"vvvv     "9"v      v"YY"vv v            "
-   vvv vvv vv     "99""     v"YY" v             "9
-v    v v  vv     v"""vv     v9YY"vv
-                  ""        "YY"        v
-                 ""vv vv   v9YY"    v           v
- vvvv           "vvv  v    ""9"     v       vv
- vv            v"vv  "vv       v    v            "
- vvv vv        9YY9vv""9       vv v"Yv           "
-  "" vv  v    v9YY9""YYYv       v""9Yvv  v      vv
- ""v  "vWWWWW 9""99YYYYYv         v"Yvv        """
-""""v  "5   Wvv  "YYYYYYv          "Yvv     vv"""9
-"999vv99W   W    v9""9""     v  v v"vvv     v v9Y9
-v"Y9vv9vW   W    vv""""     v"  vv vv   v ""vvv"9v
-v"9v  v WW+WW v    v vv     vvvv         v vv  ""
- ""      v    ""vv          vvv            v"v  v
- v           v9Y9"                              v
-              vv""           v
-    v    v     vvvv   "v                   v
-    v           vvv   """v        vv
-"v  vvv      v  v    vYYv         v
-"""""9"         vv  v"YYv
- v9999v  v            WWWWWv                 v   "
-vvvvvvv               W   W                 vvvvvY
-vvvvvvv      v        5   Wv                 vvv99
-vv vv                 W   Wvv   vvvvvv vvv    v""Y
-v                     WW+WW vvvvv9"v v9YYv    "vv9
-vv                           v"""9""v9YYY"       "
- vvvv          vv            "v"""vvvvYY9"       v
-  vvvvv        vvvvvv        vv"""    "99"
-   vvv       v9999vvvvvv    v vv"v     """
-  v       "vYYYY999vvvvv      v"9v      "9
-  "       vYYYYY9""9vvY9       "9"v     ""
-  "    v  vYYY9""""v"9Y"       "Y9v  v  ""v
- vv       vY9vvvvvv   ""      ""YY9vWWWWWv  v
- vvv      v9v  v            v "9YY"vW   W        v
-vvvvv  "" vY" vv             v9YY9  +   W"      v"
-v""Yvvv""v9Y" v             vvYYY"  W   W9v    v""
-"""9Yvvvvv""v v           vvvv99"v  W5WWW"     "Y9
-  vv"     "vvvv    v      vv" v""v            v"99
-v vv    v"Y9"             vv" v""vv           """9
-       v""YYv            vv v  """"v          vv v
-  v     9YY9  v          vv"v vv v9"      v   v  v
- vv     v9Y9vvv          vv"     ""v    vv"v
-vvvvvvvvv9""     v  v     vv     vvv    vvv"
-   9YvvvvY"                       v""v  vv
-   vYYvvYY9                         ""  "v
-   vYY9999"   v                     v"v v"       v
-"""99""v"v"  "v     v         """v  vv"""v      vv
-"99Y9vvv"   ""vvv  ""  v     vvY"""v  "YY"      vv
+    T  T"TTTT     T""       T"T"""TT          T  T
+   TT  T"TTTT     """T      T"TT"TT T            "
+   TTT TTT TT     """""     T"TT" T             ""
+T    T T  TT     T"""TT     T"TT"TT
+                  ""        "TT"        T
+                 ""TT TT   T"TT"    T           T
+ TTTT           "TTT  T    """"     T       TT
+ TT            T"TT  "TT       T    T            "
+ TTT TT        "TT"TT"""       TT T"TT           "
+  "" TT  T    T"TT"""TTTT       T"""TTT  T      TT
+ ""T  "T##### """""TTTTTT         T"TTT        """
+""""T  "4   #TT  "TTTTTTT          "TTT     TT""""
+""""TT""#   #    T""""""     T  T T"TTT     T T"T"
+T"T"TT"T#   #    TT""""     T"  TT TT   T ""TTT""T
+T""T  T ##+## T    T TT     TTTT         T TT  ""
+ ""      T    ""TT          TTT            T"T  T
+ T           T"T""                              T
+              TT""           T
+    T    T     TTTT   "T                   T
+    T           TTT   """T        TT
+"T  TTT      T  T    TTTT         T
+"""""""         TT  T"TTT
+ T""""T  T            #####T                 T   "
+TTTTTTT               #   #                 TTTTTT
+TTTTTTT      T        4   #T                 TTT""
+TT TT                 #   #TT   TTTTTT TTT    T""T
+T                     ##+## TTTTT""T T"TTT    "TT"
+TT                           T""""""T"TTT"       "
+ TTTT          TT            "T"""TTTTTT""       T
+  TTTTT        TTTTTT        TT"""    """"
+   TTT       T""""TTTTTT    T TT"T     """
+  T       "TTTTT"""TTTTT      T""T      ""
+  "       TTTTTT""""TTT"       """T     ""
+  "    T  TTTT"""""T""T"       "T"T  T  ""T
+ TT       TT"TTTTTT   ""      ""TT"T#####T  T
+ TTT      T"T  T            T ""TT"T#   #        T
+TTTTT  "" TT" TT             T"TT"  +   #"      T"
+T""TTTT""T"T" T             TTTTT"  #   #"T    T""
+""""TTTTTT""T T           TTTT"""T  #4###"     "T"
+  TT"     "TTTT    T      TT" T""T            T"""
+T TT    T"T""             TT" T""TT           """"
+       T""TTT            TT T  """"T          TT T
+  T     "TT"  T          TT"T TT T""      T   T  T
+ TT     T"T"TTT          TT"     ""T    TT"T
+TTTTTTTTT"""     T  T     TT     TTT    TTT"
+   "TTTTTT"                       T""T  TT
+   TTTTTTT"                         ""  "T
+   TTT"""""   T                     T"T T"       T
+"""""""T"T"  "T     T         """T  TT"""T      TT
+"""T"TTT"   ""TTT  ""  T     TTT"""T  "TT"      TT
+feature_types:
+    w  w dwww     wm        w dm  ww          w  w
+   ww  w wwww      m w      w dd ww w
+   www www ww      mm       w dd  w              m
+w    w w  ww     w   ww     wmdd ww
+                             dd         w
+                   ww ww   wmdd     w           w
+ wwww            www  w      m      w       ww
+ ww            w ww   ww       w    w
+ www ww        mddmww  m       ww w dw
+     ww  w    wmddm  dddw       w  mdww  w      ww
+   w   wwwwww m  mmdddddw         w dww
+    w   w   www   ddddddw           dww     ww   m
+ mmmwwmmw   w    wm  m       w  w w www     w wmdm
+w dmwwmww   w    ww         w   ww ww   w   www mw
+w mw  w ww ww w    w ww     wwww         w ww
+         w      ww          www            w w  w
+ w           wmdm                               w
+              ww             w
+    w    w     wwww    w                   w
+    w           www      w        ww
+ w  www      w  w    wddw         w
+     m          ww  w ddw
+ wmmmmw  w            wwwwww                 w
+wwwwwww               w   w                 wwwwwd
+wwwwwww      w        w   ww                 wwwmm
+ww ww                 w   www   wwwwww www    w  d
+w                     ww ww wwwwwm w wmddw     wwm
+ww                           w   m  wmddd
+ wwww          ww             w   wwwwddm        w
+  wwwww        wwwwww        ww        mm
+   www       wmmmmwwwwww    w ww w
+  w        wddddmmmwwwww      w mw       m
+          wdddddm  mwwdm        m w
+       w  wdddm    w md         dmw  w    w
+ ww       wdmwwwwww             ddmwwwwwww  w
+ www      wmw  w            w  mdd ww   w        w
+wwwww     wd  ww             wmddm      w       w
+w  dwww  wmd  w             wwddd   w   wmw    w
+   mdwwwww  w w           wwwwmm w  wwwww       dm
+  ww       wwww    w      ww  w  w            w mm
+w ww    w dm              ww  w  ww              m
+       w  ddw            ww w      w          ww w
+  w     mddm  w          ww w ww wm       w   w  w
+ ww     wmdmwww          ww        w    ww w
+wwwwwwwwwm       w  w     ww     www    www
+   mdwwwwd                        w  w  ww
+   wddwwddm                              w
+   wddmmmm    w                     w w w        w
+   mm  w w    w     w            w  ww   w      ww
+ mmdmwww      www      w     wwd   w   dd       ww
 entities:
 H 10 11 type=bed
 F 10 12 type=campfire

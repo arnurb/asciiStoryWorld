@@ -1,4 +1,4 @@
-REGION v1
+REGION v2
 name: Palm Wells
 biome: desert
 description: A spring under palms in the dunes. Caravan tents, sandstone houses, camels watered at the troughs.
@@ -85,13 +85,13 @@ cover:
                            ''''
                          '''''
                       ''''''
-      zzzzzzz  zzzzzzz''zzzzzzz
-      zzzzzzz  zzzzzzz' zzzzzzz
-      zzzzzzz  zzzzzzz  zzzzzzz
-      zzzzzzz''zzzzzzz  zzzzzzz
-      zzzzzzz''zzzzzzz  zzzzzzz
-      zzzzzzz' zzzzzzz  zzzzzzz
-      zzzzzzz  zzzzzzz  zzzzzzz
+      _______  _______''_______
+      _______  _______' _______
+      _______  _______  _______
+      _______''_______  _______
+      _______''_______  _______
+      _______' _______  _______
+      _______  _______  _______
     ''''''
   ''''''
 '''''
@@ -105,55 +105,157 @@ cover:
 
 
 
+cover_types:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      ddddddd  ddddddd  ddddddd
+      ddddddd  ddddddd  ddddddd
+      ddddddd  ddddddd  ddddddd
+      ddddddd  ddddddd  ddddddd
+      ddddddd  ddddddd  ddddddd
+      ddddddd  ddddddd  ddddddd
+      ddddddd  ddddddd  ddddddd
+
+
+
+
+
+
+
+
+
+
+
+
+
 features:
-  V
-   V                      R
-                                                 R
-                                           R
+  "
+   "                      ^
+                                                 ^
+                                           ^
 
-        R
-           V                             V     R
-         R             R
+        ^
+           "                             "     ^
+         ^             ^
 
-       R                                   R
-     R
-                           V                R
-                                        V
-            V         U  U
-                     R
-                   U      U
-                      U     UR
-                  U              U
-                     U      U        R
-   V               U           U
-        V        U               U
-                V
-               U  U               R
-                                       R       R
-                   U          R
-      V                       R   U
-                 U  U                         V V
-                                 U
-    V               U U       U
-            R     U                  R
-      yyyyyyy  yyyyyyy  yty+yyy
-      y     y  y     +  y     y
-   R  y     y  t     y  y     y
-R     y     +  y     y  y     y
-      y     y  y     y  y     y        R
+       ^                                   ^
+     ^
+                           "                ^
+                                        "
+            "         T  T
+                     ^
+                   T      T
+                      T     T^
+                  T              T
+                     T      T        ^
+   "               T           T
+        "        T               T
+                "
+               T  T               ^
+                                       ^       ^
+                   T          ^
+      "                       ^   T
+                 T  T                         " "
+                                 T
+    "               T T       T
+            ^     T                  ^
+      #######  #######  #4#+###
+      #     #  #     +  #     #
+   ^  #     #  4     #  #     #
+^     #     +  #     #  #     #
+      #     #  #     #  #     #        ^
+      #     #  #     #  #     #
+      ###4###  #######  #######
+                       ^ "
+         ^ "
+
+                                      ^
+       "   ^
+          ^                      ^
+
+          ^
+   " ^                             ^     ^
+
+      ^              "
+
+
+feature_types:
+  c
+   c                      s
+                                                 s
+                                           s
+
+        s
+           c                             c     s
+         s             s
+
+       s                                   s
+     s
+                           c                s
+                                        c
+            c         a  a
+                     s
+                   a      a
+                      a     as
+                  a              a
+                     a      a        s
+   c               a           a
+        c        a               a
+                c
+               a  a               s
+                                       s       s
+                   a          s
+      c                       s   a
+                 a  a                         c c
+                                 a
+    c               a a       a
+            s     a                  s
+      yyyyyyy  yyyyyyy  yyy yyy
+      y     y  y        y     y
+   s  y     y  y     y  y     y
+s     y        y     y  y     y
+      y     y  y     y  y     y        s
       y     y  y     y  y     y
-      yyytyyy  yyyyyyy  yyyyyyy
-                       R V
-         R V
+      yyyyyyy  yyyyyyy  yyyyyyy
+                       s c
+         s c
 
-                                      R
-       V   R
-          R                      R
+                                      s
+       c   s
+          s                      s
 
-          R
-   V R                             R     R
+          s
+   c s                             s     s
 
-      R              V
+      s              c
 
 
 entities:

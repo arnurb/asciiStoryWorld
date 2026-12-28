@@ -1,4 +1,4 @@
-REGION v1
+REGION v2
 name: Saint Aldric's
 biome: village
 description: A small stone chapel with stained glass, pews in rows, and a churchyard of old graves.
@@ -61,23 +61,23 @@ cover:
 ,,,,,,,,,,      ,   ,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,     ,   ,,,,,,   ,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,  ,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,  ,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,
-,,,,, ,,,, ,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,
-,,,,, ,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,
-,,,,, ,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,,
-,,,,, ,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,  ,,,,,,,,,,
-,,,   ,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,  ,,,,,,,,,,,
-,,,   ,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,,,
-,,, ,,,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,  ,,,,,,,,,,
-,,,  ,,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,,,
-,,,     ,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,,,
-,,,    ,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,,,,,,,,,,,,,
-,,, ,  ,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,,,  ,,,,,,,,,
-,,,,,,,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,     ,,,,,,,,
-   ,,,,,,,,,,,,,KKKKKKKKKKKKKKKKK,,,,    ,,,,,,,,,
+,,,,,,,,,  ,,,,,_________________,,,,,,,,,,,,,,,
+,,,,, ,,,, ,,,,,_________________,,,,,,,,,,,,,,,
+,,,,, ,,,,,,,,,,_________________,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,_________________,,,,,,,,,,,,,,,
+,,,,, ,,,,,,,,,,_________________,,,,,,,,,,,,,,,,
+,,,,, ,,,,,,,,,,_________________,,,,  ,,,,,,,,,,
+,,,   ,,,,,,,,,,_________________,,,,  ,,,,,,,,,,,
+,,,   ,,,,,,,,,,_________________,,,,,,,,,,,,,,,,,
+,,, ,,,,,,,,,,,,_________________,,,,,  ,,,,,,,,,,
+,,,  ,,,,,,,,,,,_________________,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,_________________,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,_________________,,,,,,,,,,,,,,,,,
+,,,     ,,,,,,,,_________________,,,,,,,,,,,,,,,,,
+,,,    ,,,,,,,,,_________________,,,,,,,,,,,,,,,,,
+,,, ,  ,,,,,,,,,_________________,,,,,,  ,,,,,,,,,
+,,,,,,,,,,,,,,,,_________________,,,,     ,,,,,,,,
+   ,,,,,,,,,,,,,_________________,,,,    ,,,,,,,,,
 ,  ,,,,,,,,,,,,,,,,,,,,,' ,,,,,,,,,,,,,  ,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,',,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,  ,,,,,,,',,,,,,,,,,,,,,,,,,,,,,,,,
@@ -105,57 +105,159 @@ cover:
 ,,,,,,,,,,,,,,,,,,,,,,,,',,,,,,,,,,,,,    ,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,',,,,,,,,,,,,,    ,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,',,,,,,,,,,,,,    ,,,,,,,,
+cover_types:
+
+
+
+
+
+
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+                sssssssssssssssss
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 features:
-         T&&T&T           T&&T
-         T&&TT&T          TTT
-         &&TT&&&T                               TT
-         TT&&&&&&T                              TT
-       T TTT&&&&&T                              T
-     TTTT TTTT&&T T                          TT
-     T&TT     TT#O#############O#           T&TT
-      &&T       #               #          TT&&T
-                #               #    T&T TTTT&T
-                #               #   T&TT  TT TT
-T               #               #  T&&T    T
-                #               # T&&TT
+         T""T"T           T""T
+         T""TT"T          TTT
+         ""TT"""T                               TT
+         TT""""""T                              TT
+       T TTT"""""T                              T
+     TTTT TTTT""T T                          TT
+     T"TT     TT#4#############4#           T"TT
+      ""T       #               #          TT""T
+                #               #    T"T TTTT"T
+                #               #   T"TT  TT TT
+T               #               #  T""T    T
+                #               # T""TT
                 #               # TTT T
                 #               # TT TT
                 #               #  T T
                 #               #  TTTT        TT
-    TTT         #               #  &&&T        TT
-   TT&&T        #               #  &&&T TT
-  T&&&T         #               #  T&&T TT
-TTTTTT          #               # TT&&T  T&&
-TT  TT          #               OTT&&&TT &&&T
-TTT&TT          #               #TTTT  T TT&
-  T&T           ####O###+########TT    T   T
+    TTT         #               #  """T        TT
+   TT""T        #               #  """T TT
+  T"""T         #               #  T""T TT
+TTTTTT          #               # TT""T  T""
+TT  TT          #               4TT"""TT """T
+TTT"TT          #               #TTTT  T TT"
+  T"T           ####4###+########TT    T   T
    TTT
     T            TT                          T
-    T&T                  TTT                T&T
-   T&&& ################/################   &&&T
-    TTT #    T T&&&&T*   TTT  *         #   &&&T
- T    T #TT&T  T&&&&T                   #   T&&&&
-        #T&&T  T&&&&T          *  *     #   T&&&&
- TTTT   # TTT    T&T  *                 #   T&&TT
-  TTTT  #T*TT     T  *                  #    TTT
-  TTTT  # T&T                           #
-        #  T      **  T*                #
-        #            TTT    *  * TT   T #
-        #* *  *       *T TT      T    T # T&&TT
-        #      **      T *&T    *       # TTTTT
-        #   T  *      *T &&&T           #     T
-T       #* TT*           &&&T        *  #     &T
-T       # *TTT        *T *&&&T       *  #     &&T
-        # TTT              T&           #     TT
-        # TTTT              &&*T   *    # T
-        #T&&T TT           *&&*&&  *    #TT
-        # TT               &&&&&&* *    # T
+    T"T                  TTT                T"T
+   T""" ################/################   """T
+    TTT #    T T""""T"   TTT  "         #   """T
+ T    T #TT"T  T""""T                   #   T""""
+        #T""T  T""""T          "  "     #   T""""
+ TTTT   # TTT    T"T  "                 #   T""TT
+  TTTT  #T"TT     T  "                  #    TTT
+  TTTT  # T"T                           #
+        #  T      ""  T"                #
+        #            TTT    "  " TT   T #
+        #" "  "       "T TT      T    T # T""TT
+        #      ""      T ""T    "       # TTTTT
+        #   T  "      "T """T           #     T
+T       #" TT"           """T        "  #     "T
+T       # "TTT        "T """"T       "  #     ""T
+        # TTT              T"           #     TT
+        # TTTT              """T   "    # T
+        #T""T TT           """"""  "    #TT
+        # TT               """"""" "    # T
         ################/################
-                           T T&&TT T
+                           T T""TT T
                   TTTT T                   TTTT
-                 TT&&TT                     TT
-                 &&&T                      TT
-                 &&&                       TT
+                 TT""TT                     TT
+                 """T                      TT
+                 """                       TT
+feature_types:
+          bb b             bb
+          bb  b
+         bb  bbb
+           bbbbbb
+            bbbbb
+              bb
+      b          g             g             b
+      bb                                     bb
+                                      b      b
+                                     b
+                                    bb
+                                   bb
+
+
+
+
+                                   bbb
+     bb                            bbb
+   bbb                              bb
+                                    bb    bb
+                                g  bbb   bbb
+   b                                       b
+   b                g
+
+
+     b                                       b
+    bbb                                     bbb
+                bbbb f        f             bbb
+           b    bbbb                         bbbb
+          bb    bbbb           f  f          bbbb
+                  b   f                      bb
+          f          f
+           b
+                  ff   f
+                            f  f
+         f f  f       f                    bb
+               ff        fb     f
+               f      f  bbb
+         f   f           bbb         f        b
+          f           f  fbbb        f        bb
+                            b
+                            bbf    f
+          bb               fbbfbb  f
+                           bbbbbbf f
+
+                              bb
+
+                   bb
+                 bbb
+                 bbb
 entities:
 A 24 8 type=altar
 f 22 9 type=lectern

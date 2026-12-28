@@ -1,4 +1,4 @@
-REGION v1
+REGION v2
 name: Reed Harbour
 biome: lakeshore
 description: Fishing huts on a reedy lakeshore. Boats pulled into the shallows, nets on posts, a smokehouse.
@@ -98,64 +98,166 @@ cover:
                      '
     ,,,           ,,           ,         ,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,KKKKKKKKK,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,KKKKKKKKK,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,KKKKKKKKK,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,KKKKKKKKK,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,KKKKKKKKK,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,KKKKKKKKK,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,_________,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,_________,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,_________,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,_________,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,_________,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,_________,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-features:
-T       Tvv    "vT""T  " "" " "Tv          ""
-              T&&&"&v   ""   ""T v         "
-              T&&&"&""        "" v          ""  "
-              T&"&&"""R       """ v    R"" " ""
-      T      T&&&&"&&"         Tv"&   "   "" """"
-  vvvvT     TT""&&&""T         T&""""      "" "
- T&&&&vT     T&&"vv"  "       R T&""   "  ""T" " "
- Tv&&&v       "  T"""           ""T      " "T  "
- TTv&v           """ "         " ""      ""&T """
-TT               "            "  " "     ""&"T" "
-Tv             ""     "       """ """    """TTTTT
-vv             "  "        """  " "     v T   Tv
-Tv            ""TT" "   """      "  " R  T  "" "T"
-TTT          TvvT"" " "TT     "  "   T     "  TTT"
- TT      TT T T"  "    "T     ""  " "&vv ""   "vT"
-       TT     "" " "   "     vTT"   TRv  "" "  "T
-      Tv&T    ""     """""    v"  T"" v        "T
-     T&&&&T      """   """TTT"T" "" v       TT
-     v&&&&v     " v&v""TTT ""T" "          R
-      TTTv     ""T&"&T ""T"T"  "" R       v
-         v       "v&& "" "       R
-               vT"&&""    T"
-              ""v"&"""  "
-               "Tv&"v "
-T              T"&v"""""                         "
-T              ""&"vv""""                    "" ""
-              ""T""&T" " ""                   ""
-                "&""   ""                   "T""
-               "TTTv" " "  "                 TT "
-              "v&&TT ""  "    v            """T"T"
-        TvvTTTv&&"&""   "  "  vR        vv "v""T&"
-   WWWWWWWTTTWWWWWWW"  WW5WWWW&&"WWWWWWWT&Tvv"&"&&
-   W     WTTTW     WT  W     W"""W     W"vvT"&&"&T
-   W     W   W     W"" W     W " W     W TT"&&""&T
-T  W     W   5     Wv  W     W  "5     W T"&"""v"
-   5     W   W     WT  5     W   W     5  TvvT
-   W     5   W     W   W     W   W     W   TT
-   WWW+WWW   WWW+W5W   WWW+WWW   WWW+WWW    T
-       TvvT                       Tv    | | |T|
-         &T                        T
+cover_types:
 
-    TvT           &T                      TT
-T T      TT     TT&T      T         TT    TvTT
-                 v&v      vv  ####+####    vvT
-                 v&v      v&  #       #    &v
- T               vv       Tv  #       #    TTT
- T               T            #       #    T&&TT
-TvT             TvT T         #       #  Tv&&&vv
-Tv              &&v           #########   T&&&&T
-TT T   TTT     T&&&T          TvTT          vTT
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                              sssssssss
+                              sssssssss
+                              sssssssss
+                              sssssssss
+                              sssssssss
+                              sssssssss
+
+features:
+T       TTT    "TT""T  " "" " "TT          ""
+              T"""""T   ""   ""T T         "
+              T"""""""        "" T          ""  "
+              T"""""""^       """ T    ^"" " ""
+      T      T""""""""         TT""   "   "" """"
+  TTTTT     TT"""""""T         T"""""      "" "
+ T""""TT     T"""TT"  "       ^ T"""   "  ""T" " "
+ TT"""T       "  T"""           ""T      " "T  "
+ TTT"T           """ "         " ""      """T """
+TT               "            "  " "     """"T" "
+TT             ""     "       """ """    """TTTTT
+TT             "  "        """  " "     T T   TT
+TT            ""TT" "   """      "  " ^  T  "" "T"
+TTT          TTTT"" " "TT     "  "   T     "  TTT"
+ TT      TT T T"  "    "T     ""  " ""TT ""   "TT"
+       TT     "" " "   "     TTT"   T^T  "" "  "T
+      TT"T    ""     """""    T"  T"" T        "T
+     T""""T      """   """TTT"T" "" T       TT
+     T""""T     " T"T""TTT ""T" "          ^
+      TTTT     ""T"""T ""T"T"  "" ^       T
+         T       "T"" "" "       ^
+               TT"""""    T"
+              ""T"""""  "
+               "TT""T "
+T              T""T"""""                         "
+T              """"TT""""                    "" ""
+              ""T"""T" " ""                   ""
+                """"   ""                   "T""
+               "TTTT" " "  "                 TT "
+              "T""TT ""  "    T            """T"T"
+        TTTTTTT""""""   "  "  T^        TT "T""T""
+   #######TTT#######"  ##4####"""#######T"TTT"""""
+   #     #TTT#     #T  #     #"""#     #"TTT"""""T
+   #     #   #     #"" #     # " #     # TT""""""T
+T  #     #   4     #T  #     #  "4     # T"""""T"
+   4     #   #     #T  4     #   #     4  TTTT
+   #     4   #     #   #     #   #     #   TT
+   ###+###   ###+#4#   ###+###   ###+###    T
+       TTTT                       TT    | | |T|
+         "T                        T
+
+    TTT           "T                      TT
+T T      TT     TT"T      T         TT    TTTT
+                 T"T      TT  ####+####    TTT
+                 T"T      T"  #       #    "T
+ T               TT       TT  #       #    TTT
+ T               T            #       #    T""TT
+TTT             TTT T         #       #  TT"""TT
+TT              ""T           #########   T""""T
+TT T   TTT     T"""T          TTTT          TTT
+feature_types:
+         ww     w               w
+               bbb bw            w
+               bbb b             w
+               b bb   s           w    s
+              bbbb bb           w b
+  wwww          bbb             b
+  bbbbw       bb ww           s  b
+  wbbbw
+   wbw                                     b
+                                           b
+ w
+ww                                      w      w
+ w                                    s
+              ww
+                                     bww       w
+                             w       sw
+       wb                     w       w
+      bbbb                          w
+     wbbbbw       wbw                      s
+         w        b b             s       w
+         w        wbb            s
+               w  bb
+                w b
+                 wb w
+                 bw
+                 b ww
+                   b
+                 b
+                   w
+               wbb            w
+         ww   wbb b           ws        ww  w   b
+   wwwwwww   wwwwwww   wwwwwwwbb wwwwwww b ww b bb
+   w     w   w     w   w     w   w     w ww  bb b
+   w     w   w     w   w     w   w     w    bb  b
+   w     w   w     ww  w     w   w     w   b   w
+   w     w   w     w   w     w   w     w   ww
+   w     w   w     w   w     w   w     w
+   www www   www www   www www   www www
+        ww                         w
+         b
+
+     w            b
+                  b                        w
+                 wbw      ww               ww
+                 wbw      wb               bw
+                 ww        w
+                                            bb
+ w               w                        wbbbww
+ w              bbw                        bbbb
+                bbb            w            w
 entities:
 H 7 32 type=bed
 f 5 34 type=table

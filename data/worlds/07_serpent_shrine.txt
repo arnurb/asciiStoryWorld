@@ -1,4 +1,4 @@
-REGION v1
+REGION v2
 name: Serpent Shrine
 biome: forest
 description: Deep woods around a broken shrine. A flat altar stone, standing stones in a ring, snakes in the grass.
@@ -55,107 +55,209 @@ base:
 ..................................................
 ..................................................
 cover:
-,,,,,,,,,,MM  MMMM,,, ,,,M,,,,,,,,,,,,,,,,,     ,,
-,,,,,,,,,MM   MM,,,,, ,,,,,,,,,,,,MMMMM,MM,M   M,,
-,,,,,,,,MMM  M,,,,,,,  ,,,,,,,,M M   MMMMMMMM  M,,
-,,,,,,,,,M   M,,,,,,,, ,,,,,,,,M M MMMMMMM,,MMM,,,
-,,,,,,,,,M  ,,,,,,,,,, ,,,,M,,,,MMM,,,M,,,,MM,,,,,
-,,,,,,,,,,MM,,,,,,,,,M M,,,M,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,M,,,,,,,,MMM MMMM,,,,,,,,,,,,,,,,,,,,,,,
-,M,,,,,,,,,,,,,,,,,MMM ,MM,,,,,,,,,M,,MM,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,MMMM  ,M,MM,,,,,,M,M MM,,,,,,,,,
-,,,,,,,,,,,,MM,,,,MMM,, ,,,,M,,MMM,,MMMMM,,,,,M,MM
-,,,,,,,,,,,MMMM  MMMMM, ,,,,MM    M,,MMMM,,,MMMMMM
-,,,,,,,,,MMM       MMM, ,,,,,M    MMM   M,,,MM,MMM
-,,,,,,,,MMMMMM   MMM,,, ,,,,M    MMMM   MMM,,,,MMM
-,,,,,,,,,M  MMMMMM,,,,, ,,,M     ,,,MM  M  M,,,,M,
-,,,,,,,,,    MM,,,,,,,, ,,M      ,,,,,MMM   M,,,MM
-,,,,,,,,,,M  M,,,,,,,,, ,MM     M,,,,,,M,M  MMMMMM
-,,,,,,,,,,,M M,,,,,,,,, MMM   M,,,,,,,,M,MMMMMM,,M
-,,,,,,,,,,,   MM,M,,,,, MMM  M,,,,,,,,,,,,,,,M,,,,
-M,,,,,,,,MM    MMM,,,,, ,MMMMM,,,,,,,,,,,,,,,,,,,,
- MMMMM,,,M        ,,,,, ,MM ,,,,,,,,,,,,,,,,,,,,,,
-  M,MM,,MM        M,,,M     M,,,,,,,,,,,,,,,,,,,,,
-MM,,MM,,M      M  M,,KK KKKKKK,,,,,,,,,,,,,,,,,,,,
-M,,,M,,M       ,MM,,,KKK   KMK,,,,,,,,,,,,,,,M,,,,
-   ,,,,M     M  ,,,,,KKK  KK K,,,,,,,,,,,,,,MM,,,,
-,,   ,,,     M,   ,,,KKK,KKKM,,M,,,,MMMM,,,M M,,,,
-,,,,     ,MM M,,,    KKKK MKKKMM,,,,MM M,,,M  MM,,
-,,,,,,,,,,,,,,,,,,,,,KKKKKMKKM,,,,,,M  MMMM,M  MM,
-,,,,,,,,,,,,,,,,,,,,,KKKKMK,KK,,,,,,MM   MMMMMMM,,
-,,,,,,,,,,,,,,MM,,,,,KKKKMK,,,,,,MMMMMM   MMMM,,,,
-,,,,,,,,,,,,,,,,,,,,,,K,MKKKKK,,,MMM MM   M,MM,,,,
-,,,,,,,,,,,,,,,,,,,,,,  MMM,,,,,,MMMMMMMMMM,M,,,,,
-,,,,,,,,,,,,,,,,,,,,,, M,,,,,,,,,,MMM,,,,,,,,,,,,,
-,,,,,,,,,,,MMM,,,,,,,, M,,,,,,,,,M MM,,,,,,,,,,,,M
-,,,,,M,,MMM MMMM,,,,,  ,,,,,,,,,,M  ,,,,,,,,,,,,M
-M,,,,,,MM   M  M,,,,, ,,,,,,,,,M,MMM,,,,,,,,,,,M
-M,,,,,,M,M      MM,,, ,,,,,,,,MMMM,,,,,,,,,,,,M
-,,,MM,,,,,MMM    M,,, ,,,MM,,MM M,,,,,,,,,,,MMMM
-M,,,,,,,,,,,MMM MM,,  ,,,MMMMMM,,,,,,,,,,,,MMM
-M,,,,,,,,,,,,,MMM,,, ,,,MM    M,,,,,,,,,MM       M
-M,,,,,,MM,,,,,,MM,,, ,,,M     ,,,,,,,,,MMM    MMM,
-M,,,,,MMM,,,,,,,,,,, ,,,M     M,,,,,,,,,MMM  M,,,M
-,,,,,M MM,M,,,,,,,,, ,,,,MM MMMM,,,,,,,,,M  M,,,,,
-,,,,,MM,,MM,,,,,,,,, ,,,,,M MMM MM,,,,,,,M  M,,,,,
-,,,,,MMM,,,,,,,,,,,  ,,,,,,MMMMMM,,,,,,,MM  M,,,,,
-,,,,,,MM,,,,,,,M,,M ,,,,,,,,,,,,,,,,,,MMMMM M,,,,,
-,,,,,,,,,,,,,,,M,,M M,,,,,,,,,,,,,,,,,MMMM  MMM,,,
-,,,,,,,,,,,,,,,,,,   M,,,,,,,,,,,,,,,,M,,,   MM,,,
-M,,,,,,,,,,,,,,,,,    M,,,,,,,,,,,,,,,,,,,M   M,,,
-M,,,,,M,,,,,,,,,,,M    M,,,,,,,,,,,,,,,,,,,   ,,,,
-M,,,,,M,MM,,,,,,,,M    M,,,,,,,,,,,,,,,,,,,M  MM,,
+,,,,,,,,,,,,  ,,,,,,, ,,,,,,,,,,,,,,,,,,,,,     ,,
+,,,,,,,,,,,   ,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,   ,,,
+,,,,,,,,,,,  ,,,,,,,,  ,,,,,,,,, ,   ,,,,,,,,  ,,,
+,,,,,,,,,,   ,,,,,,,,, ,,,,,,,,, , ,,,,,,,,,,,,,,,
+,,,,,,,,,,  ,,,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,,, ,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,  ,,,,,, ,,,,,,    ,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,       ,,,, ,,,,,,    ,,,   ,,,,,,,,,,
+,,,,,,,,,,,,,,   ,,,,,, ,,,,,    ,,,,   ,,,,,,,,,,
+,,,,,,,,,,  ,,,,,,,,,,, ,,,,     ,,,,,  ,  ,,,,,,,
+,,,,,,,,,    ,,,,,,,,,, ,,,      ,,,,,,,,   ,,,,,,
+,,,,,,,,,,,  ,,,,,,,,,, ,,,     ,,,,,,,,,,  ,,,,,,
+,,,,,,,,,,,, ,,,,,,,,,, ,,,   ,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,   ,,,,,,,,, ,,,  ,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,    ,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,
+ ,,,,,,,,,        ,,,,, ,,, ,,,,,,,,,,,,,,,,,,,,,,
+  ,,,,,,,,        ,,,,,     ,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,      ,  ,,,__ ______,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,       ,,,,,,___   _,_,,,,,,,,,,,,,,,,,,,,
+   ,,,,,     ,  ,,,,,___  __ _,,,,,,,,,,,,,,,,,,,,
+,,   ,,,     ,,   ,,,___,___,,,,,,,,,,,,,,,, ,,,,,
+,,,,     ,,, ,,,,    ____ ,___,,,,,,,, ,,,,,  ,,,,
+,,,,,,,,,,,,,,,,,,,,,_____,__,,,,,,,,  ,,,,,,  ,,,
+,,,,,,,,,,,,,,,,,,,,,____,_,__,,,,,,,,   ,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,____,_,,,,,,,,,,,,   ,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,_,,_____,,,,,, ,,   ,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,, ,,,,,,,,,,,,,,,
+,,,,,,,,,,, ,,,,,,,,,  ,,,,,,,,,,,  ,,,,,,,,,,,,,
+,,,,,,,,,   ,  ,,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,      ,,,,, ,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,    ,,,, ,,,,,,,,, ,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,, ,,,,  ,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,, ,,,,,    ,,,,,,,,,,,,       ,
+,,,,,,,,,,,,,,,,,,,, ,,,,     ,,,,,,,,,,,,    ,,,,
+,,,,,,,,,,,,,,,,,,,, ,,,,     ,,,,,,,,,,,,,  ,,,,,
+,,,,,, ,,,,,,,,,,,,, ,,,,,, ,,,,,,,,,,,,,,  ,,,,,,
+,,,,,,,,,,,,,,,,,,,, ,,,,,, ,,, ,,,,,,,,,,  ,,,,,,
+,,,,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,,,,,,,,,,  ,,,,,,
+,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,, ,,,,,,
+,,,,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,,,,,,,,,,  ,,,,,,
+,,,,,,,,,,,,,,,,,,   ,,,,,,,,,,,,,,,,,,,,,   ,,,,,
+,,,,,,,,,,,,,,,,,,    ,,,,,,,,,,,,,,,,,,,,,   ,,,,
+,,,,,,,,,,,,,,,,,,,    ,,,,,,,,,,,,,,,,,,,,   ,,,,
+,,,,,,,,,,,,,,,,,,,    ,,,,,,,,,,,,,,,,,,,,,  ,,,,
+cover_types:
+          mm  mmmm       m
+         mm   mm                  mmmmm mm m   m
+        mmm  m                 m m   mmmmmmmm  m
+         m   m                 m m mmmmmmm  mmm
+         m                 m    mmm   m    mm
+          mm         m m   m
+          m        mmm mmmm
+ m                 mmm  mm         m  mm
+                  mmmm   m mm      m m mm
+            mm    mmm       m  mmm  mmmmm     m mm
+           mmmm  mmmmm      mm    m  mmmm   mmmmmm
+         mmm       mmm       m    mmm   m   mm mmm
+        mmmmmm   mmm        m    mmmm   mmm    mmm
+         m  mmmmmm         m        mm  m  m    m
+             mm           m           mmm   m   mm
+          m  m           mm     m      m m  mmmmmm
+           m m          mmm   m        m mmmmmm  m
+              mm m      mmm  m               m
+m        mm    mmm       mmmmm
+ mmmmm   m               mm
+  m mm  mm        m   m     m
+mm  mm  m      m  m  ss ssssss
+m   m  m        mm   sss   sms               m
+       m     m       sss  ss s              mm
+             m       sss sssm  m    mmmm   m m
+          mm m       ssss msssmm    mm m   m  mm
+                     sssssmssm      m  mmmm m  mm
+                     ssssms ss      mm   mmmmmmm
+              mm     ssssms      mmmmmm   mmmm
+                      s msssss   mmm mm   m mm
+                        mmm      mmmmmmmmmm m
+                       m          mmm
+           mmm         m         m mm            m
+     m  mmm mmmm                 m              m
+m      mm   m  m               m mmm           m
+m      m m      mm            mmmm            m
+   mm     mmm    m       mm  mm m           mmmm
+m           mmm mm       mmmmmm            mmm
+m             mmm       mm    m         mm       m
+m      mm      mm       m              mmm    mmm
+m     mmm               m     m         mmm  m   m
+     m mm m              mm mmmm         m  m
+     mm  mm               m mmm mm       m  m
+     mmm                   mmmmmm       mm  m
+      mm       m  m                   mmmmm m
+               m  m m                 mmmm  mmm
+                     m                m      mm
+m                     m                   m   m
+m     m           m    m
+m     m mm        m    m                   m  mm
 features:
- TTT  T9999P     T P9 &TTT  TTTTTT  TTTT  T&99&PPT
-TTTT  P99999TT   TTT& TTTT   TTTTTTTPPT   TP9&PPPP
-TTTTTPP99999&PTT TTTT  TTTT T    TTT&PTT   TP&&999
-TTTTT&P&999999PT TTTTT PPPPT     TTPPPT     P99999
-TTTT&&PP&P&9PPPT   T   TTPPT     P9PPT      TTPP99
-TTTP99&PTTTPTPTT        TTPTTTTTP&9&&    TTTTTTTP&
-TPPPPPPT TTPPTTT TTT     TTT9&T&9&9PP    TPTTTTTP&
-PTTTT TT TT T TTTPPPT   TTT99PTT&PPTTT    P&TTT TP
-PTTT            TTTTT   TT999&TTPTTT     TP9&PT  T
-TT TT            TTT     T&&9PTTTTTTT    P&99&T TT
-TTTTT         T  TTT    TP&PPT  TTTTTT  TPTP9PPPTT
-TTTPT        TPPTTTT    TP&&&T  TTTPPP   TTTTTTPPP
-TTT&9&PTTTT P99PPTT     TP999TTTTTTPPT    TPTPTTTT
-TT999&T TT  P99PPPTTTTT TP&99PPPTTTTTT    TPPPTTT
-&&999TT     TP9PTTTTPPP PPP9&PPP&PTTT      TTPPPPT
-&P&&&TPP     T&T  TTTP9 PP99P&P&9&T      TTPTTTPTP
-&&99P TPT    TPT                          TPPPTPTT
-PP9&P TTTT TTTT       "                   TP9PPTTT
-TTPPPTTTTTPTTPPT      " ^^^^       TT   T T TTPTTP
- TT99PPTTTTTTTTT   ""^  "   ^^     &TTTTTTTTTTTT T
-TTP999TTTTPP&PPP    ^^       ^^ "  9PPPTPPTTTTTTTT
-TPTTPPT&9&TP9999   ^^#  1##331^^"  99TTT&PT TTTTTT
-T&PPPPTP9PTT   P  "^ 1         ^ " 99PT&9TT  PPTPP
-   &&T&PPP   P    ^  #       #  ^  &PTP99PT TTPTTT
-PP   TPP   TTTP   ^""#  33   #  ^  PTTTTTTTTTTTT
-TTTT     TTT TPP"    #       #  ^  PT  TTTTTTTTP
- T      TT   TTT  ^ "#    33 #     PT    TTTT TT
- T     TPPT   TT  ^  #3    " # """ PT  TTT    TPT
-TPTTTTTTP&TT       ^ #     " 1 ^   PTT TT T  TP&TT
-9PPTTPPP&&PT     " ^^#33#1  ##^^   9PPTTTTT TTP&&T
-T   TTT&9&PT T    """      " ^^    9TTTTTT    TTTT
-    TTT&99&&TT       ^     "^^     TTTTTP9TTTT T
-      T&99&9PT       " ^^^^^""        TTP9PPTT
-      TTTTTTTTT              "     TTTTTTPP9PT
-     TTTT  T TTT                   TPTTTTTP9&
- TTTTTTT   TTPP&9PTTT TTTPPPT  TPPPPTT   T&99TTT T
-TTTTTTT    TP9&PTT     TTTTTTTTTP&TTTT T T&99T TTT
-TPTTPPT    TT99TTT      TTTTTTTTP&TTTT    T99TTTPP
-PPTTTPT    TT&PPPTT    TTTTTTTTP999TTTT  TT&&TTTPP
-PT   T       TP99PPT      TT&&&P&99PTTT  T&9999P9&
-T           TTP99PPT       TPPTTTP&9TTT  TP999999P
-    TT     TTTT9&TTT TT   TTPTT  TP&PT   TTPP99&PT
-TT TTTTT   TTPPPTTTT T TTTPPTTTT TTPT    TTTP&9&T
-PTTTTPTTP  TP999TTT   TTP&&PTPTTTTTTT      TP99P
-&TTTPTTTTTTTT999PTT  TTT&PTTTPP&TPTT        TP&TT
-&&&P9PT    TTP&9PTT TTP TPTTT&&PP&PT     TTTTT
-PP&&&P      TTTTTTP TTTTTPTTTPP&999T    TPTTTT T T
-TP999PT TTTTTTT TTT TTTPPPTTTTT&999P  TTTPTTTTTTTT
-TT&99PTTTTPTTTT   T PPPPTTTTTPTP999T    PTT TTTTTT
-TTP99TPT T&PTPT   T TTPTPTT TT TP99&T  TTTT   TTTT
+ TTT  T""""T     T T" "TTT  TTTTTT  TTTT  T""""TTT
+TTTT  T"""""TT   TTT" TTTT   TTTTTTTTTT   TT""TTTT
+TTTTTTT""""""TTT TTTT  TTTT T    TTT"TTT   TT"""""
+TTTTT"T"""""""TT TTTTT TTTTT     TTTTTT     T"""""
+TTTT""TT"T""TTTT   T   TTTTT     T"TTT      TTTT""
+TTTT"""TTTTTTTTT        TTTTTTTTT""""    TTTTTTTT"
+TTTTTTTT TTTTTTT TTT     TTT""T""""TT    TTTTTTTT"
+TTTTT TT TT T TTTTTTT   TTT""TTT"TTTTT    T"TTT TT
+TTTT            TTTTT   TT""""TTTTTT     TT""TT  T
+TT TT            TTT     T"""TTTTTTTT    T""""T TT
+TTTTT         T  TTT    TT"TTT  TTTTTT  TTTT"TTTTT
+TTTTT        TTTTTTT    TT"""T  TTTTTT   TTTTTTTTT
+TTT"""TTTTT T""TTTT     TT"""TTTTTTTTT    TTTTTTTT
+TT""""T TT  T""TTTTTTTT TT"""TTTTTTTTT    TTTTTTT
+"""""TT     TT"TTTTTTTT TTT""TTT"TTTT      TTTTTTT
+"T"""TTT     T"T  TTTT" TT""T"T"""T      TTTTTTTTT
+""""T TTT    TTT                          TTTTTTTT
+TT""T TTTT TTTT       "                   TT"TTTTT
+TTTTTTTTTTTTTTTT      " ^^^^       TT   T T TTTTTT
+ TT""TTTTTTTTTTT   ""^  "   ^^     "TTTTTTTTTTTT T
+TTT"""TTTTTT"TTT    ^^       ^^ "  "TTTTTTTTTTTTTT
+TTTTTTT"""TT""""   ^^#  1##^^1^^"  ""TTT"TT TTTTTT
+T"TTTTTT"TTT   T  "^ 1         ^ " ""TT""TT  TTTTT
+   ""T"TTT   T    ^  #       #  ^  "TTT""TT TTTTTT
+TT   TTT   TTTT   ^""#  ^^   #  ^  TTTTTTTTTTTTT
+TTTT     TTT TTT"    #       #  ^  TT  TTTTTTTTT
+ T      TT   TTT  ^ "#    ^^ #     TT    TTTT TT
+ T     TTTT   TT  ^  #^    " # """ TT  TTT    TTT
+TTTTTTTTT"TT       ^ #     " 1 ^   TTT TT T  TT"TT
+"TTTTTTT""TT     " ^^#^^#1  ##^^   "TTTTTTT TTT""T
+T   TTT"""TT T    """      " ^^    "TTTTTT    TTTT
+    TTT"""""TT       ^     "^^     TTTTTT"TTTT T
+      T"""""TT       " ^^^^^""        TTT"TTTT
+      TTTTTTTTT              "     TTTTTTTT"TT
+     TTTT  T TTT                   TTTTTTTT""
+ TTTTTTT   TTTT""TTTT TTTTTTT  TTTTTTT   T"""TTT T
+TTTTTTT    TT""TTT     TTTTTTTTTT"TTTT T T"""T TTT
+TTTTTTT    TT""TTT      TTTTTTTTT"TTTT    T""TTTTT
+TTTTTTT    TT"TTTTT    TTTTTTTTT"""TTTT  TT""TTTTT
+TT   T       TT""TTT      TT"""T"""TTTT  T"""""T""
+T           TTT""TTT       TTTTTTT""TTT  TT""""""T
+    TT     TTTT""TTT TT   TTTTT  TT"TT   TTTT"""TT
+TT TTTTT   TTTTTTTTT T TTTTTTTTT TTTT    TTTT"""T
+TTTTTTTTT  TT"""TTT   TTT""TTTTTTTTTT      TT""T
+"TTTTTTTTTTTT"""TTT  TTT"TTTTTT"TTTT        TT"TT
+"""T"TT    TTT""TTT TTT TTTTT""TT"TT     TTTTT
+TT"""T      TTTTTTT TTTTTTTTTTT""""T    TTTTTT T T
+TT"""TT TTTTTTT TTT TTTTTTTTTTT""""T  TTTTTTTTTTTT
+TT"""TTTTTTTTTT   T TTTTTTTTTTTT"""T    TTT TTTTTT
+TTT""TTT T"TTTT   T TTTTTTT TT TT"""T  TTTT   TTTT
+feature_types:
+       mmmmp       pm b                    bmmbpp
+      pmmmmm        b               pp     pmbpppp
+     ppmmmmmbp                      bp      pbbmmm
+     bpbmmmmmmp        pppp        ppp      pmmmmm
+    bbppbpbmppp          pp      pmpp         ppmm
+   pmmbp   p p            p     pbmbb           pb
+ pppppp    pp               mb bmbmpp     p     pb
+p                ppp       mmp  bpp       pb     p
+p                         mmmb  p         pmbp
+                          bbmp           pbmmb
+                         pbpp            p pmppp
+   p          pp         pbbb      ppp         ppp
+   bmbp     pmmpp        pmmm      pp      p p
+  mmmb      pmmppp       pbmmppp           ppp
+bbmmm        pmp    ppp pppmbpppbp           pppp
+bpbbb pp      b      pm ppmmpbpbmb         p   p p
+bbmmp  p      p                            ppp p
+ppmbp                                      pmpp
+  ppp     p  pp                               p  p
+   mmpp                            b
+  pmmm    ppbppp                   mppp pp
+ p  pp bmb pmmmm           rr      mm   bp
+ bpppp pmp     p                   mmp bm    pp pp
+   bb bppp   p                     bp pmmp    p
+pp    pp      p         rr         p
+              pp                   p           p
+                          rr       p
+        pp            r            p           p
+ p      pb                         p          pb
+mpp  pppbbp           rr           mpp        pbb
+       bmbp                        m
+       bmmbb                            pm
+       bmmbmp                           pmpp
+                                         ppmp
+                                    p     pmb
+             ppbmp       ppp    pppp      bmm
+            pmbp                pb        bmm
+ p  pp       mm                 pb         mm   pp
+pp   p       bppp              pmmm        bb   pp
+p             pmmpp         bbbpbmmp      bmmmmpmb
+              pmmpp         pp   pbm      pmmmmmmp
+               mb           p     pbp      ppmmbp
+             ppp          pp       p        pbmb
+p    p  p   pmmm        pbbp p              pmmp
+b   p        mmmp       bp   ppb p           pb
+bbbpmp       pbmp     p  p   bbppbp
+ppbbbp            p      p   ppbmmm      p
+ pmmmp                 ppp     bmmmp     p
+  bmmp    p         pppp     p pmmm     p
+  pmm p   bp p        p p       pmmb
 entities:
 A 25 25 type=altar
 c 23 27 type=skull

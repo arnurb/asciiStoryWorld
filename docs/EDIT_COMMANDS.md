@@ -4,7 +4,7 @@ A line-based command language over the region editing API
 (`src/world/region_edit.h`). The level editor's `:` console, the headless
 `--apply` mode, and (optionally) the narrative director all use it.
 
-Terrain/entity arguments accept a **glyph** (`T`) or an **id** (`tree`).
+Terrain/entity arguments accept an **id** (`pine`) or a class **glyph** (`T` = the class default, a broad-leaf tree).
 Lines starting with `#` are comments; markdown fences are skipped.
 
 Terrain commands write the **layer implied by the type**: base (`dirt`,

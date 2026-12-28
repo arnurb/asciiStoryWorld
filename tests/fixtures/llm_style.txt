@@ -1,11 +1,11 @@
 Here is your region:
 ```
-REGION v1
+REGION v2
 name: Fenced Garden
 ground: grass
 grid:
 ..........
 ..T..N....
-..*@*.....
+.."@".....
 |||||+||||
 ```

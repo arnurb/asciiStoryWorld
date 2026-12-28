@@ -1,4 +1,4 @@
-REGION v1
+REGION v2
 name: Kingsroad Toll
 biome: plains
 description: A toll wall across the king's road. The gatehouse straddles the road; travellers pay to pass.
@@ -74,17 +74,17 @@ cover:
 ,,,,    ,,,,,,,,,,,,    QQQ,,,,,,,,,,,,,,,,,,, ,,,
 ,,,     ,,,,,,,,,,,     QQQ,,,,,,,,,,,,,,,,,,,,,,,
 ,,   ,,,,,,,,,,,,,,     QQQ,,,,,,,,,,,,,,,,,,,,,,,
-,,, ,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,,,,,,,,,,,,,,
-,, ,,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,,,,,,,,,,,,,,
-, ,,,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,,,,,,,,,,,,,,
-   ,,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,,,,,,,,,,,,,,
-,  ,,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,,,,,  ,,,,,,,
-,,,,,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,,,,,   ,,,,,,
-,,,,,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,,,,    ,,,,,,
-,,,,,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,,,     ,,,,,,
-,,,,,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,,      ,,,,,,
-,,,,,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,,     ,,,,,,,
-,,,,,,,,,,,,,,,,,,,,KKKKKKKKKKK,,,,,,, ,,,,,,,,,,,
+,,, ,,,,,,,,,,,,,,,,___________,,,,,,,,,,,,,,,,,,,
+,, ,,,,,,,,,,,,,,,,,___________,,,,,,,,,,,,,,,,,,,
+, ,,,,,,,,,,,,,,,,,,___________,,,,,,,,,,,,,,,,,,,
+   ,,,,,,,,,,,,,,,,,___________,,,,,,,,,,,,,,,,,,,
+,  ,,,,,,,,,,,,,,,,,___________,,,,,,,,,,  ,,,,,,,
+,,,,,,,,,,,,,,,,,,,,___________,,,,,,,,,,   ,,,,,,
+,,,,,,,,,,,,,,,,,,,,___________,,,,,,,,,    ,,,,,,
+,,,,,,,,,,,,,,,,,,,,___________,,,,,,,,     ,,,,,,
+,,,,,,,,,,,,,,,,,,,,___________,,,,,,,      ,,,,,,
+,,,,,,,,,,,,,,,,,,,,___________,,,,,,,     ,,,,,,,
+,,,,,,,,,,,,,,,,,,,,___________,,,,,,, ,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,    ,,,QQQ,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,    ,,,QQQ,,,,,,,_________,,,,,,,
 ,,,,,  ,,,,,,,,,,,,,   ,QQQ,,,,,,,_________,,,,,,,
@@ -105,57 +105,159 @@ cover:
 ,,,,,,,,,,,,,,   ,,,,,,,QQQ,,,,,,,,,,,,,,    ,,,,
 ,,, ,,,,,,,,,,,  ,,,,,,,QQQ,,,,,,,,,,,,,,      ,
 ,,, ,,,,,,,,,,,,,,,,,,,,QQQ,,,,,,,,,,,,,,     ,,
+cover_types:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    sssssssssss
+                    sssssssssss
+                    sssssssssss
+                    sssssssssss
+                    sssssssssss
+                    sssssssssss
+                    sssssssssss
+                    sssssssssss
+                    sssssssssss
+                    sssssssssss
+                    sssssssssss
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 features:
-   TTT     TT    **&                 T
-   T&&     TTT   TT                  T    TT   TT
-   &**T   T&**T   T                   TT TT &*T
-  T&*&   TTT**&                       T&&& &**&
-T&&&*    TTT**T       TT            T&****&T&TT
- TT &       TT        &*   TT       ******TTT
-TT          T&        &*   TT       &****&&
-TT T       TTTT       T&            T&*&T T
-  TT&    TT*T          T             T&T      &T T
-  TT&T**&&**T                         TT      T&&*
-  T****&*&&*&                                 T&T&
-  &****&TT&*&&                  TT
- T******&T **&  T               &&&
- &******&   T T T              T&*&&T      T
- T***T                 T       &&T  T     T*&T
-  &&                  TT       T&          *&T  T
-                    TTT&        T          *&  &&T
-                    &&**        T    T    TTTTT***
- T                  T***            T*& T&   T&***
- TT                 ##4##/#####     &&  &&   T**&T
+   TTT     TT    """                 T
+   T""     TTT   TT                  T    TT   TT
+   """T   T"""T   T                   TT TT ""T
+  T"""   TTT"""                       T""" """"
+T""""    TTT""T       TT            T""""""T"TT
+ TT "       TT        ""   TT       """"""TTT
+TT          T"        ""   TT       """""""
+TT T       TTTT       T"            T"""T T
+  TT"    TT"T          T             T"T      "T T
+  TT"T""""""T                         TT      T"""
+  T""""""""""                                 T"T"
+  """"""TT""""                  TT
+ T"""""""T """  T               """
+ """"""""   T T T              T""""T      T
+ T"""T                 T       ""T  T     T""T
+  ""                  TT       T"          ""T  T
+                    TTT"        T          ""  ""T
+                    """"        T    T    TTTTT"""
+ T                  T"""            T"" T"   T""""
+ TT                 ##4##/#####     ""  ""   T"""T
   T                 #         #     TTT TT     T
    T     TTT        #         #     TTTT
-        & T&T       #         #
-    T  T&T TTT      #         #
+        " T"T       #         #
+    T  T"T TTT      #         #
 ###########################+######################
-    TTTTT      T    #         #*T
-     TT             #         #**             T&TT
-                    #         #*&T            &&TT
-              TT    #         #T&T           T&T
-              T&T   #####/#4###&*&        T  TT
-      T      T&&&              ***T     &&*&
-            TTT**T            TTTTJJJJJjJjJ*
-            **&*&T           &TT  J       J&
-          T&**&&T           T&TTTTJ       J
-  TTT    T&&***&           &&**&T J       J
- &&T&   T&T T    TTT        T&&&  +       J
-T*&&&  T*&T       TTT          T  J       J
- T T&&****&         TT          T*J       J
-TT  T*****T         T&          T*JJJJJJJJJ      T
-T   &**&T           T&T          &**
-    &&&T       TT    T&*         &*T
-    TTT        TT    T**          T
-     &&        T      **   T
-                      T*   T             T
-*&              T          &            TT     TTT
-**T            TTT         *T                   T
-&&            T&*          **T        TT
- T            T&*T          T&       T&&T        T
-           T T*&&TT                 &&**T        T
-          T     T&&TTT              T&&T
+    TTTTT      T    #         #"T
+     TT             #         #""             T"TT
+                    #         #""T            ""TT
+              TT    #         #T"T           T"T
+              T"T   #####/#4###"""        T  TT
+      T      T"""              """T     """"
+            TTT""T            TTTT#####4#4#"
+            """""T           "TT  #       #"
+          T"""""T           T"TTTT#       #
+  TTT    T""""""           """""T #       #
+ ""T"   T"T T    TTT        T"""  +       #
+T""""  T""T       TTT          T  #       #
+ T T"""""""         TT          T"#       #
+TT  T"""""T         T"          T"#########      T
+T   """"T           T"T          """
+    """T       TT    T""         ""T
+    TTT        TT    T""          T
+     ""        T      ""   T
+                      T"   T             T
+""              T          "            TT     TTT
+""T            TTT         "T                   T
+""            T""          ""T        TT
+ T            T""T          T"       T""T        T
+           T T"""TT                 """"T        T
+          T     T""TTT              T""T
+feature_types:
+                 ffb
+    bb
+   bff     bff                              bf
+   bfb      ffb                        bbb bffb
+ bbbf       ff                       bffffb b
+    b                 bf            ffffff
+             b        bf            bffffbb
+                       b             bfb
+    b      f                          b       b
+    b ffbbff                                   bbf
+   ffffbfbbfb                                  b b
+  bffffb  bfbb
+  ffffffb  ffb                  bbb
+ bffffffb                       bfbb
+  fff                          bb          fb
+  bb                            b          fb
+                       b                   fb  bb
+                    bbff                       fff
+                     fff             fb  b    bfff
+                                    bb  bb    ffb
+
+
+        b  b
+        b
+
+                               f
+                               ff              b
+                               fb             bb
+                                b             b
+               b               bfb
+              bbb              fff      bbfb
+               ff                 bbbbbbbbbf
+            ffbfb            b    b       bb
+           bffbb             b    b       b
+          bbfffb           bbffb  b       b
+ bb b    b                   bbb          b
+ fbbb   fb                        b       b
+    bbffffb                      fb       b
+     fffff           b           fbbbbbbbbb
+    bffb             b           bff
+    bbb               bf         bf
+                      ff
+     bb               ff
+                       f
+fb                         b
+ff                         f
+bb             bf          ff
+               bf            b        bb
+              fbb                   bbff
+                 bb                  bb
 entities:
 f 29 23 type=table
 f 29 22 type=chair

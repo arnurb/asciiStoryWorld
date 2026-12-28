@@ -30,7 +30,7 @@ $BIN --region "$TMP/a.txt" --apply "$TMP/badcmds.txt" --out "$TMP/c.txt" 2>"$TMP
 [ $? -eq 2 ] && grep -q "2 failed" "$TMP/err.txt" && ok "bad commands reported, good ones applied" || bad "bad command reporting"
 
 $BIN --region tests/fixtures/llm_style.txt --print 2>/dev/null > "$TMP/p.txt"
-head -4 "$TMP/p.txt" | sed -n '3p' | grep -q '^\.\.\*@\*' && ok "LLM-style doc (fences, entity glyphs in grid, short grid)" \
+head -4 "$TMP/p.txt" | sed -n '3p' | grep -q '^\.\."@"' && ok "LLM-style doc (fences, entity glyphs in grid, short grid)" \
   || bad "LLM-style doc parse"
 
 # layers: base and features are independent
@@ -47,7 +47,7 @@ $BIN --region "$TMP/none.txt" --apply "$TMP/noise.txt" --out "$TMP/n2.txt" 2>/de
 cmp -s "$TMP/n1.txt" "$TMP/n2.txt" && ok "noise is deterministic for a seed" || bad "noise determinism"
 sand=$(sed -n '/^base:/,/^features:/p' "$TMP/n1.txt" | tr -cd ':' | wc -c)
 [ "$sand" -ge 1200 ] && [ "$sand" -le 1300 ] && ok "noise weights 1:1 give ~half the map ($sand/2500)" || bad "noise weights ($sand)"
-$BIN --region "$TMP/n1.txt" --print 2>/dev/null | sed -n '2p' | cut -c2 | grep -q "R" && ok "noise keeps features that fit" || bad "noise keeps features"
+$BIN --region "$TMP/n1.txt" --print 2>/dev/null | sed -n '2p' | cut -c2 | grep -q "\^" && ok "noise keeps features that fit" || bad "noise keeps features"
 
 # constraints: cactus only on sand; changing the base removes invalid features
 printf 'terrain 2 2 cactus\n' > "$TMP/c1.txt"
@@ -55,7 +55,7 @@ $BIN --region "$TMP/none.txt" --apply "$TMP/c1.txt" --out "$TMP/c1o.txt" 2>"$TMP
 [ $? -eq 2 ] && grep -q "only be placed on: sand" "$TMP/c1e.txt" && ok "cactus refused on dirt, error names allowed bases" || bad "cactus constraint"
 printf 'rect 0 0 9 0 sand\nrect 0 0 19 0 cactus\nterrain 0 0 water\n' > "$TMP/c2.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/c2.txt" --out "$TMP/c2o.txt" 2>/dev/null
-$BIN --region "$TMP/c2o.txt" --print 2>/dev/null | sed -n '1p' | grep -q '^~VVVVVVVVV,,,,,,,,,,' \
+$BIN --region "$TMP/c2o.txt" --print 2>/dev/null | sed -n '1p' | grep -q '^~""""""""",,,,,,,,,,' \
   && ok "brush skips disallowed tiles; base change clears invalid feature" || bad "constraint area/base change"
 
 # cover layer: cascade when base changes, eraser targets layers
@@ -72,26 +72,27 @@ $BIN --region "$TMP/none.txt" --apply "$TMP/fn.txt" --out "$TMP/f1.txt" 2>/dev/n
 $BIN --region "$TMP/none.txt" --apply "$TMP/fn.txt" --out "$TMP/f2.txt" 2>/dev/null
 cmp -s "$TMP/f1.txt" "$TMP/f2.txt" && ok "cover/feature noise is deterministic" || bad "noise determinism"
 $BIN --region "$TMP/f1.txt" --print 2>/dev/null | sed -n '6p' | cut -c6 | grep -q '#' && ok "feature noise keeps unlisted features (walls)" || bad "feature noise keeps walls"
-python3 - "$TMP/f1.txt" <<'PY' && ok "cover/feature noise respects allowed_on" || bad "noise allowed_on"
-import sys
-t = open(sys.argv[1]).read().split("\n")
-def grid(name):
-    i = t.index(name + ":")
-    return [row.ljust(50) for row in t[i + 1:i + 51]]
-b, c, f = grid("base"), grid("cover"), grid("features")
-cover_ok = {",": ".", "M": ".0"}
-feat_ok = {"V": ":", "T": ".,M", "R": ".:0,M"}
+$BIN --dump-legend --json > "$TMP/legend.json" 2>/dev/null
+PYTHONPATH=tests python3 - "$TMP/f1.txt" "$TMP/legend.json" <<'PY' && ok "cover/feature noise respects allowed_on" || bad "noise allowed_on"
+import sys, region_types
+g = region_types.load(sys.argv[1], sys.argv[2])
+cover_ok = {"grass": {"dirt"}, "moss": {"dirt", "stone"}}
+feat_ok = {"cactus": {"sand"}, "tree": {"dirt", "grass", "moss"}, "stones": {"dirt", "sand", "stone", "grass", "moss"}}
 for y in range(50):
     for x in range(50):
-        if c[y][x] in cover_ok and b[y][x] not in cover_ok[c[y][x]]: sys.exit(1)
-        surf = c[y][x] if c[y][x] != " " else b[y][x]
-        if f[y][x] in feat_ok and surf not in feat_ok[f[y][x]]: sys.exit(1)
+        b, c, f = g["base"][y][x], g["cover"][y][x], g["feature"][y][x]
+        if c in cover_ok and b not in cover_ok[c]: sys.exit(1)
+        if f in feat_ok and (b not in feat_ok[f] or (c is not None and c not in feat_ok[f])): sys.exit(1)
 PY
 
 # regression: a type dropped from the bands disappears on re-roll
 printf 'cover_noise 4 8 none:1 grass:2 moss:1\ncover_noise 4 8 none:1 moss:1\nfeature_noise 9 6 none:1 tree:1 stones:1\nfeature_noise 9 6 none:1 stones:1\n' > "$TMP/rm.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/rm.txt" --out "$TMP/rm.o" 2>/dev/null
-g=$(sed -n '/^cover:/,/^features:/p' "$TMP/rm.o" | tr -cd ',' | wc -c); t=$(sed -n '/^features:/,/^entities:/p' "$TMP/rm.o" | tr -cd 'T' | wc -c)
+$BIN --dump-legend --json > "$TMP/legend.json" 2>/dev/null
+set -- $(PYTHONPATH=tests python3 -c "
+import sys, region_types
+g = region_types.load('$TMP/rm.o', '$TMP/legend.json')
+print(sum(r.count('grass') for r in g['cover']), sum(r.count('tree') for r in g['feature']))"); g=$1; t=$2
 [ "$g" -eq 0 ] && [ "$t" -eq 0 ] && ok "types removed from noise bands vanish on re-roll" || bad "removed band persists (grass=$g trees=$t)"
 
 # ecology: deterministic, re-roll replaces, only= filter, predators near prey
@@ -123,7 +124,7 @@ $BIN --region "$TMP/w.o" --walkmap 2>/dev/null | head -1 | cut -c1-10 | grep -q 
 printf 'rect 0 0 9 9 tree\nreplace 0 0 4 9 tree pine\nreplace 0 0 9 9 grass snow\nreplace 0 0 2 2 pine none\n' > "$TMP/rp.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/rp.txt" --out "$TMP/rp.o" 2>/dev/null
 $BIN --region "$TMP/rp.o" --print 2>/dev/null > "$TMP/rpp.txt"
-sed -n '1p' "$TMP/rpp.txt" | grep -q '^]]]PP]]]]],' && sed -n '5p' "$TMP/rpp.txt" | grep -q '^PPPPP]]]]],' \
+sed -n '1p' "$TMP/rpp.txt" | grep -q '^]]]TT]]]]],' && sed -n '5p' "$TMP/rpp.txt" | grep -q '^TTTTT]]]]],' \
   && ok "replace swaps types in a rectangle (cascade removes trees on snow, keeps pines)" || bad "replace rect"
 printf 'replace 0 0 9 9 any none\n' > "$TMP/rp2.txt"
 $BIN --region "$TMP/rp.o" --apply "$TMP/rp2.txt" --out "$TMP/rp2.o" 2>"$TMP/rp2e.txt"; [ $? -eq 2 ] && ok "replace any->none rejected with guidance" || bad "replace any->none"
@@ -223,10 +224,18 @@ $BIN --region "$TMP/none.txt" --apply "$TMP/r5.txt" --out "$TMP/r5.o" 2>/dev/nul
 ! $BIN --region "$TMP/r5.o" --validate | grep -q "door fronts blocked" && ok "connect clears trees in front of doors" || bad "door fronts"
 printf 'clear 0 0 49 49 cover\npath 25,49 25,0 type=gravel\noutline 10 10 40 40 fence\noutline 5 5 45 45 hedge\n' > "$TMP/r6.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/r6.txt" --out "$TMP/r6.o" 2>/dev/null
-[ "$(sed -n '/^features:/,/^entities:/p' "$TMP/r6.o" | tr -cd '[' | wc -c)" -eq 2 ] && ok "outline leaves gates/gaps where it crosses a road" || bad "outline road gaps"
+[ "$(sed -n '/^features:/,/^feature_types:/p' "$TMP/r6.o" | tr -cd '+' | wc -c)" -eq 2 ] && ok "outline leaves gates/gaps where it crosses a road" || bad "outline road gaps"
 printf 'clear 0 0 49 49 cover\nbuilding 10 10 20 20 walls=stone_wall door=s\npath 0,15 49,15 type=dirt width=2 clear wear\n' > "$TMP/r7.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/r7.txt" --out "$TMP/r7.o" 2>/dev/null
 [ "$(sed -n '/^features:/,/^entities:/p' "$TMP/r7.o" | tr -cd '#' | wc -c)" -ge 38 ] && ok "paths never knock down walls" || bad "path vs walls"
+
+# ---- class glyphs: exact types survive save/load via the type grids
+printf 'terrain 1 1 pine\nterrain 2 1 palm\nterrain 3 1 tree\nterrain 4 4 moss\nterrain 5 5 carpet\nterrain 6 6 hedge\n' > "$TMP/c1.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/c1.txt" --out "$TMP/c1.o" 2>/dev/null
+$BIN --region "$TMP/c1.o" --apply /dev/null --out "$TMP/c1b.o" 2>/dev/null
+cmp -s "$TMP/c1.o" "$TMP/c1b.o" && grep -q '^REGION v2' "$TMP/c1.o" && sed -n '/^features:/,/^feature_types:/p' "$TMP/c1.o" | grep -q '^ TTT' \
+  && sed -n '/^feature_types:/,/^entities:/p' "$TMP/c1.o" | grep -q '^ pa' && grep -q '^cover_types:' "$TMP/c1.o" \
+  && ok "class glyphs + type grids: lossless round trip" || bad "class glyph round trip"
 
 [ $fail -eq 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
 exit $fail

@@ -36,7 +36,7 @@ the engine parses, validates, repairs, and installs.
 |---|---|
 | Language / deps | C11 + SDL2 only. Assets are BMP (loaded by `SDL_LoadBMP`), so no image library. |
 | Tileset | Kenney *1-Bit Pack* (CC0), 48×22 cells of 16×16. Symbol set constrained to what it can draw. |
-| Symbols | One authoritative registry (`src/world/terrain.def`, `entities.def`). Terrain glyphs unique. Entity glyph = **class** (all tools are `(`); specific type lives in the entity record. Terrain and entity glyphs never collide. |
+| Symbols | One authoritative registry (`src/world/terrain.def`, `entities.def`). Terrain and entity glyphs both name a **class** (all trees are `T`, all tools `(`); the exact type lives in the entity record or, for terrain, in the region file's type grids (`cover_types:` / `feature_types:`). A terrain class shares one layer and walkability. Terrain and entity glyphs never collide. |
 | Layers | Four per tile: **base** (ground: dirt, sand, stone, water, lava, ice — always one), **cover** / upper layer (grass, snow, gravel, moss, tilled soil, wood floor — zero or one), **feature** (tall grass, flowers, trees, bushes, cacti, stones, boulders, walls, doors, bridges — zero or one), and **entities** (sparse list with `key="value"` props). |
 | Terrain constraints | Covers declare allowed bases, features allowed surfaces (`allowed_on`). Enforced by the editing API and on load; painting a lower layer replaces it and cascades removal of upper layers that no longer fit. Exported in the legend. |
 | Procedural tools | `noise` / `cover_noise` / `feature_noise`: ordered weighted bands; cover/features filled per ground type respecting constraints and keeping unlisted types. Editor panel N with one tab per layer. Same API is open to the director. |
