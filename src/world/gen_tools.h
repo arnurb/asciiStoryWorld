@@ -34,6 +34,7 @@ typedef struct {
     int n_on, on[GEN_FILTER_MAX_ON]; /* tile must have one of these terrains on any layer */
     int field;                    /* -1 none */
     float lo, hi;                 /* field value range */
+    int fade;                     /* bands: taper the field towards the area's inner edges over N tiles */
 } GenFilter;
 
 void gen_filter_init(GenFilter *f);
@@ -41,7 +42,9 @@ bool gen_filter_match(const Region *r, const GenFilter *f, int x, int y);
 
 #define GEN_KEEP (-2) /* band value: leave the tile alone */
 
-/* Assign terrain by field value: band i covers values <= th[i] (ascending). */
+/* Assign terrain by field value: band i covers values <= th[i] (ascending).
+ * With flt->fade = N the field is lowered near the edges of the in= area
+ * (not at map borders), so high bands taper out instead of ending in a straight line. */
 EditResult gen_bands(Region *r, int field, const float *th, const int *types, int n, const GenFilter *flt);
 
 /* Scatter a terrain type or entity type with probability per tile, under a
@@ -57,6 +60,10 @@ EditResult gen_scatter(Region *r, int type, bool is_entity, float prob, const Ge
  * (bank_width tiles), or -1. No bridges are added (use connect). */
 EditResult gen_path(Region *r, const int *pts, int n, int type, int width, int wobble, bool clear, bool wear,
                     int bank, int bank_width, uint32_t seed);
+/* routed: each segment follows the shortest way around obstacles (deep water,
+ * lava, walls, hedges, fences, cliffs, blocking objects) instead of a straight line. */
+EditResult gen_path_ex(Region *r, const int *pts, int n, int type, int width, int wobble, bool clear, bool wear,
+                       int bank, int bank_width, bool routed, uint32_t seed);
 
 /* Trails from (fx,fy) to the middle of each listed edge ("nsew"). */
 EditResult gen_exits(Region *r, const char *sides, int fx, int fy, int type, int width, int wobble, uint32_t seed);
@@ -93,13 +100,18 @@ EditResult gen_building_shapes(Region *r, const GenShape *shapes, int n, int wal
                                bool locked, int windows, uint32_t seed, int *door_x, int *door_y);
 EditResult gen_building(Region *r, int x0, int y0, int x1, int y1, int wall, int floor, DoorSide door, bool locked,
                         int windows, uint32_t seed, int *door_x, int *door_y);
+/* Full form: window_type overrides the window feature (e.g. stained glass);
+ * join adds a door through each wall shared with a neighbouring indoor room.
+ * Roads that ran into the footprint always get a doorway where they meet a wall. */
+EditResult gen_building_ex(Region *r, const GenShape *shapes, int n, int wall, int floor, DoorSide door, bool locked,
+                           int windows, int window_type, bool join, uint32_t seed, int *door_x, int *door_y);
 
 /* Interior wall along a line (4-connected) with `doors` doors where both sides are open. */
 EditResult gen_partition(Region *r, int x0, int y0, int x1, int y1, int wall, int doors, uint32_t seed);
 
 /* Decoration: place each item `count` times in the area, at a placement hint.
  * Never blocks a door or cuts the area's free floor in two. */
-typedef enum { DRESS_ANY = 0, DRESS_WALL, DRESS_CENTER, DRESS_CORNER, DRESS_NEAR } DressWhere;
+typedef enum { DRESS_ANY = 0, DRESS_WALL, DRESS_CENTER, DRESS_CORNER, DRESS_NEAR, DRESS_ROWS } DressWhere;
 typedef struct { int type; int count; DressWhere where; int near_type; } DressItem;
 DressWhere gen_dress_where_parse(const char *s); /* -1 on error */
 EditResult gen_dress(Region *r, int x0, int y0, int x1, int y1, const DressItem *items, int n, uint32_t seed, int *placed);
@@ -134,6 +146,7 @@ typedef struct {
     int unreachable_entities;
     char first_unreachable[96];
     int unreachable_areas, largest_area, area_x, area_y; /* walkable pockets (>= 4 tiles) you can't reach */
+    int blocked_doors;                                   /* doors with a plant or object right in front */
     bool spawn_ok;
 } ValidateReport;
 void gen_validate(const Region *r, ValidateReport *rep);

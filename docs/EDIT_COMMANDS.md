@@ -56,29 +56,29 @@ text; `seed=N` overrides) and are available in the editor's **Tools** panel
 | Command | Effect |
 |---|---|
 | `field <name> <scale> [octaves=3] [seed=N]` | compute a named Perlin field in [0,1] for later `bands` / `scatter field=` |
-| `bands <field> <th>:<terrain\|keep> ... [in=] [on=]` | assign terrain by field value (band i covers values ≤ th) |
+| `bands <field> <th>:<terrain\|keep> ... [in=] [on=] [fade=N]` | assign terrain by field value (band i covers values ≤ th); `fade` lowers the field over N tiles towards the edges of the `in=` area, so high bands taper out instead of ending in a straight line |
 | `scatter <terrain\|entity> <prob> [in=] [on=] [field=] [spacing=N] [max=N]` | masked scatter; entities too (`scatter deer 0.02 on=grass max=4`) |
-| `path <x,y> <x,y> ... [type=dirt\|water\|deep_water\|lava\|none] [width=1] [wobble=0] [clear] [wear] [bank=sand] [bank_width=1]` | roads, trails and **rivers** (choose a water material); meanders by `wobble`; liquids wash away features; no automatic bridges (`connect` adds them where needed) |
-| `exits <nsew> [from=x,y] [type=dirt] [width=2] [wobble=2]` | trails from a hub to map edges |
+| `path <x,y> <x,y> ... [type=dirt\|water\|deep_water\|lava\|none] [width=1] [wobble=0] [clear] [wear] [bank=sand] [bank_width=1] [route]` | roads, trails and **rivers** (choose a water material); meanders by `wobble`; `route` goes around water, walls, hedges and fences, keeping to the straight line where it can; roads never knock down walls, doors, fences or indoor floors (liquids wash things away); no automatic bridges (`connect` adds them where needed) |
+| `exits <nsew> [from=x,y] [type=dirt] [width=2] [wobble=2]` | trails from a hub to map edges (they wear the grass so they show) |
 | `blob <cx> <cy> <r> <terrain> [jitter=0.3]` | ragged disk |
 | `ring <cx> <cy> <r> <terrain> [gaps=0]` | circle outline with gaps |
-| `outline <x> <y> <terrain> [inner\|outer]` | outline the contiguous area at (x,y) — a pool (shallow + deep), a field, a room; auto-places outside when the material can't stand on the edge |
+| `outline <x> <y> <terrain> [inner\|outer]` | outline the contiguous area at (x,y) — a pool (shallow + deep), a field, a room; auto-places outside when the material can't stand on the edge. Outlines never cut a road (cobblestone/gravel): a fence becomes a gate, a wall an open doorway, a hedge or cliff a gap |
 | `outline <x0> <y0> <x1> <y1> <terrain>` | outline a rectangle |
-| `building <x0> <y0> <x1> <y1> [shape=rect\|L\|T\|U\|cross\|round] [walls=] [floor=] [door=auto\|n\|s\|e\|w\|none] [locked] [windows=N]` | building on a footprint; walls trace the outline, `auto` door faces open ground / roads, windows on straight runs. Fails with an explanation if a wall can't stand (e.g. over water) |
+| `building <x0> <y0> <x1> <y1> [shape=rect\|L\|T\|U\|cross\|round] [walls=] [floor=] [door=auto\|n\|s\|e\|w\|none] [locked] [windows=N] [window=<type>] [nojoin]` | building on a footprint; walls trace the outline, `auto` door faces open ground / roads, windows on straight runs (`window=stained_window` overrides the type). A wall shared with a neighbouring room gets a door (**join**, unless `nojoin`), so wings built with `door=none` open into the hall. A road that crosses the footprint gets one doorway where it meets each wall (gatehouses). Fails with an explanation if a wall can't stand (e.g. over water) |
 | `building rect:x0,y0,x1,y1 [rect:...] [circle:cx,cy,r] ... [options]` | any footprint as a union of rectangles and circles |
 | `partition <x0> <y0> <x1> <y1> [walls=] [doors=1]` | interior wall along a line; doors where both sides are open |
-| `dress <x0> <y0> <x1> <y1> <entity>[:n][@wall\|@center\|@corner\|@near[:entity]\|@any] ...` | place objects by placement hint; never blocks a door, splits the room, or boxes an object in |
+| `dress <x0> <y0> <x1> <y1> <entity>[:n][@wall\|@center\|@corner\|@near[:entity]\|@rows\|@any] ...` | place objects by placement hint; `@rows` lines them up on every other row with a centre aisle (pews, beds); never blocks a door, splits the room, or boxes an object in |
 | `mirror <x0> <y0> <x1> <y1> [axis=x\|y\|both]` | copy the first half of the area onto the second (all layers + entities) |
-| `connect [min=4]` | make every walkable area (≥ min tiles) reachable from the spawn with the cheapest openings: wall→door, fence→gate, hedge/cliff→gap, deep water→bridge, objects moved aside; also clears objects in front of doors |
+| `connect [min=4]` | make every walkable area (≥ min tiles) reachable from the spawn with the cheapest openings: wall→door, fence→gate, hedge/cliff→gap, deep water→bridge, objects moved aside; keeps the ground in front of every door clear (trees and bushes within 2 tiles, blocking objects at the door), including doors it makes itself |
 | `ruin <x0> <y0> <x1> <y1> [walls=] [floor=] [decay=0.4]` | broken walls, rubble, gaps |
 | `maze <x0> <y0> <x1> <y1> [cell=3] [walls=] [floor=] [braid=0.05] [entrance=auto\|n\|s\|e\|w]` | labyrinth with one entrance placed as far from the central goal as possible |
-| `cave <x0> <y0> <x1> <y1> [walls=rock_wall] [floor=stone] [fill=0.45] [steps=4]` | cellular-automata caves, single connected system |
+| `cave <x0> <y0> <x1> <y1> [walls=rock_wall] [floor=stone] [fill=0.45] [steps=4]` | cellular-automata caves, single connected system; the outside of the rock mass is left ragged |
 
 Filters: `in=all|rect:x0,y0,x1,y1|disk:cx,cy,r`, `on=a|b` (tile has one of
 these terrains on any layer), `field=name>v|name<v|name:lo..hi`.
 
 Check a result: `build/asciigame --validate --region R.txt` (spawn,
-reachability, unreachable entities and areas) or the **Validate** tool in the
+reachability, unreachable entities and areas, blocked door fronts) or the **Validate** tool in the
 editor. Ending a script with `connect` guarantees reachability.
 
 There are deliberately **no preset generators** (no fixed floorplans or

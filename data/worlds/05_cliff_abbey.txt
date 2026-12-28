@@ -1,0 +1,199 @@
+REGION v1
+name: Abbey of the Ridge
+biome: mountain
+description: A quiet abbey under the cliffs: a cloister garden, a chapel bell, monks copying books by brazier light.
+spawn: 24 48
+base:
+000......0000000000000..........000000000000..0000
+000.....00000000000000.........0000000000000000000
+0000...0000000000.0000......0000000000000.....0000
+00000.0000000000...000......0000000000.........000
+000000000000000...000.......0000000000..........00
+00000000000000....000.....000000000000.........000
+0000000000000000000000000000000000000...........00
+000000000000000000000000000000000000............00
+0000000000000000000000000000000000..........000000
+000000.......00000000000000000...............0...0
+00..............0000..0000000.....................
+0......................0000.......................
+........................0.........................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+cover:
+ MM M ,, MMMMM  M  MMM   ,,,,,, MM MMMMMM   ,,
+ MM  ,,, M   MMMMM MMM ,,,,,,,,    MMMM
+    ,,,        MM MMMM ,,,,,        MM   ,,,,,  M
+     ,          ,  MMM ,,,,,     M MMM ,,,,,,,,
+MM     M   M      MMM,,,  M M  MMMMMMM ,,,,,,,,,
+      MM M    ,,, MM ,, MMMMM  M MMMMM ,  ,,,,,
+      MM          MM    MMMM      MMM, ,,,, ,,,, M
+      MM           MM   MMMMM     MM,,,,,,  ,,,, M
+                   MM   MMMM      ,,,,,,,, ,    MM
+      ,,,,,,, MM   MM         ,,,,,,,,,,,, ,, ,, M
+  ,,,,,,,,,,, KKKKKKKKKKqqqqqqqqqqq,,,,,,,   ,,,
+ ,,,,,,,,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,,,,,  ,,
+,,,,,,,,,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,,,,, ,,,
+,,,,,,, ,, ,,,KKKKKKKKKKqqqqqqqqqqq,,,,,     ,,, M
+,,, MMM     ,,KKKKKKKKKKqqqqqqqqqqq,,,,, M   ,,, M
+,, MMMM  ,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,       ,
+,,MMM   ,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,, , ,   ,
+  MM  ,,,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,,,,,,, ,,,
+  M  ,,,,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,,,,,,,,,,,,
+MMM  ,,,,,,,,,KKKKKKKKKKqqqqqqqqqqq,,,,, ,,,,,,,,,
+ MM  ,,,,,,,,,KKKKKKKKKKqqqqqqqqqq_________,,,,,,,
+  M ,,,,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,,,,
+   ,,,,,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,,,,
+ ,,,,,  ,,,,,,KKKKKKKKKKKKKKKKKKKK_________,  ,,,,
+ ,,,,   ,,,,,,KKKKKKKKKKKKKKKKKKKK_________,   ,,,
+,,,,    ,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,    ,
+,,,,,  ,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,
+,,,,  ,,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,  ,
+,,,  M ,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,,,,
+, ,  M ,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,,,,
+,,  M  ,,,,,,,KKKKKKKKKKKKKKKKKKKK_________,,,,,,,
+, MMMMM ,,,,,,,,,, MM  ,',,, M M ,,,,,,,,,,,,,,  ,
+ MMMMMM ,,,,,,,,,, M   ,',,, M   ,,,,  ,,,,,,,   ,
+  MMMMM ,,,,,,,,,,MMMMM  ,,, M  ,,,,     ,,,,    ,
+,, MMMMM ,,,,,,,,,,,,,,,',,,,,,,,,,,      ,, MM
+,,,,  MM     ,,,,,,,,,,,',,,,,,,  ,,    ,,,, MMMM
+,,,   MM   MM ,,,,,,,,,,',,,,,,,MMMMM   ,,,,MMMMM
+,,,   MMM MMMM,,,,,,,,,,',,,,,,,MMMM  ,,,,,,MMMMM
+,,    M    MMM ,,,,,,,,,',,,,,,,      ,,,,,, MMM ,
+,, ,,, , , MMMMM,,,,,,,,',,,,,,,   ,,,,,,,,, MM ,,
+,  ,,,,,,,,MMMM ,,,,,,,,',,,,,,,,  ,,,,,,,,  M ,,,
+    ,,,,,,, MMMM,,,,,,,,',,,,,,,,,  MM  ,,,    ,,,
+    ,,,,,,,,MMM ,,,,,,,,',,,,,,,,,, MMMM   MM ,,,,
+,,MM ,,,,,,,    ,,, ,   ,,,,,,,,,,,,MMMMMMMMMM,,,,
+,,  , ,,,,,,,,, , ,,,  ,',,,,,,,,,,,MMM    MM ,,,,
+,,,,  ,,,,,,,,,,,,,, M ,',,,,,,,,,,, MMMMM MM  ,,,
+,,,   ,,,,,,,,,,,,,MMMM ',,,,,,,,,,,, MMMM     ,,,
+,, MM  ,,,,,,,,,,, MMMM ',,,,,  ,,,,,, MM      ,,,
+,, MMM ,,,,,,,,,,,,MMM ,',,,,   ,,,,,,          ,,
+, MMM     ,,,,,, , MMMM ',,, M  ,,,,,,,,,,    M ,,
+features:
+XX P      XXXXXXXXXX              XXXX         XXX
+XX PPP   XXXXXXX                XXXXXXX        XXX
+XXXRRP  XXXXXXX                XXXXXX R     PRRRXX
+XXX    XXXXXXX                XXXXXXXRRP     PRR X
+XXXX  XXXXXX       RRPP      XXXXXXXR P       PP X
+XXXXX XXXXXX       RRPPP     XXXXXXX             X
+XXXXX XXXXXX             XXX XXXXXX
+XXXXX                    X              PPP
+XX   R                  XX              PPR
+X  RRRPPPRRP                            P
+  RRRRPP PRR  #######O########4####
+ PRRRRRP  PP  #         #         #
+ PRRP         #         #         # PRP
+  P           #         #         #  RP  P    PP
+              #         #         # PPP PPPPPRP PP
+              #         +         #   PPRRRPPPPPRR
+ P            #         #         #R   PRRP    PRR
+              #         #         #P    P       PP
+              #         #         #              P
+       P PP   #         #         #
+    P PP P P  ##O##+#########+###4##4######
+    P P       #                   #       #
+    PP        #                   #       #
+              #                   4       #
+            PP#                   #       #      P
+            PP#                   +       #     PP
+            PP#                   #       #     PP
+          PPPR#                   #       #     PR
+         PRRPP#                   #       #   PPRR
+  PP    PPRRRP#                   #       #  PPPPP
+ PPP   PP     ########+#################### PP
+PPPP   RP       PP         P  P            PP P
+    PRRRRP       PP         PRRP          PPRRP
+P   PRPP P      h hhhhhhhhhhhhhhh          RRP
+    PPP         h  ***   * **   h          PP
+    PP       PP h      * * *    h
+    PP          h     *  **     h            P
+                h     ** *  **  h        P PRP
+RP            P h   ** *    *   h        P PRR
+RR           P  h * **    * * * h           PP
+ P           PP h*  *      *    hP
+            PP  h      * *  *** hRP       P      P
+               Ph   *  *   *    hP         P    P
+     P  P       hhhhhhhhhhhhhhhhhRRP             P
+     RPP       PPP PP          PRRRRP            P
+     P    P    PRP  PP         PRPRRRP    PPPP  P
+          P         PP          PPRRP     PRP
+                     P          PPPPP     PP
+                     PP       PPP  P
+    PR              PPPP      PRPP              PP
+entities:
+A 19 12 type=altar
+i 15 11 type=candelabra
+i 23 11 type=candelabra
+f 16 15 type=bench
+f 17 15 type=bench
+f 18 15 type=bench
+f 20 15 type=bench
+f 21 15 type=bench
+f 22 15 type=bench
+f 16 17 type=bench
+f 17 17 type=bench
+f 18 17 type=bench
+f 20 17 type=bench
+f 21 17 type=bench
+f 22 17 type=bench
+f 33 13 type=bookshelf
+f 31 19 type=bookshelf
+f 25 17 type=bookshelf
+f 33 19 type=bookshelf
+f 26 17 type=lectern
+f 26 16 type=lectern
+i 33 11 type=brazier
+H 35 28 type=bed
+H 41 24 type=bed
+H 41 25 type=bed
+H 40 21 type=bed
+C 41 21 type=chest
+f 27 22 type=table
+f 22 23 type=table
+f 27 23 type=bench
+f 26 22 type=bench
+f 28 22 type=bench
+f 22 24 type=bench
+i 15 29 type=brazier
+i 15 21 type=brazier
+c 24 38 type=well
+c 12 31 type=bell
+N 20 25 type=monk name="Brother Ivo" dialogue="Silence in the scriptorium, please."
+N 28 38 type=monk name="Brother Cael" dialogue="The well is older than the abbey."
+end

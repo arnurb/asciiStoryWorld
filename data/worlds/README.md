@@ -1,38 +1,46 @@
-# Example worlds (round 4)
+# Example worlds (round 5)
 
-Ten new 50×50 regions written as **edit-command scripts** (`*.cmds`) — what a
-director model would emit. Build with `sh tools/build_worlds.sh`; explore with
-`./run.sh --region data/worlds/01_market_town.txt` (P play, T tools, Tab ASCII).
+Ten 50×50 regions written as short **edit-command scripts** (`*.cmds`), as a
+smaller model would write them: tools only, no hand-drawn complex structures.
+Cities and castles wait for the structure generator (Programmer 3,
+`docs/STRUCTURE_GENERATION.md`). Build with `sh tools/build_worlds.sh`;
+explore with `./run.sh --region data/worlds/01_reed_harbour.txt` (P play,
+T tools, Tab ASCII).
 
-Round 4 practice: every interior dressed explicitly (`dress`), outdoor props
-(wells, carts, stalls, tents, boats, lamps, hay, woodpiles, troughs,
-scarecrows), hand-drawn footprint unions (`building rect:… rect:… circle:…`),
-rivers as water `path`s (bridges only where intended or where `connect`
-needs one), cliff *masses* for high ground, loops for rows and grids, and
-`connect` at the end of every script.
+Each script's header says which tools it exercises. Round 5 tool behaviour
+these examples rely on:
 
-| # | Region | Highlights |
+* `connect` keeps the ground in front of every door clear, including doors it
+  made itself; `validate` reports `door fronts blocked`.
+* `building … join` (on by default; `nojoin` turns it off): a wall shared
+  with a neighbouring room gets a door. Wings built with `door=none` open
+  into the hall.
+* A road (cobblestone or gravel) that crosses a building footprint gets one
+  doorway where it meets each wall, so gatehouses can be walked through.
+* `building … window=stained_window` overrides the window type.
+* `dress … bench:N@rows`: rows on every other line with a centre aisle.
+* `path … route`: goes around water, walls, hedges and fences, keeping to the
+  straight line where it can.
+* `outline` and rectangle outlines never cut a road: a fence becomes a gate,
+  a wall an open doorway, a hedge or cliff a gap.
+* Paths never knock down walls, doors, fences or indoor floors (only water
+  washes them away). `exits` trails wear the grass, so they show.
+* `bands … in=rect:… fade=N` tapers high bands out towards the area's edge,
+  so there's no straight cut-off.
+* `cave` leaves the outside of its rock mass ragged rather than boxed.
+
+| # | Region | Tools exercised |
 |---|---|---|
-| 01 | Stonebridge (market town) | deep river with one road bridge, stalls/carts/lamps in loops, union-footprint houses, round watchtower |
-| 02 | Gullhaven (fishing village) | reedy lake, jetty, boats, net racks, smokehouse, boathouse, Old Tomas's lost boat |
-| 03 | Ashwood Hollow (forest ruins) | dense forest field, ruined temple with pillars, ring of standing stones, stream, hunters' camp |
-| 04 | Qasr Amal (desert oasis) | cliff mesas, palm oasis, sandstone houses, bazaar rows of stalls and tents, caravan stop |
-| 05 | Highcloister (mountain monastery) | cliff masses, snow, cloister around a courtyard, bell tower, terraced fields in a loop |
-| 06 | Reedmarsh (stilt swamp) | mud islands joined by boardwalk paths, witch's hut, drowned shrine |
-| 07 | Millhaven Farm | two fields with crop rows in nested loops, barn with hay/troughs, farmhouse, orchard grid |
-| 08 | Saint Vey's Rest (graveyard) | cross chapel from a drawn union, grave grid loops, locked mausoleum (key buried in a fresh grave) |
-| 09 | Deepdelve (dwarven mine) | caverns, underground deep river (bridged by `connect`), partitioned halls, feast hall |
-| 10 | Aurelian Palace | wing + parterre mirrored across the avenue, throne hall with pillars, fountain court, lamp avenue |
+| 01 | Reed Harbour (fishing hamlet) | `bands` shoreline, hut row in a loop, door fronts cleared, routed path to the lake between huts, boats/ducks scattered on water |
+| 02 | Willow Fen (swamp) | `noise` with the new dark mud base, willows growing in shallow water, dirt-blob hummocks, routed trail |
+| 03 | Hill Pasture (farm) | fenced paddocks in a loop with gates, cows/sheep/pigs/horses scattered inside each pen, hen run, barn, farmhouse |
+| 04 | Saint Aldric's (chapel) | stained glass, altar and lectern, `bench@rows` with an aisle, walled churchyard that opens where the path crosses, grave grid |
+| 05 | Abbey of the Ridge (monastery) | faded cliff ridge, hall with three doorless wings joined through shared walls, scriptorium, dormitory, cloister hedge with road gaps, monks, bell |
+| 06 | Palm Wells (desert oasis) | palms around a spring, caravan road routed around the pool, sandstone houses, tents |
+| 07 | Serpent Shrine (forest) | forest noise, ruin, ring of standing stones, altar, exit trails, snakes |
+| 08 | Greystep Quarry (hills) | stone bands, stones/boulders, ragged cave in a rock mass, foreman's hut |
+| 09 | Kingsroad Toll (gatehouse) | wall line across a road, gatehouse astride it with doorways where the road runs through, partition with a door |
+| 10 | Ashcombe Manor (manor house) | joined wings, hedged garden, drive routed around the fountain and through hedge gaps |
 
-All validate: spawn reachable, no unreachable areas except the deliberately
-locked mausoleum (08).
-
-## Notes for the next review
-
-* Structure layout (overlap-free placement, sensible adjacency) now belongs to
-  Programmer 3 (`docs/STRUCTURE_GENERATION.md`); these scripts place
-  structures by hand with care instead.
-* `dress` now reports when it can't place everything (shown in the build
-  output), so under-furnished rooms are visible.
-* The desert mesas are still somewhat ragged next to buildings; height and
-  cliff shaping could use another pass.
+All ten build with no failed commands and validate: spawn reachable, no
+unreachable entities, no blocked door fronts.

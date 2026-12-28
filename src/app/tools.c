@@ -55,11 +55,11 @@ static const ToolDef TOOLS[] = {
       { { "what", TP_ANY, TER_TREE, 0, 0, 0, 0 }, { "prob", TP_FLOAT, 0.1f, 0, 1, 0.02f, 0 },
         { "on", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" }, { "spacing", TP_INT, 0, 0, 10, 1, 0 },
         { "max", TP_INT, 0, 0, 300, 5, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
-    { "Path", "path", G_POLY, "Click waypoints, right-click/Enter to finish. Material water = river. clear cuts trees, wear removes grass.", 8,
+    { "Path", "path", G_POLY, "Click waypoints, right-click/Enter to finish. Material water = river. clear cuts trees, wear removes grass, route goes around water/walls/hedges.", 9,
       { { "type", TP_TERRAIN, TER_DIRT, 0, 0, 0, "none" }, { "width", TP_INT, 2, 1, 9, 1, 0 }, { "wobble", TP_INT, 1, 0, 8, 1, 0 },
         { "clear", TP_BOOL, 1, 0, 1, 1, 0 }, { "wear", TP_BOOL, 1, 0, 1, 1, 0 },
         { "bank", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" }, { "bank_width", TP_INT, 1, 1, 3, 1, 0 },
-        { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
+        { "route", TP_BOOL, 0, 0, 1, 1, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Exits", "exits", G_POINT, "Click the hub point; trails run from it to the chosen map edges.", 8,
       { { "n", TP_BOOL, 1, 0, 1, 1, 0 }, { "s", TP_BOOL, 1, 0, 1, 1, 0 }, { "e", TP_BOOL, 1, 0, 1, 1, 0 },
         { "w", TP_BOOL, 1, 0, 1, 1, 0 }, { "type", TP_TERRAIN, TER_DIRT, 0, 0, 0, 0 }, { "width", TP_INT, 2, 1, 4, 1, 0 },
@@ -72,18 +72,20 @@ static const ToolDef TOOLS[] = {
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Outline", "outline", G_POINT, "Click an area (a pool, a field...): its edge gets the material. With a selection, click to outline the selection.", 2,
       { { "type", TP_TERRAIN, TER_WALL, 0, 0, 0, 0 }, { "where", TP_ENUM, 0, 0, 2, 1, "auto|inner|outer" } } },
-    { "Building", "building", G_RECT, "Drag a box for a shape. 'union': each drag adds a part (Shift-drag = circle), right-click/Enter builds.", 7,
+    { "Building", "building", G_RECT, "Drag a box for a shape. 'union': each drag adds a part (Shift-drag = circle), right-click/Enter builds. Shared walls get doors unless nojoin; roads crossing get doorways.", 9,
       { { "shape", TP_ENUM, 0, 0, 6, 1, "rect|L|T|U|cross|round|union" }, { "walls", TP_TERRAIN, TER_WOODWALL, 0, 0, 0, 0 },
         { "floor", TP_TERRAIN, TER_FLOOR, 0, 0, 0, "none" }, { "door", TP_ENUM, 0, 0, 5, 1, "auto|n|s|e|w|none" },
-        { "locked", TP_BOOL, 0, 0, 1, 1, 0 }, { "windows", TP_INT, 2, 0, 12, 1, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
+        { "locked", TP_BOOL, 0, 0, 1, 1, 0 }, { "windows", TP_INT, 2, 0, 12, 1, 0 },
+        { "window", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" }, { "nojoin", TP_BOOL, 0, 0, 1, 1, 0 },
+        { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Partition", "partition", G_LINE, "Drag an interior wall line inside a building; doors go where both sides are open.", 3,
       { { "walls", TP_TERRAIN, TER_WOODWALL, 0, 0, 0, 0 }, { "doors", TP_INT, 1, 0, 3, 1, 0 },
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Dress", "dress", G_RECT, "Drag over a room: place up to 4 kinds of object, each with a count and a placement hint.", 13,
-      { { "item1", TP_ANY, TV_ENT + ENT_BED, 0, 0, 0, "none" }, { "count1", TP_INT, 1, 0, 12, 1, 0 }, { "at1", TP_ENUM, 1, 0, 4, 1, "any|wall|center|corner|near" },
-        { "item2", TP_ANY, TV_ENT + ENT_TABLE, 0, 0, 0, "none" }, { "count2", TP_INT, 1, 0, 12, 1, 0 }, { "at2", TP_ENUM, 2, 0, 4, 1, "any|wall|center|corner|near" },
-        { "item3", TP_ANY, TV_ENT + ENT_CHAIR, 0, 0, 0, "none" }, { "count3", TP_INT, 2, 0, 12, 1, 0 }, { "at3", TP_ENUM, 4, 0, 4, 1, "any|wall|center|corner|near" },
-        { "item4", TP_ANY, TV_NONE, 0, 0, 0, "none" }, { "count4", TP_INT, 1, 0, 12, 1, 0 }, { "at4", TP_ENUM, 3, 0, 4, 1, "any|wall|center|corner|near" },
+      { { "item1", TP_ANY, TV_ENT + ENT_BED, 0, 0, 0, "none" }, { "count1", TP_INT, 1, 0, 40, 1, 0 }, { "at1", TP_ENUM, 1, 0, 5, 1, "any|wall|center|corner|near|rows" },
+        { "item2", TP_ANY, TV_ENT + ENT_TABLE, 0, 0, 0, "none" }, { "count2", TP_INT, 1, 0, 40, 1, 0 }, { "at2", TP_ENUM, 2, 0, 5, 1, "any|wall|center|corner|near|rows" },
+        { "item3", TP_ANY, TV_ENT + ENT_CHAIR, 0, 0, 0, "none" }, { "count3", TP_INT, 2, 0, 40, 1, 0 }, { "at3", TP_ENUM, 4, 0, 5, 1, "any|wall|center|corner|near|rows" },
+        { "item4", TP_ANY, TV_NONE, 0, 0, 0, "none" }, { "count4", TP_INT, 1, 0, 40, 1, 0 }, { "at4", TP_ENUM, 3, 0, 5, 1, "any|wall|center|corner|near|rows" },
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Mirror", "mirror", G_RECT, "Drag an area: copy its first half onto the second (symmetry).", 1,
       { { "axis", TP_ENUM, 0, 0, 2, 1, "x|y|both" } } },
@@ -170,6 +172,7 @@ static void append_params(char *out, size_t cap, const ToolDef *td, const float 
             continue;
         }
         if (strcmp(p->key, "seed") == 0 && (int)val[i] == 0) continue; /* 0 = derive from the command */
+        if (p->kind == TP_TERRAIN && (int)val[i] == TV_NONE && strcmp(p->key, "window") == 0) continue; /* default */
         snprintf(out + n, cap - n, " %s=%s", p->key, param_text(p, val[i], buf, sizeof buf));
     }
 }

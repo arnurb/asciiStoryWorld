@@ -197,5 +197,36 @@ for y in range(50):
             if f[y][x - 1] == " " and f[y][x - 2] == "#": sys.exit(1)
 PY
 
+# ---- round 5: road crossings, joins, rows, routing, door fronts, outline gaps
+printf 'clear 0 0 49 49 cover\npath 25,49 25,0 type=cobblestone width=1\nbuilding 20 18 30 30 walls=stone_wall door=none\n' > "$TMP/r1.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/r1.txt" --out "$TMP/r1.o" 2>/dev/null
+[ "$(sed -n '/^features:/,/^entities:/p' "$TMP/r1.o" | tr -cd '/' | wc -c)" -eq 2 ] && ok "a road crossing a building gets one doorway at each wall" || bad "pass-through doors"
+printf 'clear 0 0 49 49 cover\nbuilding 10 10 20 20 walls=stone_wall door=w\nbuilding 20 10 30 20 walls=stone_wall door=none\nplace @ 15 15\n' > "$TMP/r2.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/r2.txt" --out "$TMP/r2.o" 2>/dev/null
+! $BIN --region "$TMP/r2.o" --validate | grep -q "unreachable areas" && ok "join: a doorless wing opens into its neighbour through the shared wall" || bad "building join"
+printf 'clear 0 0 49 49 cover\nbuilding 10 10 24 24 walls=stone_wall door=s\ndress 11 11 23 23 bench:40@rows\n' > "$TMP/r3.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/r3.txt" --out "$TMP/r3.o" 2>/dev/null
+python3 - "$TMP/r3.o" <<'PY' && ok "dress @rows lines benches up in rows with a centre aisle" || bad "dress rows"
+import sys, re
+t = open(sys.argv[1]).read()
+pos = [(int(x), int(y)) for x, y in re.findall(r"(\d+) (\d+) type=bench", t)]
+rows = {}
+for x, y in pos: rows.setdefault(y, []).append(x)
+ok = len(pos) >= 20 and all(len(v) >= 8 for v in rows.values()) and all(17 not in v for v in rows.values())
+sys.exit(0 if ok else 1)
+PY
+printf 'clear 0 0 49 49 cover\nblob 25 25 5 water jitter=0\npath 25,49 25,0 type=gravel route\n' > "$TMP/r4.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/r4.txt" --out "$TMP/r4.o" 2>/dev/null
+[ "$(sed -n '/^cover:/,/^features:/p' "$TMP/r4.o" | tr -cd "'" | wc -c)" -ge 50 ] && ok "routed path goes around water instead of stopping at it" || bad "path route"
+printf 'clear 0 0 49 49 cover\nbuilding 10 10 16 16 walls=wood_wall door=s\nrect 0 17 49 30 tree\nspawn 13 40\nconnect\n' > "$TMP/r5.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/r5.txt" --out "$TMP/r5.o" 2>/dev/null
+! $BIN --region "$TMP/r5.o" --validate | grep -q "door fronts blocked" && ok "connect clears trees in front of doors" || bad "door fronts"
+printf 'clear 0 0 49 49 cover\npath 25,49 25,0 type=gravel\noutline 10 10 40 40 fence\noutline 5 5 45 45 hedge\n' > "$TMP/r6.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/r6.txt" --out "$TMP/r6.o" 2>/dev/null
+[ "$(sed -n '/^features:/,/^entities:/p' "$TMP/r6.o" | tr -cd '[' | wc -c)" -eq 2 ] && ok "outline leaves gates/gaps where it crosses a road" || bad "outline road gaps"
+printf 'clear 0 0 49 49 cover\nbuilding 10 10 20 20 walls=stone_wall door=s\npath 0,15 49,15 type=dirt width=2 clear wear\n' > "$TMP/r7.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/r7.txt" --out "$TMP/r7.o" 2>/dev/null
+[ "$(sed -n '/^features:/,/^entities:/p' "$TMP/r7.o" | tr -cd '#' | wc -c)" -ge 38 ] && ok "paths never knock down walls" || bad "path vs walls"
+
 [ $fail -eq 0 ] && echo "all tests passed" || echo "SOME TESTS FAILED"
 exit $fail

@@ -103,6 +103,18 @@ EditResult gen_bands(Region *r, int field, const float *th, const int *types, in
         for (int x = 0; x < REGION_W; x++) {
             if (!gen_filter_match(r, flt, x, y)) continue;
             float v = g_field[field][y][x];
+            if (flt->fade > 0 && flt->shape != 0) {
+                float d = 1e9f;
+                if (flt->shape == 1) {
+                    if (flt->x0 > 0) d = fminf(d, (float)(x - flt->x0));
+                    if (flt->y0 > 0) d = fminf(d, (float)(y - flt->y0));
+                    if (flt->x1 < REGION_W - 1) d = fminf(d, (float)(flt->x1 - x));
+                    if (flt->y1 < REGION_H - 1) d = fminf(d, (float)(flt->y1 - y));
+                } else {
+                    d = (float)flt->r - hypotf((float)(x - flt->cx), (float)(y - flt->cy));
+                }
+                if (d < (float)flt->fade) v -= (1.0f - fmaxf(d, 0.0f) / (float)flt->fade) * 0.6f;
+            }
             for (int i = 0; i < n; i++)
                 if (v <= th[i] || i == n - 1) {
                     if (types[i] != GEN_KEEP) edit_put(r, x, y, types[i]);
@@ -177,8 +189,87 @@ static int meander(float ax, float ay, float bx, float by, int segs, float wobbl
 
 static bool is_liquid(int t) { return t == TER_WATER || t == TER_DEEP || t == TER_LAVA; }
 
+static bool is_wallish(int f);
+
+static bool route_blocked(const Region *r, int x, int y)
+{
+    int f = r->feature[y][x];
+    if (f != TERRAIN_NONE && (TERRAIN_DEFS[f].flags & T_DOOR)) return false;
+    return is_liquid(r->base[y][x]) || is_wallish(f) || !region_walkable(r, x, y);
+}
+
+/* Straight line a->b clear of obstacles (checked at quarter-tile steps)? */
+static bool line_clear(const Region *r, int ax, int ay, int bx, int by)
+{
+    int steps = 4 * SDL_MAX_I(abs(bx - ax), abs(by - ay));
+    for (int i = 1; i < steps; i++) {
+        float t = (float)i / (float)steps;
+        int x = (int)lroundf((float)ax + (float)(bx - ax) * t), y = (int)lroundf((float)ay + (float)(by - ay) * t);
+        if (route_blocked(r, x, y)) return false;
+    }
+    return true;
+}
+
+/* Route from a to b around obstacles (deep or shallow water, lava, walls,
+ * hedges, fences, cliffs, blocking objects): a shortest 4-connected path that
+ * stays near the straight line, then pulled taut into straight runs between
+ * the corners it has to turn. Writes waypoints into rx/ry; returns the count or 0. */
+static int route(const Region *r, int ax, int ay, int bx, int by, int *rx, int *ry, int cap)
+{
+    static int dist[REGION_H][REGION_W], prevs[REGION_H][REGION_W];
+    static bool done[REGION_H][REGION_W];
+    static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+    if (!region_in_bounds(ax, ay) || !region_in_bounds(bx, by)) return 0;
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++) { dist[y][x] = 1 << 28; prevs[y][x] = -1; done[y][x] = false; }
+    float lx = (float)(bx - ax), ly = (float)(by - ay), ll = fmaxf(1.0f, hypotf(lx, ly));
+    dist[ay][ax] = 0;
+    for (;;) {
+        int cx = -1, cy = -1, best = 1 << 28;
+        for (int y = 0; y < REGION_H; y++)
+            for (int x = 0; x < REGION_W; x++)
+                if (!done[y][x] && dist[y][x] < best) { best = dist[y][x]; cx = x; cy = y; }
+        if (cx < 0 || (cx == bx && cy == by)) break;
+        done[cy][cx] = true;
+        for (int k = 0; k < 4; k++) {
+            int nx = cx + D[k][0], ny = cy + D[k][1];
+            if (!region_in_bounds(nx, ny) || done[ny][nx]) continue;
+            if (route_blocked(r, nx, ny) && !(nx == bx && ny == by)) continue;
+            float dev = fabsf(((float)(nx - ax)) * ly - ((float)(ny - ay)) * lx) / ll; /* distance from the line */
+            int c = best + 10 + (int)(dev * 2.0f);
+            if (c < dist[ny][nx]) { dist[ny][nx] = c; prevs[ny][nx] = cy * REGION_W + cx; }
+        }
+    }
+    if (prevs[by][bx] < 0 && !(ax == bx && ay == by)) return 0;
+    static int tx[REGION_W * REGION_H], ty[REGION_W * REGION_H];
+    int n = 0;
+    for (int cur = by * REGION_W + bx; cur >= 0 && n < REGION_W * REGION_H; cur = prevs[cur / REGION_W][cur % REGION_W]) {
+        tx[n] = cur % REGION_W; ty[n] = cur / REGION_W; n++;
+    }
+    /* reverse into start->end order, then string-pull */
+    for (int i = 0; i < n / 2; i++) {
+        int t = tx[i]; tx[i] = tx[n - 1 - i]; tx[n - 1 - i] = t;
+        t = ty[i]; ty[i] = ty[n - 1 - i]; ty[n - 1 - i] = t;
+    }
+    int m = 0, i = 0;
+    rx[m] = tx[0]; ry[m] = ty[0]; m++;
+    while (i < n - 1 && m < cap) {
+        int j = n - 1;
+        while (j > i + 1 && !line_clear(r, tx[i], ty[i], tx[j], ty[j])) j--;
+        rx[m] = tx[j]; ry[m] = ty[j]; m++;
+        i = j;
+    }
+    return m;
+}
+
 EditResult gen_path(Region *r, const int *pts, int n, int type, int width, int wobble, bool clear, bool wear,
                     int bank, int bank_width, uint32_t seed)
+{
+    return gen_path_ex(r, pts, n, type, width, wobble, clear, wear, bank, bank_width, false, seed);
+}
+
+EditResult gen_path_ex(Region *r, const int *pts, int n, int type, int width, int wobble, bool clear, bool wear,
+                       int bank, int bank_width, bool routed, uint32_t seed)
 {
     if (n < 2) return EDIT_ERR_BAD_ARG;
     if (width < 1) width = 1;
@@ -190,8 +281,15 @@ EditResult gen_path(Region *r, const int *pts, int n, int type, int width, int w
     for (int i = 0; i + 1 < n; i++) {
         float ax = (float)pts[2 * i], ay = (float)pts[2 * i + 1], bx = (float)pts[2 * i + 2], by = (float)pts[2 * i + 3];
         int segs = SDL_MAX_I(1, (int)(hypotf(bx - ax, by - ay) / 6.0f));
-        float px[64], py[64];
-        int m = meander(ax, ay, bx, by, SDL_MIN_I(segs, 60), (float)wobble, &s, px, py);
+        static float px[REGION_W * REGION_H], py[REGION_W * REGION_H];
+        int m = 0;
+        if (routed) { /* follow a route around obstacles instead of a straight line */
+            static int rx[REGION_W * REGION_H], ry[REGION_W * REGION_H];
+            int rn = route(r, pts[2 * i], pts[2 * i + 1], pts[2 * i + 2], pts[2 * i + 3], rx, ry, REGION_W * REGION_H);
+            for (int k = 0; k < rn; k++) { px[k] = (float)rx[k]; py[k] = (float)ry[k]; }
+            m = rn;
+        }
+        if (m < 2) m = meander(ax, ay, bx, by, SDL_MIN_I(segs, 60), (float)wobble, &s, px, py);
         for (int k = 0; k + 1 < m; k++) {
             float d = hypotf(px[k + 1] - px[k], py[k + 1] - py[k]);
             int steps = (int)(d * 3) + 1;
@@ -215,11 +313,18 @@ EditResult gen_path(Region *r, const int *pts, int n, int type, int width, int w
     bool liquid = is_liquid(type);
     for (int y = 0; y < REGION_H; y++)
         for (int x = 0; x < REGION_W; x++) {
+            /* roads and trails leave built things alone (walls, doors, fences,
+             * indoor floors); only water washes them away */
+            int f = r->feature[y][x], c = r->cover[y][x];
+            bool natural_f = f == TERRAIN_NONE || (TERRAIN_DEFS[f].flags & T_SCATTER);
+            bool natural_c = c == TERRAIN_NONE || (TERRAIN_DEFS[c].flags & T_SCATTER);
             if (core[y][x]) {
+                if (!liquid && !natural_f) continue;
                 if (clear || liquid) r->feature[y][x] = TERRAIN_NONE; /* water washes away what stood there */
-                if (wear) { r->cover[y][x] = TERRAIN_NONE; region_fix_tile(r, x, y); }
-                if (type >= 0) edit_put(r, x, y, type);
+                if (wear && natural_c) { r->cover[y][x] = TERRAIN_NONE; region_fix_tile(r, x, y); }
+                if (type >= 0 && (liquid || natural_c || terrain_layer(type) != LAYER_BASE)) edit_put(r, x, y, type);
             } else if (bank >= 0 && banks[y][x] && !is_liquid(r->base[y][x])) {
+                if (!natural_f) continue;
                 if (clear) r->feature[y][x] = TERRAIN_NONE;
                 edit_put(r, x, y, bank);
             }
@@ -241,7 +346,7 @@ EditResult gen_exits(Region *r, const char *sides, int fx, int fy, int type, int
         default: return EDIT_ERR_BAD_ARG;
         }
         int pts[4] = { fx, fy, ex, ey };
-        gen_path(r, pts, 2, type, width, wobble, true, false, -1, 0, rng_next(&s));
+        gen_path(r, pts, 2, type, width, wobble, true, true, -1, 0, rng_next(&s)); /* wear: a trail shows on grass */
     }
     return EDIT_OK;
 }
@@ -294,16 +399,34 @@ EditResult gen_ring(Region *r, int cx, int cy, int radius, int type, int gaps, u
     return EDIT_OK;
 }
 
+/* Put a barrier tile, but never across a road (cobblestone / gravel / bridge):
+ * there a fence becomes a gate, a wall an open doorway, a hedge or cliff a gap. */
+static void put_barrier(Region *r, int x, int y, int type)
+{
+    int c = r->cover[y][x];
+    bool road = c == TER_COBBLE || c == TER_GRAVEL || r->feature[y][x] == TER_BRIDGE;
+    if (road && terrain_layer(type) == LAYER_FEATURE) {
+        switch (type) {
+        case TER_FENCE: edit_put(r, x, y, TER_GATE); return;
+        case TER_WALL: case TER_WOODWALL: case TER_BRICKWALL: case TER_PLASTER: case TER_SANDWALL:
+            edit_put(r, x, y, TER_DOOROPEN); return;
+        case TER_HEDGE: case TER_CLIFF: case TER_CAVEWALL: case TER_BOULDER: return;
+        default: break;
+        }
+    }
+    edit_put(r, x, y, type);
+}
+
 EditResult gen_frame(Region *r, int x0, int y0, int x1, int y1, int type)
 {
     order_rect(&x0, &y0, &x1, &y1);
     for (int x = x0; x <= x1; x++) {
-        if (region_in_bounds(x, y0)) edit_put(r, x, y0, type);
-        if (region_in_bounds(x, y1)) edit_put(r, x, y1, type);
+        if (region_in_bounds(x, y0)) put_barrier(r, x, y0, type);
+        if (region_in_bounds(x, y1)) put_barrier(r, x, y1, type);
     }
-    for (int y = y0; y <= y1; y++) {
-        if (region_in_bounds(x0, y)) edit_put(r, x0, y, type);
-        if (region_in_bounds(x1, y)) edit_put(r, x1, y, type);
+    for (int y = y0 + 1; y < y1; y++) {
+        if (region_in_bounds(x0, y)) put_barrier(r, x0, y, type);
+        if (region_in_bounds(x1, y)) put_barrier(r, x1, y, type);
     }
     return EDIT_OK;
 }
@@ -365,7 +488,7 @@ EditResult gen_outline(Region *r, int x, int y, int type, int mode)
     }
     for (int yy = 0; yy < REGION_H; yy++)
         for (int xx = 0; xx < REGION_W; xx++)
-            if (mode == 0 ? inner[yy][xx] : outer[yy][xx]) edit_put(r, xx, yy, type);
+            if (mode == 0 ? inner[yy][xx] : outer[yy][xx]) put_barrier(r, xx, yy, type);
     return EDIT_OK;
 }
 
@@ -386,7 +509,7 @@ char gen_last_error[160];
 static bool is_wallish(int f)
 {
     switch (f) {
-    case TER_WALL: case TER_WOODWALL: case TER_WALLBRK: case TER_WOODBRK: case TER_WINDOW: case TER_WOODWIN:
+    case TER_WALL: case TER_WOODWALL: case TER_WALLBRK: case TER_WOODBRK: case TER_WINDOW: case TER_WOODWIN: case TER_STAINED:
     case TER_CLIFF: case TER_CAVEWALL: case TER_FENCE: case TER_HEDGE: case TER_BRICKWALL: case TER_BRICKWIN:
     case TER_PLASTER: case TER_PLASTWIN: case TER_SANDWALL: case TER_SANDWIN:
         return true;
@@ -510,13 +633,53 @@ static void shape_mask(const GenShape *sh, int n, bool in[REGION_H][REGION_W], i
 
 static bool mask_at(bool in[REGION_H][REGION_W], int x, int y) { return region_in_bounds(x, y) && in[y][x]; }
 
+static bool near_door_any(const Region *r, int x, int y)
+{
+    static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+    for (int i = 0; i < 4; i++) {
+        int nx = x + D[i][0], ny = y + D[i][1];
+        if (region_in_bounds(nx, ny) && r->feature[ny][nx] != TERRAIN_NONE && (TERRAIN_DEFS[r->feature[ny][nx]].flags & T_DOOR))
+            return true;
+    }
+    return false;
+}
+
+static bool indoor_floor(int c)
+{
+    return c == TER_FLOOR || c == TER_TILEFLR || c == TER_CARPET || c == TER_BRICKFLR || c == TER_TILES ||
+           c == TER_SANDFLR || c == TER_STRAW;
+}
+
+/* Wall tile (x,y) facing outward (nx,ny) where a road arrives from outside and
+ * leaves again through the opposite wall. */
+static bool road_crossing(bool in[REGION_H][REGION_W], bool per[REGION_H][REGION_W], bool pathy[REGION_H][REGION_W],
+                          int x, int y, int nx, int ny)
+{
+    if (!mask_at(in, x, y) || !per[y][x] || !pathy[y][x]) return false;
+    if (mask_at(in, x + nx, y + ny) || !region_in_bounds(x + nx, y + ny) || !pathy[y + ny][x + nx]) return false;
+    int cx = x - nx, cy = y - ny;
+    if (!mask_at(in, cx, cy) || per[cy][cx]) return false;
+    while (mask_at(in, cx, cy) && !per[cy][cx]) { cx -= nx; cy -= ny; }
+    if (!mask_at(in, cx, cy) || !pathy[cy][cx]) return false;
+    int ox = cx - nx, oy = cy - ny;
+    return region_in_bounds(ox, oy) && !mask_at(in, ox, oy) && pathy[oy][ox];
+}
+
 EditResult gen_building_shapes(Region *r, const GenShape *shapes, int n, int wall, int floor, DoorSide door,
                                bool locked, int windows, uint32_t seed, int *door_x, int *door_y)
 {
-    static bool in[REGION_H][REGION_W], per[REGION_H][REGION_W];
+    return gen_building_ex(r, shapes, n, wall, floor, door, locked, windows, -1, true, seed, door_x, door_y);
+}
+
+EditResult gen_building_ex(Region *r, const GenShape *shapes, int n, int wall, int floor, DoorSide door, bool locked,
+                           int windows, int window_type, bool join, uint32_t seed, int *door_x, int *door_y)
+{
+    static bool in[REGION_H][REGION_W], per[REGION_H][REGION_W], pathy[REGION_H][REGION_W];
     int bx0, by0, bx1, by1;
     shape_mask(shapes, n, in, &bx0, &by0, &bx1, &by1);
     if (bx1 < 0) return EDIT_ERR_BOUNDS;
+    for (int y = 0; y < REGION_H; y++) /* remember where paths ran before we build over them */
+        for (int x = 0; x < REGION_W; x++) pathy[y][x] = is_pathlike(r, x, y) && r->cover[y][x] != TERRAIN_NONE;
     uint32_t s = seed_init(seed);
     gen_last_error[0] = '\0';
     /* perimeter = footprint tiles touching the outside (8-neighbourhood -> closed corners) */
@@ -561,11 +724,76 @@ EditResult gen_building_shapes(Region *r, const GenShape *shapes, int n, int wal
         r->feature[dy][dx] = TERRAIN_NONE;
         edit_put(r, dx, dy, locked ? TER_DOORLOCK : TER_DOOR);
     }
+    /* a road that crosses the footprint keeps going: open one doorway in the
+     * middle of each place where it meets a wall (gatehouses you can pass through) */
+    for (int y = by0; y <= by1; y++)
+        for (int x = bx0; x <= bx1; x++) {
+            if (!per[y][x] || (x == dx && y == dy)) continue;
+            for (int k = 0; k < 4; k++) {
+                int nx = SIDES[k].nx, ny = SIDES[k].ny, tx = ny ? 1 : 0, ty = nx ? 1 : 0;
+                if (!road_crossing(in, per, pathy, x, y, nx, ny)) continue;
+                int lo = 0, hi = 0;
+                while (road_crossing(in, per, pathy, x - tx * (lo + 1), y - ty * (lo + 1), nx, ny)) lo++;
+                while (road_crossing(in, per, pathy, x + tx * (hi + 1), y + ty * (hi + 1), nx, ny)) hi++;
+                if (lo != (lo + hi) / 2) continue;
+                r->feature[y][x] = TERRAIN_NONE;
+                edit_put(r, x, y, TER_DOOROPEN);
+            }
+        }
+    /* join: one door through each wall shared with a neighbouring indoor room */
+    if (join) {
+        static int lab[REGION_H][REGION_W];
+        static int16_t q[REGION_W * REGION_H][2];
+        for (int y = 0; y < REGION_H; y++)
+            for (int x = 0; x < REGION_W; x++) lab[y][x] = 0;
+        int nl = 0;
+        for (int y = 0; y < REGION_H; y++)
+            for (int x = 0; x < REGION_W; x++) {
+                if (lab[y][x] || in[y][x] || !indoor_floor(r->cover[y][x]) || !region_walkable(r, x, y)) continue;
+                nl++;
+                int qh = 0, qt = 0;
+                q[qt][0] = (int16_t)x; q[qt][1] = (int16_t)y; qt++;
+                lab[y][x] = nl;
+                while (qh < qt) {
+                    int px = q[qh][0], py = q[qh][1];
+                    qh++;
+                    for (int k = 0; k < 4; k++) {
+                        int nx = px + SIDES[k].nx, ny = py + SIDES[k].ny;
+                        if (!region_in_bounds(nx, ny) || lab[ny][nx] || in[ny][nx] || !indoor_floor(r->cover[ny][nx]) ||
+                            !region_walkable(r, nx, ny)) continue;
+                        lab[ny][nx] = nl;
+                        q[qt][0] = (int16_t)nx; q[qt][1] = (int16_t)ny; qt++;
+                    }
+                }
+            }
+        for (int l = 1; l <= nl && l < 64; l++) {
+            int cx[256], cy[256], cdx[256], cdy[256], nc = 0;
+            for (int y = by0; y <= by1; y++)
+                for (int x = bx0; x <= bx1; x++) {
+                    if (!per[y][x] || r->feature[y][x] != wall) continue;
+                    for (int k = 0; k < 4 && nc < 256; k++) {
+                        int nx = SIDES[k].nx, ny = SIDES[k].ny;
+                        if (!mask_at(in, x - nx, y - ny) || per[y - ny][x - nx]) continue; /* our interior behind */
+                        int ox = x + nx, oy = y + ny;
+                        if (!region_in_bounds(ox, oy)) continue;
+                        if (lab[oy][ox] == l) { cx[nc] = x; cy[nc] = y; cdx[nc] = -1; cdy[nc] = -1; nc++; }
+                        else if (is_wallish(r->feature[oy][ox]) && region_in_bounds(ox + nx, oy + ny) && lab[oy + ny][ox + nx] == l) {
+                            cx[nc] = x; cy[nc] = y; cdx[nc] = ox; cdy[nc] = oy; nc++; /* double wall: open both */
+                        }
+                    }
+                }
+            if (!nc) continue;
+            int pick = nc / 2;
+            r->feature[cy[pick]][cx[pick]] = TERRAIN_NONE;
+            edit_put(r, cx[pick], cy[pick], TER_DOOR);
+            if (cdx[pick] >= 0) { r->feature[cdy[pick]][cdx[pick]] = TERRAIN_NONE; edit_put(r, cdx[pick], cdy[pick], TER_DOOROPEN); }
+        }
+    }
     /* windows: straight wall runs facing outside, not next to the door or each other */
-    int win = window_for(wall);
+    int win = window_type >= 0 ? window_type : window_for(wall);
     for (int tries = 0; win >= 0 && windows > 0 && tries < 400; tries++) {
         int x = irand(&s, bx0, bx1), y = irand(&s, by0, by1);
-        if (!per[y][x] || r->feature[y][x] != wall || abs(x - dx) + abs(y - dy) <= 1) continue;
+        if (!per[y][x] || r->feature[y][x] != wall || abs(x - dx) + abs(y - dy) <= 1 || near_door_any(r, x, y)) continue;
         bool horiz = mask_at(per, x - 1, y) && mask_at(per, x + 1, y);
         bool vert = mask_at(per, x, y - 1) && mask_at(per, x, y + 1);
         if (horiz == vert) continue; /* corners and junctions */
@@ -587,7 +815,7 @@ EditResult gen_building(Region *r, int x0, int y0, int x1, int y1, int wall, int
                         int windows, uint32_t seed, int *door_x, int *door_y)
 {
     GenShape sh = { 0, x0, y0, x1, y1, 0, 0, 0 };
-    return gen_building_shapes(r, &sh, 1, wall, floor, door, locked, windows, seed, door_x, door_y);
+    return gen_building_ex(r, &sh, 1, wall, floor, door, locked, windows, -1, true, seed, door_x, door_y);
 }
 
 /* ---- partitions --------------------------------------------------------------- */
@@ -715,6 +943,7 @@ DressWhere gen_dress_where_parse(const char *s)
     if (strcmp(s, "center") == 0 || strcmp(s, "centre") == 0) return DRESS_CENTER;
     if (strcmp(s, "corner") == 0) return DRESS_CORNER;
     if (strcmp(s, "near") == 0) return DRESS_NEAR;
+    if (strcmp(s, "rows") == 0) return DRESS_ROWS;
     return (DressWhere)-1;
 }
 
@@ -727,7 +956,21 @@ EditResult gen_dress(Region *r, int x0, int y0, int x1, int y1, const DressItem 
     for (int i = 0; i < n; i++) {
         const DressItem *it = &items[i];
         int got = 0;
-        for (int tries = 0; got < it->count && tries < 300; tries++) {
+        if (it->where == DRESS_ROWS) { /* aligned rows across the room, every other line, a centre aisle */
+            int cx = (x0 + x1) / 2;
+            for (int y = y0 + 1; y <= y1 - 1 && got < it->count; y += 2)
+                for (int x = x0 + 1; x <= x1 - 1 && got < it->count; x++) {
+                    if (x == cx || (((x1 - x0) % 2) && x == cx + 1)) continue;
+                    if (!free_tile(r, x, y)) continue;
+                    if (edit_place_entity(r, it->type, x, y, NULL) != EDIT_OK) continue;
+                    if ((ENTITY_DEFS[it->type].flags & E_BLOCKS) && (!room_connected(r, x0, y0, x1, y1) || !objects_reachable(r, x0, y0, x1, y1))) {
+                        edit_remove_entity_at(r, x, y);
+                        continue;
+                    }
+                    got++;
+                }
+        }
+        for (int tries = 0; it->where != DRESS_ROWS && got < it->count && tries < (it->where == DRESS_NEAR ? 3000 : 300); tries++) {
             int x = irand(&s, x0, x1), y = irand(&s, y0, y1);
             if (!free_tile(r, x, y)) continue;
             int wn = wall_neighbours(r, x, y);
@@ -746,7 +989,7 @@ EditResult gen_dress(Region *r, int x0, int y0, int x1, int y1, const DressItem 
                 }
                 break;
             }
-            case DRESS_ANY: break;
+            case DRESS_ANY: case DRESS_ROWS: break;
             }
             if (!ok) continue;
             if (edit_place_entity(r, it->type, x, y, NULL) != EDIT_OK) continue;
@@ -762,7 +1005,8 @@ EditResult gen_dress(Region *r, int x0, int y0, int x1, int y1, const DressItem 
         if (got < it->count && !gen_last_error[0])
             snprintf(gen_last_error, sizeof gen_last_error, "placed %d of %d %s (no room / no free %s spot)", got,
                      it->count, ENTITY_DEFS[it->type].id,
-                     it->where == DRESS_WALL ? "wall" : it->where == DRESS_CENTER ? "centre" : it->where == DRESS_CORNER ? "corner" : "");
+                     it->where == DRESS_WALL ? "wall" : it->where == DRESS_CENTER ? "centre" : it->where == DRESS_CORNER ? "corner" :
+                     it->where == DRESS_NEAR ? "adjacent" : it->where == DRESS_ROWS ? "row" : "free");
     }
     if (placed) *placed = total;
     return EDIT_OK;
@@ -862,13 +1106,27 @@ static void breach(Region *r, int x, int y)
     r->feature[y][x] = TERRAIN_NONE;
 }
 
-int gen_connect(Region *r, int min_area)
+/* Keep the ground in front of and behind every door clear: natural features
+   within 2 tiles and blocking objects right at the door are removed. */
+static int clear_door_fronts(Region *r)
 {
-    static int comp[REGION_H][REGION_W];
-    static int16_t q[REGION_W * REGION_H][2];
-    static int dist[REGION_H][REGION_W], prev[REGION_H][REGION_W];
     int breaches = 0;
-    if (min_area < 1) min_area = 1;
+    /* keep the ground in front of and behind every door clear: no trees,
+     * bushes or boulders within 2 tiles on the open sides */
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++) {
+            int f = r->feature[y][x];
+            if (f == TERRAIN_NONE || !(TERRAIN_DEFS[f].flags & T_DOOR)) continue;
+            static const int D2[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+            for (int k = 0; k < 4; k++)
+                for (int step = 1; step <= 2; step++) {
+                    int nx = x + D2[k][0] * step, ny = y + D2[k][1] * step;
+                    if (!region_in_bounds(nx, ny)) break;
+                    int nf = r->feature[ny][nx];
+                    if (is_wallish(nf) || (nf != TERRAIN_NONE && (TERRAIN_DEFS[nf].flags & T_DOOR))) break;
+                    if (nf != TERRAIN_NONE && (TERRAIN_DEFS[nf].flags & T_SCATTER)) { r->feature[ny][nx] = TERRAIN_NONE; breaches++; }
+                }
+        }
     /* clear blocking entities that stand right in front of or behind a door */
     for (int y = 0; y < REGION_H; y++)
         for (int x = 0; x < REGION_W; x++) {
@@ -885,6 +1143,17 @@ int gen_connect(Region *r, int min_area)
                 }
             }
         }
+    return breaches;
+}
+
+int gen_connect(Region *r, int min_area)
+{
+    static int comp[REGION_H][REGION_W];
+    static int16_t q[REGION_W * REGION_H][2];
+    static int dist[REGION_H][REGION_W], prev[REGION_H][REGION_W];
+    int breaches = 0;
+    if (min_area < 1) min_area = 1;
+    breaches += clear_door_fronts(r);
     for (int round = 0; round < 64; round++) {
         /* label areas (4-connected) */
         int nc = 0, main = -1;
@@ -949,6 +1218,7 @@ int gen_connect(Region *r, int min_area)
             if (!area_pass(r, x, y)) { breach(r, x, y); breaches++; }
         }
     }
+    breaches += clear_door_fronts(r); /* again, for doors made above */
     return breaches;
 }
 
@@ -1134,9 +1404,34 @@ EditResult gen_cave(Region *r, int x0, int y0, int x1, int y1, int wall, int flo
             }
             if (cnt > best_n) { best_n = cnt; best = nl; }
         }
+    /* ragged outside: solid rock near the area's edge (and away from the cave)
+     * is left as it was, by a smooth random depth of 0-4 tiles, so the rock
+     * mass doesn't end in a straight-edged box (edges on the map border stay) */
+    static float jag[REGION_H][REGION_W];
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) jag[y][x] = frand(&s);
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++) {
             bool solid = m[y][x] || lab[y][x] != best;
+            if (solid) {
+                int d = 1 << 20;
+                if (x0 > 0) d = IMIN(d, x - x0);
+                if (y0 > 0) d = IMIN(d, y - y0);
+                if (x1 < REGION_W - 1) d = IMIN(d, x1 - x);
+                if (y1 < REGION_H - 1) d = IMIN(d, y1 - y);
+                float t = 0;
+                int nt = 0;
+                bool near_open = false;
+                for (int dy = -2; dy <= 2; dy++)
+                    for (int dx = -2; dx <= 2; dx++) {
+                        int nx = x + dx, ny = y + dy;
+                        if (nx < x0 || ny < y0 || nx > x1 || ny > y1) continue;
+                        t += jag[ny][nx]; nt++;
+                        if (!m[ny][nx] && lab[ny][nx] == best) near_open = true;
+                    }
+                t = nt ? t / (float)nt : 0.5f; /* smoothed, ~0.3..0.7 */
+                if (!near_open && (float)d < (t - 0.3f) * 10.0f) continue;
+            }
             r->feature[y][x] = TERRAIN_NONE;
             if (floor >= 0) edit_put(r, x, y, floor);
             if (solid) edit_put(r, x, y, wall);
@@ -1204,6 +1499,18 @@ void gen_validate(const Region *r, ValidateReport *rep)
                 rep->unreachable_areas++;
             }
         }
+    for (int y = 0; y < REGION_H; y++) /* door fronts blocked by plants/objects */
+        for (int x = 0; x < REGION_W; x++) {
+            int f = r->feature[y][x];
+            if (f == TERRAIN_NONE || !(TERRAIN_DEFS[f].flags & T_DOOR)) continue;
+            static const int D3[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+            for (int k = 0; k < 4; k++) {
+                int nx = x + D3[k][0], ny = y + D3[k][1];
+                if (!region_in_bounds(nx, ny) || is_wallish(r->feature[ny][nx])) continue;
+                int nf = r->feature[ny][nx];
+                if ((nf != TERRAIN_NONE && (TERRAIN_DEFS[nf].flags & T_SCATTER)) || static_blocker(r, nx, ny)) { rep->blocked_doors++; break; }
+            }
+        }
     for (int i = 0; i < r->n_entities; i++) {
         const Entity *e = &r->entities[i];
         bool ok = false;
@@ -1229,8 +1536,10 @@ void gen_validate_text(const Region *r, char *out, size_t cap)
     if (v.unreachable_areas)
         snprintf(areas, sizeof areas, "; %d unreachable areas (largest %d tiles at %d,%d)", v.unreachable_areas,
                  v.largest_area, v.area_x, v.area_y);
-    snprintf(out, cap, "spawn %s; reachable %d/%d walkable tiles; %d unreachable entities%s%s%s%s",
+    char doors[48] = "";
+    if (v.blocked_doors) snprintf(doors, sizeof doors, "; %d door fronts blocked", v.blocked_doors);
+    snprintf(out, cap, "spawn %s; reachable %d/%d walkable tiles; %d unreachable entities%s%s%s%s%s",
              v.spawn_ok ? "ok" : "BLOCKED", v.reachable, v.walkable, v.unreachable_entities,
              v.unreachable_entities ? " (first: " : "", v.unreachable_entities ? v.first_unreachable : "",
-             v.unreachable_entities ? ")" : "", areas);
+             v.unreachable_entities ? ")" : "", areas, doors);
 }

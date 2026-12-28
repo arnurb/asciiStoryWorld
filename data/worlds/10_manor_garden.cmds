@@ -1,0 +1,27 @@
+# Manor Garden: a manor house with wings sharing walls, a formal garden with
+# a fountain, and a drive that goes round the fountain rather than through it.
+# Tests: routed path, joined wings, hedges.
+meta name Ashcombe Manor
+meta biome countryside
+meta description A country manor: a long house with two wings, a hedged garden, a fountain on the drive.
+cover_noise 2 9 grass:9 none:1
+feature_noise 5 8 none:12 tree:3 bush:1
+building rect:12,6,38,14 walls=plaster_wall floor=carpet door=s windows=4
+building rect:6,6,12,20 walls=plaster_wall floor=floor door=none windows=2
+building rect:38,6,44,20 walls=plaster_wall floor=tile_floor door=none windows=2
+dress 13 7 37 13 table:1@center chair:4@near:table fireplace:1@wall bookshelf:2@wall statue:2@corner
+dress 7 7 11 19 bed:2@wall wardrobe:1@wall
+dress 39 7 43 19 table:1@center barrel:2@corner fireplace:1@wall
+# garden: the drive goes round the fountain; the hedge opens where it crosses
+clear 8 22 42 40 feature
+blob 25 31 3 water jitter=0.1
+outline 25 31 cobblestone outer
+path 25,49 25,15 type=gravel width=1 route
+outline 8 22 42 40 hedge
+place statue 25 31
+scatter flowers 0.4 in=rect:10,24,18,38 on=grass
+scatter flowers 0.4 in=rect:32,24,40,38 on=grass
+place elder 25 17 name="Lady Ashcombe" dialogue="Mind the roses. Father planted them."
+place villager 14 30 name="Old Bram" dialogue="The fountain never freezes. Nobody knows why."
+spawn 25 49
+connect

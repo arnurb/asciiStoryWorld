@@ -1,0 +1,23 @@
+# Toll Gate: a road through a wall line with a gatehouse astride it.
+# Tests: pass-through doorways where a road crosses a building.
+meta name Kingsroad Toll
+meta biome plains
+meta description A toll wall across the king's road. The gatehouse straddles the road; travellers pay to pass.
+cover_noise 3 9 grass:9 none:1
+feature_noise 4 7 none:10 tree:2 bush:1 flowers:1
+path 25,49 25,0 type=cobblestone width=2 wobble=0 clear
+line 0 24 49 24 0 stone_wall
+building rect:20,19,30,29 walls=stone_wall floor=stone_floor door=none windows=2
+partition 20 24 30 24 walls=stone_wall doors=1
+dress 21 20 29 23 table:1@corner chair:1@near:table chest:1@corner torch:2@wall
+dress 21 25 29 28 bed:2@wall barrel:2@corner
+building rect:34,31,42,38 walls=brick_wall floor=floor door=auto windows=2
+dress 35 32 41 37 bed:2@wall barrel:1@corner fireplace:1@wall
+for i 0 3
+  place lamp_post 23 ${4 + i*12}
+end
+place sign 28 33 text="Toll: two coins a head, one a hoof."
+place guard 27 31 name="Sergeant Hale" dialogue="Two coins. No exceptions."
+place guard 23 17
+spawn 25 48
+connect

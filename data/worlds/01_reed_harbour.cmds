@@ -1,0 +1,28 @@
+# Reed Harbour: a fishing hamlet on a lake. Tests: clear ground in front of
+# every hut door (connect + validate), shoreline bands, boats in shallows.
+meta name Reed Harbour
+meta biome lakeshore
+meta description Fishing huts on a reedy lakeshore. Boats pulled into the shallows, nets on posts, a smokehouse.
+field shore 14 octaves=3 seed=11
+bands shore 0.30:deep_water 0.40:water 0.46:sand 1.0:keep in=rect:20,0,49,30
+feature_noise 3 7 none:10 tree:2 willow:1 bush:1
+scatter tall_grass 0.4 on=grass in=rect:14,0,49,34
+scatter stones 0.1 on=sand
+path 0,40 49,40 type=dirt width=2 wobble=1 wear clear
+# a row of huts facing the road
+for i 0 3
+  building rect:${3 + i*10},${31},${9 + i*10},${37} walls=wood_wall floor=floor door=s windows=2
+  dress ${4 + i*10} 32 ${8 + i*10} 36 bed:1@wall table:1@center barrel:1@corner
+end
+building rect:30,43,38,48 walls=stone_wall floor=stone_floor door=n windows=0
+dress 31 44 37 47 fireplace:2@wall sacks:2@corner barrel:1@wall
+path 21,40 28,24 type=gravel width=1 route clear
+for i 0 3
+  terrain ${40 + i*2} 38 fence
+end
+scatter boat 0.04 on=water max=3 spacing=4
+scatter duck 0.02 on=water max=3
+place elder 22 39 name="Old Tomas" dialogue="The storm took my boat. It drifted past the reeds."
+place villager 12 41 name="Pim" dialogue="Fish aren't biting near the shore today."
+spawn 1 41
+connect

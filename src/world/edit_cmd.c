@@ -231,7 +231,7 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
         return 1;
     }
     if (strcmp(cmd, "bands") == 0) {
-        if (!want(a, 3, "bands <field> <th>:<terrain|keep> ... [in=..] [on=..]", err, errcap)) return 0;
+        if (!want(a, 3, "bands <field> <th>:<terrain|keep> ... [in=..] [on=..] [fade=N]", err, errcap)) return 0;
         int f = gen_field_find(a->argv[1]);
         if (f < 0) return set_err(err, errcap, "bands: unknown field '%s'", a->argv[1]), 0;
         float th[16];
@@ -254,6 +254,7 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
         }
         GenFilter flt;
         if (!parse_filter(a, 2, &flt, err, errcap)) return 0;
+        flt.fade = opt_int(a, 2, "fade", 0);
         return result(gen_bands(r, f, th, types, n, &flt), cmd, err, errcap);
     }
     if (strcmp(cmd, "scatter") == 0) {
@@ -284,11 +285,12 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
         }
         if (n < 2)
             return set_err(err, errcap, "usage: path <x,y> <x,y> ... [type=dirt|water|none] [width=1] [wobble=0] [clear] [wear] "
-                                        "[bank=sand] [bank_width=1] [seed=N]"), 0;
+                                        "[bank=sand] [bank_width=1] [route] [seed=N]"), 0;
         int type = opt_terrain(a, i, "type", -1), bank = opt_terrain(a, i, "bank", -1);
         if (!need_terrain(type, "path type", err, errcap) || !need_terrain(bank, "path bank", err, errcap)) return 0;
-        return result(gen_path(r, pts, n, type, opt_int(a, i, "width", 1), opt_int(a, i, "wobble", 0), flag(a, i, "clear"),
-                               flag(a, i, "wear"), bank, opt_int(a, i, "bank_width", 1), cmd_seed(a, i, line)), cmd, err, errcap);
+        return result(gen_path_ex(r, pts, n, type, opt_int(a, i, "width", 1), opt_int(a, i, "wobble", 0), flag(a, i, "clear"),
+                                  flag(a, i, "wear"), bank, opt_int(a, i, "bank_width", 1), flag(a, i, "route"), cmd_seed(a, i, line)),
+                      cmd, err, errcap);
     }
     if (strcmp(cmd, "outline") == 0) {
         int t;
@@ -325,7 +327,7 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
     if (strcmp(cmd, "building") == 0) {
         const char *usage = "building <x0> <y0> <x1> <y1> [shape=rect|L|T|U|cross|round]  or  building rect:x0,y0,x1,y1 "
                             "[rect:..] [circle:cx,cy,r] ...  then [walls=wood_wall] [floor=floor] [door=auto|n|s|e|w|none] "
-                            "[locked] [windows=0] [seed=N]";
+                            "[locked] [windows=0] [window=stained_window] [nojoin] [seed=N]";
         GenShape sh[GEN_MAX_SHAPES];
         int ns = 0, opt_from = 1;
         if (a->argc >= 5 && to_int(a->argv[1], &v[0]) && to_int(a->argv[2], &v[1]) && to_int(a->argv[3], &v[2]) &&
@@ -348,8 +350,10 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
         if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
         DoorSide d = gen_door_side_parse(opt(a, opt_from, "door"));
         if ((int)d < 0) return set_err(err, errcap, "door= must be auto, n, s, e, w or none"), 0;
-        EditResult res = gen_building_shapes(r, sh, ns, wall, floor, d, flag(a, opt_from, "locked"),
-                                             opt_int(a, opt_from, "windows", 0), cmd_seed(a, opt_from, line), NULL, NULL);
+        int win = opt_terrain(a, opt_from, "window", -1);
+        if (!need_terrain(win, "window", err, errcap)) return 0;
+        EditResult res = gen_building_ex(r, sh, ns, wall, floor, d, flag(a, opt_from, "locked"), opt_int(a, opt_from, "windows", 0),
+                                         win, !flag(a, opt_from, "nojoin"), cmd_seed(a, opt_from, line), NULL, NULL);
         if (res == EDIT_ERR_CONSTRAINT && gen_last_error[0]) return set_err(err, errcap, "building: %s", gen_last_error), 0;
         return result(res, cmd, err, errcap);
     }
@@ -361,7 +365,7 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
         return result(gen_partition(r, v[0], v[1], v[2], v[3], wall, opt_int(a, 5, "doors", 1), cmd_seed(a, 5, line)), cmd, err, errcap);
     }
     if (strcmp(cmd, "dress") == 0) {
-        if (!want(a, 6, "dress <x0> <y0> <x1> <y1> <entity>[:count][@wall|@center|@corner|@near|@near:<entity>|@any] ... [seed=N]",
+        if (!want(a, 6, "dress <x0> <y0> <x1> <y1> <entity>[:count][@wall|@center|@corner|@near|@near:<entity>|@rows|@any] ... [seed=N]",
                   err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
         DressItem items[16];
         int n = 0;
@@ -377,7 +381,7 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
             int t = entity_parse(buf);
             if (t < 0) return set_err(err, errcap, "dress: unknown entity '%s'", buf), 0;
             DressWhere w = gen_dress_where_parse(at);
-            if ((int)w < 0) return set_err(err, errcap, "dress: placement must be @wall, @center, @corner, @near[:entity] or @any"), 0;
+            if ((int)w < 0) return set_err(err, errcap, "dress: placement must be @wall, @center, @corner, @near[:entity], @rows or @any"), 0;
             int nt = -1;
             if (near && (nt = entity_parse(near)) < 0) return set_err(err, errcap, "dress: unknown entity '%s'", near), 0;
             items[n++] = (DressItem){ t, count, w, nt };

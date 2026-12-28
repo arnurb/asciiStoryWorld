@@ -1,0 +1,21 @@
+# Willow Fen: dark mud, shallow pools, willows and a few stilt huts.
+# Tests: mud base, willows in shallow water, boardwalk bridges via connect.
+meta name Willow Fen
+meta biome swamp
+meta description A dark fen of mud and still water, willows trailing into the pools, huts on the dry hummocks.
+noise 21 15 mud:6 water:3 deep_water:1 octaves=2
+cover_noise 5 10 none:4 grass:2 moss:1
+feature_noise 7 7 none:8 willow:3 tall_grass:3 mushrooms:1 dead_tree:1
+scatter willow 0.15 on=water spacing=2
+for i 0 2
+  blob ${10 + i*14} ${12 + i*12} 5 dirt jitter=0.3
+  building rect:${8 + i*14},${10 + i*12},${12 + i*14},${14 + i*12} walls=wood_wall floor=straw door=auto windows=1
+  dress ${9 + i*14} ${11 + i*12} ${11 + i*14} ${13 + i*12} bed:1@wall campfire:1@center
+end
+path 0,25 10,17 24,29 38,41 type=dirt width=1 wobble=1 route
+scatter slime 0.01 on=mud max=3
+scatter snake 0.01 on=grass max=2
+place elder 18 23 name="Granny Moss" dialogue="Mind the black water. It keeps what it takes."
+place note 40 40 text="A drowned lantern, still warm." hook=mystery
+spawn 1 25
+connect

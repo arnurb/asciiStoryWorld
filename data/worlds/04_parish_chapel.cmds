@@ -1,0 +1,25 @@
+# Parish Chapel: a village chapel with pews in rows and an aisle to the altar,
+# a walled churchyard of graves in a grid. Tests: dress @rows, stained windows.
+meta name Saint Aldric's
+meta biome village
+meta description A small stone chapel with stained glass, pews in rows, and a churchyard of old graves.
+cover_noise 6 9 grass:8 none:1
+feature_noise 2 8 none:12 tree:2 bush:1
+path 24,49 24,23 type=gravel width=1 wobble=0 clear
+building rect:16,6,32,22 walls=stone_wall floor=stone_floor door=s windows=4 window=stained_window
+place altar 24 8
+place lectern 22 9
+dress 17 7 31 9 candelabra:2@corner
+dress 17 11 31 21 bench:60@rows
+outline 8 26 40 44 stone_wall
+for i 0 5
+  for j 0 2
+    place grave ${11 + i*5} ${29 + j*5}
+  end
+end
+scatter flowers 0.1 in=rect:9,27,39,43 on=grass
+place bell 34 24
+place monk 24 23 name="Brother Anselm" dialogue="Sit, child. The bell will ring for vespers soon."
+scatter bat 0.2 in=rect:17,7,31,21 max=1
+spawn 24 48
+connect

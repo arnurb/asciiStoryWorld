@@ -1,0 +1,19 @@
+# Serpent Shrine: a forest clearing with a ruined shrine around a stone altar.
+# Tests: ruin, ring of standing stones, altar sprite, snakes.
+meta name Serpent Shrine
+meta biome forest
+meta description Deep woods around a broken shrine. A flat altar stone, standing stones in a ring, snakes in the grass.
+cover_noise 1 8 grass:6 moss:2 none:1
+feature_noise 2 6 none:3 tree:5 pine:2 bush:1 mushrooms:1
+clear 16 16 34 34 feature
+scatter tall_grass 0.3 in=disk:25,25,9 on=grass
+ring 25 25 7 boulder gaps=3
+ruin 21 21 29 29 walls=stone_wall floor=stone_floor decay=0.5
+place altar 25 25
+place skull 23 27
+place candelabra 27 23
+exits nsw from=25,25 type=dirt width=1 wobble=2
+scatter snake 0.03 in=disk:25,25,12 max=3
+place note 26 26 text="Carved into the altar: SHE SHEDS AND RETURNS." hook=mystery
+spawn 25 49
+connect

@@ -9,7 +9,7 @@ Requires Pillow.
 Outputs (all 16x16 cells, no margins, magenta colour key, loaded by SDL_LoadBMP):
   assets/rpg.bmp    Kenney Roguelike/RPG pack, repacked (57 x 31 cells)   sheet 1
   assets/caves.bmp  Kenney Roguelike Caves & Dungeons pack (29 x 18)      sheet 2
-  assets/gen.bmp    tiles generated here from those textures (8 x 10)     sheet 3
+  assets/gen.bmp    tiles generated here from those textures (8 x 12)     sheet 3
 (sheet 0 is assets/tiles.bmp, the Kenney 1-Bit Pack, built by make_assets.py)
 
 gen.bmp layout (col, row) — referenced from src/world/terrain.def:
@@ -26,7 +26,10 @@ gen.bmp layout (col, row) — referenced from src/world/terrain.def:
   row 7  brick floor(0) tile floor(1) sandstone floor(2) straw(3) ash(4)
          embers(5) blood(6) statue(7)
   row 8  well(0) cart(1) hay bale(2) tent(3) rowboat(4) lamp post(5) woodpile(6) sacks(7)
-  row 9  scarecrow(0) trough(1)
+  row 9  scarecrow(0) trough(1) snake(2) stone altar(3) willow(4) palm(5)
+         stained-glass window(6) mud(7)
+  row 10 cow(0) sheep(1) pig(2) chicken(3) horse(4) bell(5) lectern(6) brazier(7)
+  row 11 monk(0) gate(1) gate_open(2)
 """
 import os
 import random
@@ -175,7 +178,7 @@ def main():
     rpg = repack(os.path.join(A, "src", "kenney_rpg.png"), os.path.join(A, "rpg.bmp"))
     caves = repack(os.path.join(A, "src", "kenney_caves.png"), os.path.join(A, "caves.bmp"))
 
-    gen = Image.new("RGBA", (8 * T, 10 * T), (0, 0, 0, 0))
+    gen = Image.new("RGBA", (8 * T, 12 * T), (0, 0, 0, 0))
     put = lambda im, c, r: gen.paste(im, (c * T, r * T))
     grass, dirt, stone, water = cell(rpg, 5, 0), cell(rpg, 6, 0), cell(rpg, 7, 0), cell(rpg, 0, 0)
     plank, brick = cell(rpg, 8, 2), cell(rpg, 6, 2)
@@ -378,6 +381,112 @@ def main():
     trough = blank()
     rect(trough, 1, 5, 14, 11, (120, 84, 48)); rect(trough, 2, 6, 13, 10, (70, 130, 170)); rect(trough, 2, 6, 13, 6, (120, 180, 210))
     put(trough, 1, 9)
+
+    # ---- round 5: snake, altar, swamp/desert trees, monastery, livestock, mud
+    snake = blank()
+    for i, (x, y) in enumerate(((3, 11), (4, 12), (5, 12), (6, 11), (7, 10), (8, 9), (9, 9), (10, 10), (11, 11), (12, 11))):
+        rect(snake, x, y, x, y + 1, (96, 150, 60))
+    rect(snake, 2, 9, 4, 11, (110, 170, 70)); rect(snake, 2, 9, 2, 9, (20, 20, 20))
+    rect(snake, 1, 10, 1, 10, (200, 40, 40))
+    for x in (5, 8, 11):
+        rect(snake, x, 11, x, 11, (60, 100, 40))
+    put(snake, 2, 9)
+    altar = blank()
+    rect(altar, 2, 6, 13, 12, (150, 146, 140)); rect(altar, 2, 6, 13, 7, (196, 192, 184))
+    rect(altar, 3, 12, 12, 13, (100, 96, 92)); rect(altar, 6, 8, 9, 10, (120, 116, 110))
+    for x in (4, 11):
+        rect(altar, x, 4, x, 5, (240, 220, 150)); rect(altar, x, 3, x, 3, (255, 170, 60))
+    put(altar, 3, 9)
+    willow = blank()
+    rect(willow, 7, 9, 8, 15, (70, 52, 34))
+    disc(willow, 7.5, 6, 6, (52, 82, 46)); disc(willow, 7.5, 5, 4, (70, 104, 58))
+    for x in range(2, 14, 2):
+        rect(willow, x, 8, x, 13, (46, 74, 40))
+    put(willow, 4, 9)
+    palm = blank()
+    for y in range(6, 16):
+        rect(palm, 7 + (15 - y) // 6, y, 8 + (15 - y) // 6, y, (150, 110, 62) if y % 2 else (120, 86, 48))
+    for (dx, dy) in ((-6, 1), (-4, -1), (-2, -2), (2, -2), (4, -1), (6, 1), (-5, 3), (5, 3)):
+        x0, y0 = 8, 5
+        for k in range(1, 6):
+            rect(palm, x0 + dx * k // 5, y0 + dy * k // 5 + (k * k) // 12, x0 + dx * k // 5, y0 + dy * k // 5 + (k * k) // 12, (60, 150, 60))
+    disc(palm, 8, 5, 1.5, (90, 70, 40))
+    put(palm, 5, 9)
+    sg = sw.copy()
+    rect(sg, 4, 5, 11, 13, (60, 40, 30))
+    cols = [(200, 50, 50), (60, 90, 200), (230, 190, 60), (60, 160, 90)]
+    for y in range(6, 13):
+        for x in range(5, 11):
+            rect(sg, x, y, x, y, cols[((x - 5) // 2 + (y - 6) // 2) % 4])
+    rect(sg, 7, 6, 8, 12, (60, 40, 30)); rect(sg, 5, 9, 10, 9, (60, 40, 30))
+    put(sg, 6, 9)
+    mud = speckle(tint(dirt, (0.5, 0.42, 0.36)), (40, 32, 26), 30, 91)
+    mud = speckle(mud, (86, 72, 56), 14, 92)
+    put(mud, 7, 9)
+    def animal(body, spots=None, head=None, legs=(60, 44, 34), y0=6, h=5, w=(3, 11)):
+        a = blank()
+        rect(a, w[0], y0, w[1], y0 + h - 1, body)
+        for x in (w[0] + 1, w[1] - 1):
+            rect(a, x, y0 + h, x, y0 + h + 2, legs)
+        hx = w[1] + 1
+        rect(a, hx, y0 - 2, hx + 2, y0 + 2, head or body)
+        rect(a, hx + 2, y0 - 1, hx + 2, y0 - 1, (20, 20, 20))
+        if spots:
+            for (x, y) in spots:
+                rect(a, x, y, x + 1, y + 1, (40, 36, 34))
+        return a
+    put(animal((236, 234, 228), spots=((5, 7), (8, 9), (10, 6)), head=(236, 234, 228)), 0, 10)          # cow
+    sheep = blank()
+    disc(sheep, 7, 8, 4.5, (240, 238, 232)); disc(sheep, 6, 7, 2.5, (250, 250, 246))
+    rect(sheep, 11, 6, 13, 9, (60, 56, 54)); rect(sheep, 12, 7, 12, 7, (240, 240, 240))
+    for x in (5, 9):
+        rect(sheep, x, 12, x, 14, (60, 56, 54))
+    put(sheep, 1, 10)
+    put(animal((232, 160, 160), head=(240, 176, 176), legs=(200, 130, 130), y0=7, h=4), 2, 10)           # pig
+    chick = blank()
+    disc(chick, 7, 9, 3.5, (246, 244, 236)); rect(chick, 9, 4, 11, 7, (246, 244, 236))
+    rect(chick, 10, 3, 10, 3, (220, 40, 40)); rect(chick, 12, 5, 12, 5, (240, 170, 40)); rect(chick, 10, 5, 10, 5, (20, 20, 20))
+    rect(chick, 6, 12, 6, 14, (240, 170, 40)); rect(chick, 8, 12, 8, 14, (240, 170, 40))
+    put(chick, 3, 10)
+    horse = animal((150, 96, 56), head=(150, 96, 56), legs=(90, 60, 36), y0=6, h=5, w=(2, 11))
+    rect(horse, 11, 2, 12, 5, (70, 44, 26))                                                         # mane
+    put(horse, 4, 10)
+    bell = blank()
+    rect(bell, 2, 1, 13, 2, (110, 76, 44)); rect(bell, 3, 3, 3, 14, (110, 76, 44)); rect(bell, 12, 3, 12, 14, (110, 76, 44))
+    for y in range(4, 12):
+        w2 = 1 + (y - 4) // 2
+        rect(bell, 8 - w2, y, 7 + w2, y, (196, 150, 60) if y % 3 else (230, 190, 90))
+    rect(bell, 7, 12, 8, 13, (150, 110, 40))
+    put(bell, 5, 10)
+    lectern = blank()
+    rect(lectern, 7, 8, 8, 14, (110, 76, 44)); rect(lectern, 4, 14, 11, 15, (90, 60, 36))
+    rect(lectern, 3, 4, 12, 8, (140, 96, 56)); rect(lectern, 4, 4, 11, 6, (236, 226, 196)); rect(lectern, 7, 4, 8, 6, (200, 60, 50))
+    put(lectern, 6, 10)
+    brazier = blank()
+    rect(brazier, 4, 9, 11, 11, (70, 66, 64)); rect(brazier, 6, 12, 6, 15, (70, 66, 64)); rect(brazier, 9, 12, 9, 15, (70, 66, 64))
+    disc(brazier, 7.5, 7, 3, (240, 120, 40)); disc(brazier, 7.5, 7.5, 1.6, (255, 220, 100))
+    put(brazier, 7, 10)
+    monk = blank()
+    for y in range(5, 15):
+        w2 = 2 + (y - 5) // 3
+        rect(monk, 8 - w2, y, 7 + w2, y, (120, 84, 52))
+    disc(monk, 7.5, 3.5, 2.5, (100, 70, 44)); rect(monk, 7, 3, 8, 4, (230, 196, 160))
+    rect(monk, 5, 9, 10, 9, (220, 200, 150))                                                        # rope belt
+    put(monk, 0, 11)
+    wood, dark = (200, 146, 92), (104, 66, 38)
+    gate = blank()                                                                                  # closed gate
+    for x0 in (0, 13):
+        rect(gate, x0, 3, x0 + 2, 15, dark); rect(gate, x0 + 1, 4, x0 + 1, 14, wood)
+    for y in (5, 10):
+        rect(gate, 3, y, 12, y + 2, dark); rect(gate, 3, y + 1, 12, y + 1, wood)
+    for i in range(8):                                                                              # diagonal brace
+        rect(gate, 4 + i, 11 - (i * 5) // 7, 4 + i, 11 - (i * 5) // 7, dark)
+    put(gate, 1, 11)
+    gopen = blank()                                                                                 # open gate: posts, leaf swung in
+    for x0 in (0, 13):
+        rect(gopen, x0, 3, x0 + 2, 15, dark); rect(gopen, x0 + 1, 4, x0 + 1, 14, wood)
+    rect(gopen, 3, 4, 5, 14, dark); rect(gopen, 4, 5, 4, 13, wood)
+    put(gopen, 2, 11)
 
     save_keyed(gen, os.path.join(A, "gen.bmp"))
     gen.resize((gen.width * 4, gen.height * 4), Image.NEAREST).save(os.path.join(A, "src", "gen_preview.png"))

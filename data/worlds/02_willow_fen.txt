@@ -1,0 +1,173 @@
+REGION v1
+name: Willow Fen
+biome: swamp
+description: A dark fen of mud and still water, willows trailing into the pools, huts on the dry hummocks.
+spawn: 1 25
+base:
+mmmmmmmmmm~~~~~mmmmmmmmmmmmmmmmmmmmmmmmmmmm~~~mmmm
+mmmmmmmmm~~~~~~mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmmmmmm~~~~~~mmmmmmmmmmmmmmmmmmmmmmmmmmm~~mmmmmmm
+~mmmmm~~~~~~~~mmmmmmmmmmmmmmmmmmmmmmmmmm~~~mmmmmm~
+~~~m~~~~~~~~~~mmmmmmmmmmmmmmmmmmmmmmmmm~~~~~~~mmm~
+8~~~~~~~~~~~~~mmmmmmmmmmmmmmmmmmmmmmmm~~~~~~~~~~~~
+8~~~~~~~~888~~mmmmmmmmmmmmmmmmmmmmmmm~~~~~~~~~~~~~
+8~~~mm~~~888~~~mmmmmmmmmmmmmmmmmmmmmm~~~~~~~~~~~~m
+~~~mmm........~mmmmmmmmmmmmmmmmmmmmmm~~~~~~~~~~~~m
+~~mmm..........mmmmmmmmmmmmmmmmmmmmmm~~~~~~~~~~~mm
+~mmmm..........mmmmmmmmmmmmmmmmmmmmmm~~~~~~~~~~mmm
+mmmm...........mmmmmmmmmmmmmmmmmmmmmm~~~~~mmmmmmmm
+mmmm...........mmmmmmmmmmmmmmmmmmmmm~~~~~~mmmmmmmm
+mmmm..........mmmmmmmmmmmmmmmm~~mm~~~888~~mmmmmmmm
+mmmmm.........mmmmmmmmmmmmmmm~~~~~~~88888~~mmmmmmm
+mmmmmm.........mmmmmmmmmmmmmm~~~~~~~888888~mmmmmmm
+mmmmmm......~~..mmmmmmmmmmmmmmmmm~~8888888~~mmmmmm
+mmmmmmm.....~~m..mmmmmmmmmmmmmmmm~~88888888~mmmmmm
+mmmmmmmm..88~~~m..mmmmmmmm~~~~~mm~~~8888888~~mmmmm
+mmmmmmm..~888~~~m..mmmmmm~~~~~~~~~~~88888888~~mmmm
+mmmmmm..~~888~~~mm..mm.....~~~~~~~~8888888888~~mmm
+mmmmm..~~~88~~~~mmm.........88888888888888888~~~mm
+~~mm..~~~~88~~~~~~~..........8888888888888888~~~~m
+~~...~~~8888~~~~~~~~.........888888~88888888~~~~~m
+~..~~~~88888~~~~~~~~~........8888~~~~~~8888~~~~~mm
+..8~~~8888888~~~~~88.........888~~~mmm~~~~~~~~~mmm
+~888888888888~~~~888..........~~~mmmmmmmm~~~~mmmmm
+~~88888888888~~~~~88.........~mmmmmmmmmmmmmmmmmmmm
+~~~~~888888~~~~~~~~88......mmmmmmmmmmmmmmmmmmmmmmm
+m~~~~~~~~~~~~~~~~~~~~....~..mmmmmmmmmmmmmmmmmmmmmm
+mm~~~~~~~~~~~~mmmm~~~~~~~mm..mmmmmmmmm.mmmmmmmmmm~
+mmm~~~~~mmmmmmmmmmm~~~~~mmmm..mmmmmm....mmmmmmmmm~
+mmm~~~~mmmmmmmmmmmmm~~mmmmmmm..mmmm.....mmmmmmmmmm
+mmm~~~~~mmmmmmmmmmmmmmmmmmmmmm..mm.......mmmmmmmmm
+mmm~~~~~mmmmmmmmmmmmm~mmmmmmmmm..m........mmmmmmmm
+mmm~~~~~mmmmmmmmmmmm~~~~~~~~mmmm..........mmmmmmmm
+mmm~~~~mmmmmmmmmmmmm~~~~~~~~~mmmm.........mmmmmmmm
+mmmm~~~mmmmmmmmmmmmm~~~~~~~~mmmmmm........mmmmmmmm
+mmmmm~mmmmmmmmmmmmmm~~888~~~mmmmmm........mmmmmmmm
+mmmmm~mmmmmmmmmmmmm~~~8888~~mmmmmmm......mmmmmmmmm
+mmmm~~~mmmmmm~mmmmm~~~8888~~mmmmmmmm....mmmmmmmmmm
+mmmm~~~mmmmm~~~~~mm~~~888~~~mmmmmmmmm..mmmmmmmmmmm
+mmm~~~~~mmmm~~~~~~~~~~888~~mmmmmmmmmmmmmmmmmmmmmmm
+mmm~~~~~~mmmmmm~~~~~~~888~~mmmmmmmmmmmmmmmmmm~~mmm
+mmmm~~~~~mmmmmmmm~~~~~888~~mmmmmmmmmmmmmmmmm~~~~mm
+mmmmm~~~~mmmmmmmmm~~~~8888~~mmmmmmmmmmmmmmm~~~~~~m
+mmmmmm~~mmmmmmmmmm~~~~8888~~mmmmmmmmmmmmmmmm~~~~~~
+mmmmmmmmmmmmmmmmmmm~~~8888~~~mmmmmmmmmmmmmmm~~~~~~
+mmmmmmmmmmmmmmmmmmmm~~~8888~~~mmmmmmmmmmmmmmm~~~~~
+mmmmmmmmmmmmmmmmmmmmm~~~888~~~~mmmmmmmmmmmmmmm~~~~
+cover:
+,,,,,MM,,,     ,,,,,            ,,MMMM,
+,,,,MMM,,                        ,,MMM,
+,MMMMMMM                         ,,MMMM,,  ,,
+ MMMMM                           ,,,MMMM   ,
+   ,                             ,,,,MM
+                ,,,,              ,,,M
+                ,MM,,    ,          ,
+    ,,         ,,MMM,,  ,,,                      ,
+    ,,,        ,,MM,,  ,,,M,   ,                 ,
+   ,,,,        ,,MM,, ,,MMMM,,,,                 ,
+ ,,,,,,,xxxxx ,,,M,,  ,MMMMMMM,                ,,
+,,,,,MM,xxxxx, ,,,     ,,,MMM,,
+ ,,,MMMMxxxxx,         ,,,,,,,  ,,,       ,
+   ,MMMMxxxxx           ,,MM,,  ,,        ,,
+    ,MMMxxxxx     ,     ,,MMM              ,,
+     ,,M         ,,,    ,MMMM              ,,,,
+    ,,MM         ,,,   ,,MMMMMMMM           ,,,,
+    ,MMM          ,    ,,,,,,,MMM           ,,, ,,
+,   ,MMM            ,    ,     ,M             ,,,,
+,,,,,MMM                                      ,,,,
+,,,,,MM                                        ,
+,,,,,M,
+  ,,,M                xxxxx
+                      xxxxx
+                      xxxxx
+                      xxxxx          ,
+                      xxxxx      , ,MM,,,     ,
+                              ,,,,,,MM,,,
+                          ,,       ,MM,,,      ,,,
+                          ,,,      ,MM,,,      ,M,
+                         MM,,      ,,,,,,     ,,M
+           MM,,         MM,,,       ,         ,MM
+         ,MMMM,       ,MM,,,,,                ,MM,
+        ,MMMMM,       ,,,,,MM,                MMM,
+        ,MMMMM,         ,,,MM,,     xxxxx   ,,MMM,
+        ,,MMM,,             ,M,,    xxxxx  ,,MMM,,
+       ,,MMM,,               ,,,    xxxxx   ,MM,
+       ,,MM,,               , ,,    xxxxx   ,,,
+       ,MM,,                ,       xxxxx ,,,,,
+      ,,MM,                 ,             ,,,,,
+,      ,,,                  ,             ,MMM,
+,,,,   ,,         ,         ,             ,MM,,, ,
+,MM     ,                  ,              ,,,,,,,,
+,MM                        ,                   MMM
+MMMM                       ,                    MM
+MMMMM            ,                               M
+MMMMMM  ,       ,,
+MMMMMM,MM,,,   ,,,,
+ ,,M,,,,,,,       ,,                ,,,
+   ,,,,,,,,      ,,,,              ,MM,,
+features:
+    v  v"Yvvv     v9"       v"Y9""vv          v  v
+   vv  v"vvvv     "9"v      v"YY"vv v            "
+   vvv vvv vv     "99""     v"YY" v             "9
+v    v v  vv     v"""vv     v9YY"vv
+                  ""        "YY"        v
+                 ""vv vv   v9YY"    v           v
+ vvvv           "vvv  v    ""9"     v       vv
+ vv            v"vv  "vv       v    v            "
+ vvv vv        9YY9vv""9       vv v"Yv           "
+  "" vv  v    v9YY9""YYYv       v""9Yvv  v      vv
+ ""v  "vWWWWW 9""99YYYYYv         v"Yvv        """
+""""v  "5   Wvv  "YYYYYYv          "Yvv     vv"""9
+"999vv99W   W    v9""9""     v  v v"vvv     v v9Y9
+v"Y9vv9vW   W    vv""""     v"  vv vv   v ""vvv"9v
+v"9v  v WW+WW v    v vv     vvvv         v vv  ""
+ ""      v    ""vv          vvv            v"v  v
+ v           v9Y9"                              v
+              vv""           v
+    v    v     vvvv   "v                   v
+    v           vvv   """v        vv
+"v  vvv      v  v    vYYv         v
+"""""9"         vv  v"YYv
+ v9999v  v            WWWWWv                 v   "
+vvvvvvv               W   W                 vvvvvY
+vvvvvvv      v        5   Wv                 vvv99
+vv vv                 W   Wvv   vvvvvv vvv    v""Y
+v                     WW+WW vvvvv9"v v9YYv    "vv9
+vv                           v"""9""v9YYY"       "
+ vvvv          vv            "v"""vvvvYY9"       v
+  vvvvv        vvvvvv        vv"""    "99"
+   vvv       v9999vvvvvv    v vv"v     """
+  v       "vYYYY999vvvvv      v"9v      "9
+  "       vYYYYY9""9vvY9       "9"v     ""
+  "    v  vYYY9""""v"9Y"       "Y9v  v  ""v
+ vv       vY9vvvvvv   ""      ""YY9vWWWWWv  v
+ vvv      v9v  v            v "9YY"vW   W        v
+vvvvv  "" vY" vv             v9YY9  +   W"      v"
+v""Yvvv""v9Y" v             vvYYY"  W   W9v    v""
+"""9Yvvvvv""v v           vvvv99"v  W5WWW"     "Y9
+  vv"     "vvvv    v      vv" v""v            v"99
+v vv    v"Y9"             vv" v""vv           """9
+       v""YYv            vv v  """"v          vv v
+  v     9YY9  v          vv"v vv v9"      v   v  v
+ vv     v9Y9vvv          vv"     ""v    vv"v
+vvvvvvvvv9""     v  v     vv     vvv    vvv"
+   9YvvvvY"                       v""v  vv
+   vYYvvYY9                         ""  "v
+   vYY9999"   v                     v"v v"       v
+"""99""v"v"  "v     v         """v  vv"""v      vv
+"99Y9vvv"   ""vvv  ""  v     vvY"""v  "YY"      vv
+entities:
+H 10 11 type=bed
+F 10 12 type=campfire
+H 23 24 type=bed
+F 24 24 type=campfire
+H 39 36 type=bed
+F 38 36 type=campfire
+s 13 35 type=slime
+s 16 39 type=slime
+s 41 33 type=slime
+n 42 12 type=snake
+n 18 15 type=snake
+N 18 23 type=elder name="Granny Moss" dialogue="Mind the black water. It keeps what it takes."
+? 40 40 type=note text="A drowned lantern, still warm." hook="mystery"
+end

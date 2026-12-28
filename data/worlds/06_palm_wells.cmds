@@ -1,0 +1,26 @@
+# Palm Wells: a desert oasis waystation: palms round a spring, sandstone
+# houses, tents for caravans. Tests: palms on sand/grass, routed path round water.
+meta name Palm Wells
+meta biome desert
+meta description A spring under palms in the dunes. Caravan tents, sandstone houses, camels watered at the troughs.
+noise 9 14 sand:8 stone:1 octaves=3
+blob 25 22 6 water jitter=0.3
+blob 25 22 3 deep_water jitter=0.2
+outline 25 22 grass outer
+scatter palm 0.35 in=disk:25,22,10 on=sand|grass spacing=1
+scatter cactus 0.01 on=sand
+scatter stones 0.02 on=sand
+path 0,40 49,8 type=gravel width=2 route
+for i 0 2
+  building rect:${6 + i*9},${30},${12 + i*9},${36} walls=sandstone_wall floor=sandstone_floor door=auto windows=1
+  dress ${7 + i*9} 31 ${11 + i*9} 35 bed:1@wall sacks:1@corner barrel:1@corner
+end
+for i 0 3
+  place tent ${36 + i*3} 33
+end
+place trough 33 22
+place well 16 18
+place merchant 38 36 name="Zahra" dialogue="Water is free. Shade costs a coin."
+scatter snake 0.01 on=sand max=2
+spawn 0 40
+connect

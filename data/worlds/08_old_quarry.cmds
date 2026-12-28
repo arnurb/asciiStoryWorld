@@ -1,0 +1,23 @@
+# Old Quarry: an abandoned stone quarry cut into a hillside, with a cave
+# working behind it. Tests: stones/boulders on stone, cave tool, cliffs as bands.
+meta name Greystep Quarry
+meta biome hills
+meta description An abandoned quarry: terraces of cut stone, rubble heaps, a mine adit into the hill.
+field hill 13 octaves=3 seed=8
+bands hill 0.45:keep 1.0:stone
+cover_noise 2 6 none:4 gravel:1 grass:2
+scatter stones 0.08 on=stone|gravel
+scatter boulder 0.03 on=stone spacing=2
+cave 28 0 49 20 walls=rock_wall floor=stone fill=0.52
+scatter mushrooms 0.03 in=rect:30,2,48,18 on=stone
+place pickaxe 38 10
+place cart 22 24
+place crate 20 22
+place woodpile 18 26
+building rect:6,30,13,36 walls=wood_wall floor=floor door=auto windows=2
+dress 7 31 12 35 bed:1@wall table:1@center anvil:1@corner
+path 0,44 22,24 type=dirt width=2 wobble=2 wear clear
+scatter bat 0.02 in=rect:30,2,48,18 max=3
+place guard 16 40 name="Foreman Brunn" dialogue="The deep cut flooded years ago. Nobody goes down now."
+spawn 0 44
+connect

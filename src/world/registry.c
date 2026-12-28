@@ -6,8 +6,8 @@
 #include "ecology.h"
 
 #define ON(b) (1u << TER_##b)
-#define ON_LAND_BASE (ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE))
-#define ON_GROUND (ON(DIRT) | ON(SAND) | ON(STONE) | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS))
+#define ON_LAND_BASE (ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE) | ON(MUD))
+#define ON_GROUND (ON(DIRT) | ON(SAND) | ON(STONE) | ON(MUD) | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS))
 #define ON_LAND_SURFACE (ON_LAND_BASE | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS) | ON(SOIL) | ON(FLOOR) | \
                          ON(COBBLE) | ON(TILEFLR) | ON(CARPET) | ON(BRICKFLR) | ON(TILES) | ON(SANDFLR) | \
                          ON(STRAW) | ON(ASH))
