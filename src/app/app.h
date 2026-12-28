@@ -123,6 +123,10 @@ void editor_draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int s
 void editor_undo_push(App *a);
 void editor_run_commands(App *a, const char *const *cmds, int n); /* one undo step; status shows them */
 
+/* noise panel (editor_noise.c) */
+void editor_noise_init(NoiseUI *u, TerrainLayer layer);
+void editor_noise_draw(App *a, int y);
+
 /* generation tools panel (editor_tools.c) */
 void tools_init(Editor *e);
 void tools_draw_panel(App *a, int y);

@@ -11,6 +11,8 @@
 #include "gfx.h"
 
 enum { SHOW_BASE = 1, SHOW_COVER = 2, SHOW_FEATURES = 4, SHOW_ENTITIES = 8, SHOW_ALL = 15 };
+/* SHOW_* bit for a terrain layer */
+static inline int show_bit_for_layer(int layer) { return layer == 0 ? SHOW_BASE : layer == 1 ? SHOW_COVER : SHOW_FEATURES; }
 
 typedef struct {
     int view_x, view_y;     /* top-left region tile of the view */

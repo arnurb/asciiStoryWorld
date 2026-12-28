@@ -119,7 +119,12 @@ static int run_gui(const char *region_path, GuiOpts opts)
     app.mode = MODE_EDITOR;
     app.ascii = opts.ascii;
     if (opts.layers) app.editor.layers = opts.layers;
-    app.editor.noise_open = opts.noise_panel;
+    if (opts.noise_panel) { /* simulate pressing N */
+        SDL_Event ev = { 0 };
+        ev.type = SDL_KEYDOWN;
+        ev.key.keysym.sym = SDLK_n;
+        editor_handle_event(&app, &ev);
+    }
     app.editor.noise_tab = opts.tab;
     if (opts.tool >= 0) { /* simulate pressing T and choosing a tool */
         SDL_Event ev = { 0 };

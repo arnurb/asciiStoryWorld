@@ -64,7 +64,8 @@ src/
              command, in tables), args (option parsing), exec (dispatch,
              help), script (set, for/end, ${expr})
   render/    gfx (SDL2 wrapper), map_view (tiles / ASCII drawing)
-  app/       editor, editor_tools (Tools panel), play (play-test), app.h
+  app/       editor, editor_tools (Tools panel), editor_noise (noise panel),
+             play (play-test), app.h
   main.c     command-line interface and window loop
 
 data/

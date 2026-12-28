@@ -39,7 +39,6 @@ enum { SEC_BASE, SEC_COVER, SEC_FEATURE, SEC_ENTITY, SEC_COUNT };
 typedef struct { const char *title; int first, count, y; } Section;
 static Section g_sections[SEC_COUNT];
 
-static const int LAYER_SHOW_BIT[LAYER_TERRAIN_COUNT] = { SHOW_BASE, SHOW_COVER, SHOW_FEATURES };
 
 static MapView editor_view(const App *a)
 {
@@ -129,7 +128,7 @@ static void palette_rect(int i, int *x, int *y)
 
 /* While the Tools panel is open the entity section is hidden (room for
  * parameters) unless a parameter is waiting for an entity pick. */
-static bool show_entities(const Editor *e) { return !e->tools_open || tools_picking_entity(e); }
+static bool show_entities(const Editor *e) { return (!e->tools_open && !e->noise_open) || tools_picking_entity(e); }
 static int palette_visible(const Editor *e) { return show_entities(e) ? e->n_palette : g_sections[SEC_ENTITY].first; }
 static int palette_bottom_for(const Editor *e)
 {
@@ -193,7 +192,7 @@ static const char *palette_desc(const PaletteEntry *p)
 /* Which layer(s) a palette entry paints (SHOW_* bits). */
 static int palette_layer(const Editor *e, const PaletteEntry *p)
 {
-    if (p->kind == PAL_TERRAIN) return LAYER_SHOW_BIT[terrain_layer(p->id)];
+    if (p->kind == PAL_TERRAIN) return show_bit_for_layer(terrain_layer(p->id));
     if (p->kind == PAL_ENTITY) return SHOW_ENTITIES;
     if (p->kind == PAL_SELECT) return 0;
     return ((e->erase_mask & ERASE_COVER) ? SHOW_COVER : 0) | ((e->erase_mask & ERASE_FEATURE) ? SHOW_FEATURES : 0) |
@@ -238,8 +237,6 @@ void editor_draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int s
 }
 
 /* ---- undo --------------------------------------------------------------- */
-void editor_undo_push(App *a);
-static void undo_push(App *a) { editor_undo_push(a); }
 
 void editor_undo_push(App *a)
 {
@@ -370,7 +367,7 @@ static void sel_apply(App *a, bool erase)
         if (p->kind != PAL_TERRAIN) { app_set_status(a, true, "Pick a terrain brush first (it becomes 'to')."); return; }
         snprintf(cmd, sizeof cmd, "replace %d %d %d %d %s %s", x0, y0, x1, y1, from_name(e->sel_from), TERRAIN_DEFS[p->id].id);
     }
-    undo_push(a);
+    editor_undo_push(a);
     e->noise_snapshotted = false;
     char err[256];
     if (!edit_cmd_exec(a->region, cmd, err, sizeof err)) { undo_pop(a); app_set_status(a, true, "%s", err); return; }
@@ -378,241 +375,6 @@ static void sel_apply(App *a, bool erase)
     app_set_status(a, false, "> %s", cmd);
 }
 
-/* ---- noise tools -------------------------------------------------------- */
-static void noise_ui_init(NoiseUI *u, TerrainLayer layer)
-{
-    NoiseParams def;
-    noise_params_default(&def, layer);
-    memset(u, 0, sizeof *u);
-    u->p = def;
-    u->p.seed = 1 + (SDL_GetTicks() % 99991u) + 7u * (unsigned)layer;
-    for (int i = 0; i < def.n_bands; i++) { u->ids[u->n] = def.bands[i].terrain; u->weight[u->n++] = def.bands[i].weight; }
-    if (layer != LAYER_BASE) { /* make sure "(empty)" is listed */
-        bool has_none = false;
-        for (int i = 0; i < u->n; i++) has_none |= u->ids[i] == TERRAIN_NONE;
-        if (!has_none) { u->ids[u->n] = TERRAIN_NONE; u->weight[u->n++] = 0; }
-    }
-    for (int t = 0; t < TER_COUNT && u->n < NOISE_UI_ROWS; t++) { /* remaining candidates, weight 0 */
-        if (terrain_layer(t) != (int)layer) continue;
-        if (layer != LAYER_BASE && !(TERRAIN_DEFS[t].flags & T_SCATTER)) continue;
-        bool listed = false;
-        for (int i = 0; i < u->n; i++) listed |= u->ids[i] == t;
-        if (!listed) { u->ids[u->n] = t; u->weight[u->n++] = 0; }
-    }
-}
-
-/* Rebuild the command from the panel state and run it through the command
- * language (the exact tool call a director would issue for the same result). */
-static void noise_apply(App *a)
-{
-    Editor *e = &a->editor;
-    int layer = e->noise_tab;
-    NoiseUI *u = &e->noise_ui[layer];
-    static const char *CMD[LAYER_TERRAIN_COUNT] = { "noise", "cover_noise", "feature_noise" };
-    int n = snprintf(u->cmd, sizeof u->cmd, "%s %u %g", CMD[layer], (unsigned)u->p.seed, u->p.scale);
-    int bands = 0;
-    for (int i = 0; i < u->n && n < (int)sizeof u->cmd; i++) {
-        if (u->weight[i] <= 0) continue;
-        const char *id = u->ids[i] == TERRAIN_NONE ? "none" : TERRAIN_DEFS[u->ids[i]].id;
-        n += snprintf(u->cmd + n, sizeof u->cmd - (size_t)n, " %s:%g", id, u->weight[i]);
-        bands++;
-    }
-    if (n < (int)sizeof u->cmd) snprintf(u->cmd + n, sizeof u->cmd - (size_t)n, " octaves=%d", u->p.octaves);
-    if (bands == 0) { app_set_status(a, true, "Noise: give at least one row a weight > 0."); return; }
-
-    if (!e->noise_snapshotted) { undo_push(a); e->noise_snapshotted = true; }
-    char err[256];
-    if (!edit_cmd_exec(a->region, u->cmd, err, sizeof err)) { app_set_status(a, true, "%s", err); return; }
-    e->dirty = true;
-    e->layers |= LAYER_SHOW_BIT[layer];
-    app_set_status(a, false, "> %s", u->cmd);
-}
-
-/* Compact list of the glyphs of what a cover/feature may sit on. */
-static void allowed_glyphs(int t, char *out, size_t cap)
-{
-    if (t == TERRAIN_NONE) { snprintf(out, cap, "any"); return; }
-    size_t n = 0;
-    for (int b = 0; b < TER_COVER_END && n + 1 < cap; b++)
-        if (TERRAIN_DEFS[t].allowed & (1u << b)) out[n++] = TERRAIN_DEFS[b].glyph;
-    out[n] = '\0';
-}
-
-/* Tab row shared by the terrain-noise tabs and the creatures tab. */
-static int draw_noise_tabs(App *a, int y)
-{
-    Editor *e = &a->editor;
-    static const char *TABS[LAYER_TERRAIN_COUNT + 1] = { "Base", "Cover", "Feature", "Creatures" };
-    static const int W[LAYER_TERRAIN_COUNT + 1] = { 76, 86, 100, 114 };
-    int x = PX0;
-    for (int t = 0; t <= LAYER_TERRAIN_COUNT; t++) {
-        if (editor_ui_button(a, x, y, W[t], 22, TABS[t], e->noise_tab == t)) { e->noise_tab = t; e->noise_snapshotted = false; }
-        x += W[t] + 6;
-    }
-    return y + 26;
-}
-
-static void populate_apply(App *a)
-{
-    Editor *e = &a->editor;
-    int n = snprintf(e->pop_cmd, sizeof e->pop_cmd, "populate %u density=%g", (unsigned)e->pop.seed, e->pop.density);
-    uint32_t all = SPAWN_RULE_COUNT >= 32 ? 0xFFFFFFFFu : ((1u << SPAWN_RULE_COUNT) - 1u);
-    if ((e->pop.enabled & all) != all) {
-        n += snprintf(e->pop_cmd + n, sizeof e->pop_cmd - (size_t)n, " only=");
-        bool first = true;
-        for (int i = 0; i < SPAWN_RULE_COUNT; i++)
-            if (e->pop.enabled & (1u << i)) {
-                n += snprintf(e->pop_cmd + n, sizeof e->pop_cmd - (size_t)n, "%s%s", first ? "" : ",",
-                              ENTITY_DEFS[SPAWN_RULES[i].entity].id);
-                first = false;
-            }
-        if (first) { app_set_status(a, true, "Populate: enable at least one creature."); return; }
-    }
-    if (e->pop.keep && n < (int)sizeof e->pop_cmd) snprintf(e->pop_cmd + n, sizeof e->pop_cmd - (size_t)n, " keep");
-    if (!e->noise_snapshotted) { undo_push(a); e->noise_snapshotted = true; }
-    char err[256];
-    if (!edit_cmd_exec(a->region, e->pop_cmd, err, sizeof err)) { app_set_status(a, true, "%s", err); return; }
-    e->dirty = true;
-    e->layers |= SHOW_ENTITIES;
-    app_set_status(a, false, "> %s", e->pop_cmd);
-}
-
-static void draw_creature_panel(App *a, int y)
-{
-    Editor *e = &a->editor;
-    Gfx *g = &a->gfx;
-    char buf[160];
-    bool changed = false;
-    y = draw_noise_tabs(a, y);
-    gfx_text(g, PX0, y, "Lowest trophic level first, then predators.", COL_DIM);
-    y += FONT_H + 2;
-    for (int i = 0; i < SPAWN_RULE_COUNT; i++) {
-        const SpawnRule *r = &SPAWN_RULES[i];
-        const EntityDef *d = &ENTITY_DEFS[r->entity];
-        bool on = (e->pop.enabled >> i) & 1u;
-        int count = 0;
-        for (int k = 0; k < a->region->n_entities; k++) count += a->region->entities[k].type == r->entity;
-        PaletteEntry pe = { PAL_ENTITY, r->entity };
-        editor_draw_palette_icon(a, &pe, PX0, y + 1, 18);
-        snprintf(buf, sizeof buf, "L%d %s", r->level, d->name);
-        gfx_text(g, PX0 + 26, y, buf, on ? COL_TEXT : COL_DIM);
-        snprintf(buf, sizeof buf, "x%d", count);
-        gfx_text(g, PX0 + 210, y, buf, count ? COL_ACCENT : COL_DIM);
-        if (editor_ui_button(a, PX0 + 260, y, 52, 18, on ? "on" : "off", on)) { e->pop.enabled ^= 1u << i; changed = true; }
-        snprintf(buf, sizeof buf, "r%d: %s", r->radius, r->requires);
-        if (strlen(buf) > 44) strcpy(buf + 41, "...");
-        gfx_text(g, PX0 + 26, y + 18, buf, COL_DIM);
-        y += 40;
-    }
-    y += 2;
-    snprintf(buf, sizeof buf, "Seed %u", (unsigned)e->pop.seed);
-    gfx_text(g, PX0, y + 2, buf, COL_TEXT);
-    if (editor_ui_button(a, PX0 + 150, y, 100, 22, "New seed", false)) {
-        uint32_t st = e->pop.seed ^ SDL_GetTicks();
-        e->pop.seed = rng_next(&st) % 1000000u;
-        changed = true;
-    }
-    if (editor_ui_button(a, PX0 + 262, y, 90, 22, "Populate", false)) changed = true;
-    if (editor_ui_button(a, PX0 + 358, y, 60, 22, "Close", false)) e->noise_open = false;
-    y += 28;
-    snprintf(buf, sizeof buf, "Density %.2g", e->pop.density);
-    gfx_text(g, PX0, y + 2, buf, COL_TEXT);
-    if (editor_ui_button(a, PX0 + 150, y, 22, 22, "-", false) && e->pop.density > 0.25f) { e->pop.density -= 0.25f; changed = true; }
-    if (editor_ui_button(a, PX0 + 176, y, 22, 22, "+", false) && e->pop.density < 4.0f) { e->pop.density += 0.25f; changed = true; }
-    if (editor_ui_button(a, PX0 + 228, y, 150, 22, e->pop.keep ? "keep existing" : "re-roll all", e->pop.keep)) {
-        e->pop.keep = !e->pop.keep;
-    }
-    if (changed) populate_apply(a);
-}
-
-static void draw_terrain_noise_panel(App *a, int y)
-{
-    Editor *e = &a->editor;
-    Gfx *g = &a->gfx;
-    int layer = e->noise_tab;
-    NoiseUI *u = &e->noise_ui[layer];
-    char buf[64];
-    bool changed = false;
-    const int row_h = 20;
-
-    y = draw_noise_tabs(a, y);
-    static const char *HELP[LAYER_TERRAIN_COUNT] = {
-        "Repaints all ground. Weight = share of the map. Order = low to high.",
-        "Lies on allowed bases only. Weight = share of each base. Unlisted covers kept.",
-        "Stands on allowed surfaces only. Weight = share of each surface. Unlisted kept.",
-    };
-    gfx_text_wrap(g, PX0, y, PANEL_W - 28, HELP[layer], COL_DIM);
-    y += 2 * FONT_H + 2;
-    gfx_text(g, PX0 + 150, y, "weight", COL_DIM);
-    gfx_text(g, PX0 + 236, y, layer == LAYER_BASE ? "share" : "allowed on", COL_DIM);
-    gfx_text(g, PX0 + 360, y, "order", COL_DIM);
-    y += FONT_H;
-
-    float total = 0;
-    for (int i = 0; i < u->n; i++) total += u->weight[i];
-    for (int i = 0; i < u->n; i++) {
-        int t = u->ids[i];
-        bool used = u->weight[i] > 0;
-        if (t == TERRAIN_NONE) {
-            gfx_fill(g, PX0, y + 1, 18, 18, COL_BG);
-            gfx_text(g, PX0 + 26, y, "(empty)", used ? COL_TEXT : COL_DIM);
-        } else {
-            PaletteEntry pe = { PAL_TERRAIN, t };
-            editor_draw_palette_icon(a, &pe, PX0, y + 1, 18);
-            gfx_text(g, PX0 + 26, y, TERRAIN_DEFS[t].name, used ? COL_TEXT : COL_DIM);
-        }
-        if (editor_ui_button(a, PX0 + 150, y, 20, 18, "-", false) && u->weight[i] > 0) { u->weight[i] -= 1; changed = true; }
-        snprintf(buf, sizeof buf, "%2g", u->weight[i]);
-        gfx_text(g, PX0 + 176, y, buf, used ? COL_ACCENT : COL_DIM);
-        if (editor_ui_button(a, PX0 + 202, y, 20, 18, "+", false) && u->weight[i] < 20) { u->weight[i] += 1; changed = true; }
-        if (layer != LAYER_BASE) {
-            allowed_glyphs(t, buf, sizeof buf);
-            gfx_text(g, PX0 + 236, y, buf, COL_DIM);
-        } else if (used && total > 0) {
-            snprintf(buf, sizeof buf, "%3.0f%%", 100.0 * u->weight[i] / total);
-            gfx_text(g, PX0 + 236, y, buf, COL_DIM);
-        }
-        int swap = -1;
-        if (editor_ui_button(a, PX0 + 360, y, 24, 18, "^", false) && i > 0) swap = i - 1;
-        if (editor_ui_button(a, PX0 + 388, y, 24, 18, "v", false) && i < u->n - 1) swap = i + 1;
-        if (swap >= 0) {
-            int ti = u->ids[i]; u->ids[i] = u->ids[swap]; u->ids[swap] = ti;
-            float tw = u->weight[i]; u->weight[i] = u->weight[swap]; u->weight[swap] = tw;
-            changed = true;
-        }
-        y += row_h;
-    }
-    y += 6;
-
-    snprintf(buf, sizeof buf, "Seed %u", (unsigned)u->p.seed);
-    gfx_text(g, PX0, y + 2, buf, COL_TEXT);
-    if (editor_ui_button(a, PX0 + 150, y, 100, 22, "New seed", false)) {
-        uint32_t st = u->p.seed ^ SDL_GetTicks();
-        u->p.seed = rng_next(&st) % 1000000u;
-        changed = true;
-    }
-    if (editor_ui_button(a, PX0 + 262, y, 70, 22, "Apply", false)) changed = true;
-    if (editor_ui_button(a, PX0 + 342, y, 70, 22, "Close", false)) e->noise_open = false;
-    y += 28;
-    snprintf(buf, sizeof buf, "Blob size %g", u->p.scale);
-    gfx_text(g, PX0, y + 2, buf, COL_TEXT);
-    if (editor_ui_button(a, PX0 + 150, y, 22, 22, "-", false) && u->p.scale > 2) { u->p.scale -= 2; changed = true; }
-    if (editor_ui_button(a, PX0 + 176, y, 22, 22, "+", false) && u->p.scale < 60) { u->p.scale += 2; changed = true; }
-    snprintf(buf, sizeof buf, "Detail %d", u->p.octaves);
-    gfx_text(g, PX0 + 228, y + 2, buf, COL_TEXT);
-    if (editor_ui_button(a, PX0 + 320, y, 22, 22, "-", false) && u->p.octaves > 1) { u->p.octaves--; changed = true; }
-    if (editor_ui_button(a, PX0 + 346, y, 22, 22, "+", false) && u->p.octaves < 8) { u->p.octaves++; changed = true; }
-
-    if (changed) noise_apply(a);
-}
-
-static void draw_noise_panel(App *a, int y)
-{
-    if (a->editor.noise_tab == LAYER_TERRAIN_COUNT) draw_creature_panel(a, y);
-    else draw_terrain_noise_panel(a, y);
-}
-
-/* ---- lifecycle ---------------------------------------------------------- */
 void editor_init(App *a)
 {
     Editor *e = &a->editor;
@@ -632,7 +394,7 @@ void editor_init(App *a)
     e->hover_palette = -1;
     e->hover_x = e->hover_y = -1;
     e->last_x = e->last_y = -1;
-    for (int l = 0; l < LAYER_TERRAIN_COUNT; l++) noise_ui_init(&e->noise_ui[l], (TerrainLayer)l);
+    for (int l = 0; l < LAYER_TERRAIN_COUNT; l++) editor_noise_init(&e->noise_ui[l], (TerrainLayer)l);
     populate_params_default(&e->pop);
     e->pop.seed = 3 + (SDL_GetTicks() % 99991u);
     app_set_status(a, false, "Pick a tile on the right, paint on the map. N opens the noise tools.");
@@ -650,7 +412,7 @@ static void console_submit(App *a)
     Editor *e = &a->editor;
     char *cmd = str_trim(e->console);
     if (*cmd) {
-        undo_push(a);
+        editor_undo_push(a);
         char err[256] = "";
         if (edit_cmd_exec(a->region, cmd, err, sizeof err)) {
             e->dirty = true;
@@ -718,7 +480,7 @@ static void toggle_tools(Editor *e)
 void editor_run_commands(App *a, const char *const *cmds, int n)
 {
     Editor *e = &a->editor;
-    undo_push(a);
+    editor_undo_push(a);
     e->noise_snapshotted = false;
     char err[256];
     for (int i = 0; i < n; i++)
@@ -842,7 +604,7 @@ void editor_handle_event(App *a, const SDL_Event *ev)
             e->layers |= layers;
             app_set_status(a, false, "Showing the layer you are editing.");
         }
-        undo_push(a); /* one undo step per stroke */
+        editor_undo_push(a); /* one undo step per stroke */
         e->noise_snapshotted = false;
         bool flood = (SDL_GetModState() & KMOD_SHIFT) != 0 && e->palette[e->selected].kind == PAL_TERRAIN;
         e->painting = !flood;
@@ -1048,7 +810,7 @@ void editor_draw(App *a)
     draw_palette(a);
     tools_draw_overlay(a, MAP_PX);
     if (e->noise_open) {
-        draw_noise_panel(a, palette_bottom() + 6);
+        editor_noise_draw(a, palette_bottom_for(e) + 6);
     } else if (e->tools_open) {
         tools_draw_panel(a, palette_bottom_for(e) + 6);
     } else {
