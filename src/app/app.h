@@ -70,7 +70,7 @@ typedef struct {
     PopulateParams pop;                /* creatures tab (noise_tab == LAYER_TERRAIN_COUNT) */
     char pop_cmd[256];
 
-    /* generation tools panel (T) — see tools.c */
+    /* generation tools panel (T) — see editor_tools.c */
     bool tools_open;
     int tool;                          /* selected tool index */
     float tool_val[TOOL_MAX][TOOL_MAX_PARAMS];
@@ -117,13 +117,13 @@ void editor_free(App *a);
 void editor_handle_event(App *a, const SDL_Event *ev);
 void editor_draw(App *a);
 
-/* editor widgets shared with tools.c */
+/* editor widgets shared with editor_tools.c */
 bool editor_ui_button(App *a, int x, int y, int w, int h, const char *label, bool active);
 void editor_draw_palette_icon(App *a, const PaletteEntry *p, int x, int y, int size);
 void editor_undo_push(App *a);
 void editor_run_commands(App *a, const char *const *cmds, int n); /* one undo step; status shows them */
 
-/* generation tools panel (tools.c) */
+/* generation tools panel (editor_tools.c) */
 void tools_init(Editor *e);
 void tools_draw_panel(App *a, int y);
 void tools_draw_overlay(App *a, int tile_px);

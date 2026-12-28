@@ -2,7 +2,9 @@
 
 An ASCII-roguelike research prototype where an LLM story director implicitly
 negotiates between a target narrative arc and what the player actually does.
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design, the source
+layout and where to add things, and [docs/MVP_PLAN.md](docs/MVP_PLAN.md) for
+what is left to build.
 
 ## Build & run
 
@@ -13,6 +15,9 @@ Needs a C11 compiler and SDL2 (`sudo apt install build-essential libsdl2-dev`).
 ./run.sh --region other.txt  # edit another region file
 make test                    # headless tests
 ```
+
+Tiles, entities and spawn rules are spreadsheets in `data/registry/`
+(edit the CSV, run `make`).
 
 ## Level editor
 
@@ -45,6 +50,7 @@ sh tools/build_worlds.sh                 # build data/worlds/*.cmds -> *.txt
 build/asciigame --apply CMDS.txt --region IN.txt --out OUT.txt   # run edit commands
 build/asciigame --screenshot out.bmp [--play] [--ascii] --region R.txt
 build/asciigame --check                  # validate the registry
+build/asciigame --commands               # every edit command with its usage
 ```
 
 ## Credits

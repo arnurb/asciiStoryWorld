@@ -1,5 +1,5 @@
 /*
- * tools.c — the editor's generation Tools panel (key T).
+ * editor_tools.c — the editor's generation Tools panel (key T).
  *
  * Each tool is a row in TOOLS: a command name, a mouse GESTURE that supplies
  * coordinates, and PARAMS that become key=value options. Using a tool builds

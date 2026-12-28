@@ -5,7 +5,7 @@ by a smaller model during play. Agreed 2026-12-27.
 
 ## Phase 1 — Reach the standard (human-in-the-loop)
 
-The reviewer and Claude iterate on generated regions (`tools/worlds/`) until
+The reviewer and Claude iterate on generated regions (`data/worlds/`) until
 they meet the reviewer's standard of interest.
 
 * Every accept/reject decision is recorded with its reason in

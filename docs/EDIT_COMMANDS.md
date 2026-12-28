@@ -48,7 +48,7 @@ director can be told exactly which tool calls failed and why.
 
 ## Generation tools (intention level)
 
-Built on the primitives above (`src/world/gen_tools.c`); all respect the
+Built on the primitives above (`src/gen/`); all respect the
 placement rules, are deterministic (seed defaults to a hash of the command
 text; `seed=N` overrides) and are available in the editor's **Tools** panel
 (`T`), which shows the command for every use.

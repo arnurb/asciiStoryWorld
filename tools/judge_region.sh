@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build one command script from a blank meadow, validate it, and render a
-# screenshot for judging:   sh tools/judge_region.sh data/pilot/x.cmds
+# screenshot for judging:   sh tools/judge_region.sh data/archive/pilot/x.cmds
 set -u
 cd "$(dirname "$0")/.."
 f="$1"; out="${f%.cmds}.txt"; png="${f%.cmds}.bmp"
