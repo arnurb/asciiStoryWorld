@@ -8,14 +8,14 @@
  * deterministic for a given seed and are exposed in the command language
  * (edit_cmd.h) and the level editor's Tools panel.
  */
-#ifndef WORLD_GEN_TOOLS_H
-#define WORLD_GEN_TOOLS_H
+#ifndef GEN_GEN_H
+#define GEN_GEN_H
 
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "region.h"
-#include "region_edit.h"
+#include "../world/region.h"
+#include "../world/region_edit.h"
 
 /* ---- named noise fields ------------------------------------------------ */
 #define GEN_MAX_FIELDS 8
@@ -23,7 +23,6 @@
  * (replacing a field of the same name). Returns its index, or -1. */
 int gen_field(const char *name, float scale, int octaves, uint32_t seed);
 int gen_field_find(const char *name);
-float gen_field_at(int field, int x, int y);
 
 /* ---- area filters (shared by bands / scatter) --------------------------- */
 #define GEN_FILTER_MAX_ON 8
@@ -56,14 +55,13 @@ EditResult gen_scatter(Region *r, int type, bool is_entity, float prob, const Ge
 /* Path through n points (xy pairs): meanders by `wobble` tiles, round brush
  * for width >= 2. type may be -1 (only clear/wear) or any terrain — use
  * water/deep_water/lava for rivers (liquids wash features away). clear:
- * remove features along it; wear: remove cover; bank: terrain for the edges
- * (bank_width tiles), or -1. No bridges are added (use connect). */
+ * remove natural features along it; wear: remove natural cover; bank: terrain
+ * for the edges (bank_width tiles), or -1. routed: each segment follows the
+ * shortest way around obstacles (water, walls, hedges, fences, cliffs,
+ * blocking objects) instead of a straight line. Roads never remove built
+ * things (walls, doors, floors); only liquids do. No bridges are added (use connect). */
 EditResult gen_path(Region *r, const int *pts, int n, int type, int width, int wobble, bool clear, bool wear,
-                    int bank, int bank_width, uint32_t seed);
-/* routed: each segment follows the shortest way around obstacles (deep water,
- * lava, walls, hedges, fences, cliffs, blocking objects) instead of a straight line. */
-EditResult gen_path_ex(Region *r, const int *pts, int n, int type, int width, int wobble, bool clear, bool wear,
-                       int bank, int bank_width, bool routed, uint32_t seed);
+                    int bank, int bank_width, bool routed, uint32_t seed);
 
 /* Trails from (fx,fy) to the middle of each listed edge ("nsew"). */
 EditResult gen_exits(Region *r, const char *sides, int fx, int fy, int type, int width, int wobble, uint32_t seed);
@@ -92,19 +90,15 @@ typedef struct { int kind; int x0, y0, x1, y1; int cx, cy, r; } GenShape;
  * (orientation chosen from the seed). */
 void gen_shape_preset(GenShape *out, int *n, int x0, int y0, int x1, int y1, const char *preset, uint32_t seed);
 
-/* Building on any footprint: floor inside, walls traced around the outline,
- * a door where the outside is best (auto) or on a given side, windows on
- * straight wall runs. Returns EDIT_ERR_CONSTRAINT (see gen_last_error) if a
- * wall tile could not be placed (e.g. footprint over water). */
-EditResult gen_building_shapes(Region *r, const GenShape *shapes, int n, int wall, int floor, DoorSide door,
-                               bool locked, int windows, uint32_t seed, int *door_x, int *door_y);
-EditResult gen_building(Region *r, int x0, int y0, int x1, int y1, int wall, int floor, DoorSide door, bool locked,
-                        int windows, uint32_t seed, int *door_x, int *door_y);
-/* Full form: window_type overrides the window feature (e.g. stained glass);
- * join adds a door through each wall shared with a neighbouring indoor room.
- * Roads that ran into the footprint always get a doorway where they meet a wall. */
-EditResult gen_building_ex(Region *r, const GenShape *shapes, int n, int wall, int floor, DoorSide door, bool locked,
-                           int windows, int window_type, bool join, uint32_t seed, int *door_x, int *door_y);
+/* Building on any footprint (union of shapes): floor inside, walls traced
+ * around the outline, a door where the outside is best (auto) or on a given
+ * side, windows on straight wall runs (window_type overrides the window
+ * feature, -1 = matching the wall). join: a door through each wall shared
+ * with a neighbouring indoor room. Roads that cross the footprint get a
+ * doorway where they meet each wall. Returns EDIT_ERR_CONSTRAINT (see
+ * gen_last_error) if a wall tile could not be placed (e.g. over water). */
+EditResult gen_building(Region *r, const GenShape *shapes, int n, int wall, int floor, DoorSide door, bool locked,
+                        int windows, int window_type, bool join, uint32_t seed, int *door_x, int *door_y);
 
 /* Interior wall along a line (4-connected) with `doors` doors where both sides are open. */
 EditResult gen_partition(Region *r, int x0, int y0, int x1, int y1, int wall, int doors, uint32_t seed);

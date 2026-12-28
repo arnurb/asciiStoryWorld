@@ -12,7 +12,7 @@
 #include <string.h>
 
 #include "../core/noise.h"
-#include "../world/gen_tools.h"
+#include "../gen/gen.h"
 #include "../world/registry.h"
 #include "app.h"
 

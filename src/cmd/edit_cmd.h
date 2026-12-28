@@ -37,8 +37,9 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
 
-#include "region.h"
+#include "../world/region.h"
 
 /* Execute a single command line. Returns true on success (or blank/comment).
  * On failure, err receives a human/LLM-readable message. */
@@ -53,5 +54,8 @@ typedef struct {
 /* Execute a multi-line script. Never stops early: each failing line is
  * counted and the first error is kept (prefixed with its line number). */
 void edit_cmd_exec_script(Region *r, const char *script, EditScriptReport *rep);
+
+/* One usage line per command (the `help` command, --help-commands). */
+void edit_cmd_write_help(FILE *f);
 
 #endif

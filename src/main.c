@@ -3,6 +3,7 @@
  *
  *   asciigame [--region PATH]                 open the level editor (P = play-test)
  *   asciigame --dump-legend [--json]          print the shared tile/entity legend
+ *   asciigame --commands                      list every edit command with its usage
  *   asciigame --check                         validate the registry
  *   asciigame --print [--region PATH]         print the region as combined ASCII
  *   asciigame --walkmap [--region PATH]       print passability ('.' passable, '#' blocked)
@@ -22,8 +23,8 @@
 
 #include "app/app.h"
 #include "core/util.h"
-#include "world/edit_cmd.h"
-#include "world/gen_tools.h"
+#include "cmd/edit_cmd.h"
+#include "gen/gen.h"
 #include "world/region_doc.h"
 #include "world/registry.h"
 
@@ -192,6 +193,7 @@ int main(int argc, char **argv)
         else if (strcmp(a, "--apply") == 0 && has_next) apply = argv[++i];
         else if (strcmp(a, "--out") == 0 && has_next) out = argv[++i];
         else if (strcmp(a, "--dump-legend") == 0) legend = true;
+        else if (strcmp(a, "--commands") == 0) { edit_cmd_write_help(stdout); return 0; }
         else if (strcmp(a, "--json") == 0) json = true;
         else if (strcmp(a, "--check") == 0) check = true;
         else if (strcmp(a, "--print") == 0) print = true;

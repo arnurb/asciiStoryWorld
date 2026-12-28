@@ -18,7 +18,7 @@
 #include "../core/util.h"
 #include "../render/map_view.h"
 #include "../world/ecology.h"
-#include "../world/edit_cmd.h"
+#include "../cmd/edit_cmd.h"
 #include "../world/region_doc.h"
 #include "../world/region_edit.h"
 #include "../world/registry.h"
@@ -651,10 +651,11 @@ static void console_submit(App *a)
     char *cmd = str_trim(e->console);
     if (*cmd) {
         undo_push(a);
-        char err[256];
+        char err[256] = "";
         if (edit_cmd_exec(a->region, cmd, err, sizeof err)) {
             e->dirty = true;
-            app_set_status(a, false, "> %s", cmd);
+            if (err[0]) app_set_status(a, false, "%s", err); /* e.g. the output of `help` */
+            else app_set_status(a, false, "> %s", cmd);
         } else {
             undo_pop(a);
             app_set_status(a, true, "%s", err);
