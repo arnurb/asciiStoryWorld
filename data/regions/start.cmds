@@ -1,0 +1,145 @@
+# Starting area: a small crossroads hamlet with many things to do in every
+# direction. Spawn in the middle by the well. Built with the tools only.
+# Rebuild: build/asciigame --region /nonexistent --apply data/regions/start.cmds --out data/regions/start.txt
+#
+# Interaction opportunities (no strands assigned; the director decides later):
+#   well in the square            market stall + merchant Oda
+#   inn: innkeeper Marta, a traveller warning about the cave
+#   blacksmith Bram (lends a pick)  locked house, owner away (note at the door)
+#   stranded trader Pell, cart missing a wheel (south road)
+#   garden plot: crops, seed, watering can, scarecrow
+#   lake: jetty, boat, fishing rod, ducks
+#   pasture: cows, sheep, shepherd Old Wen (a ewe lost in the Greywood)
+#   hidden clearing behind a thicket (NW): stone ring and altar
+#   wolf tracks (meat, blood) leading to a den in the Greywood (E)
+#   cave in the Bell Hills (NE): bats, a skeleton with the mausoleum key, a note
+#   graveyard (SE): fresh grave of Tomas Reed, locked mausoleum with a locked chest
+#   signpost at the crossroads; roads leave on all four edges
+meta name Brackenford
+meta biome hamlet
+meta description A crossroads hamlet between a lake, the hills and the old forest. Roads lead away in every direction.
+
+# ---- ground: meadow, a forest belt east, hills north-east, lake west
+cover_noise 3 9 grass:9 none:1
+field wood 11 octaves=3 seed=4
+feature_noise 5 8 none:14 tree:1 bush:1 flowers:1
+scatter tree 0.55 in=rect:39,14,49,49 field=wood>0.35
+scatter pine 0.25 in=rect:39,14,49,49
+scatter bush 0.08 in=rect:39,14,49,49 on=grass
+blob 5 42 6 water jitter=0.3
+blob 4 43 3 deep_water jitter=0.3
+outline 5 42 sand outer
+scatter willow 0.3 in=rect:0,28,14,49 on=grass|water spacing=2
+bands wood 0.30:keep 1.0:stone in=rect:36,0,49,13 fade=4
+cave 37 0 49 12 walls=rock_wall floor=stone fill=0.5
+
+# ---- roads: crossroads in the middle, leaving on all four edges
+path 0,24 49,24 type=dirt width=2 wobble=1 wear clear
+path 24,0 24,49 type=dirt width=2 wobble=1 wear clear
+clear 19 19 29 27 feature
+rect 19 19 29 27 cobblestone
+place sign 26 22 text="North: High Pasture, the Bell Hills. East: Greywood. South: Ashby. West: Mere Lake."
+
+# ---- the square: well, market stall, spawn
+place well 22 21
+place market_stall 21 26
+place merchant 21 25 name="Oda" dialogue="Fresh bread, rope, lamp oil. Coin or trade."
+spawn 24 23
+place lamp_post 19 19
+place lamp_post 29 19
+place lamp_post 19 27
+place lamp_post 29 27
+place bench 27 26
+
+# ---- inn (NW)
+building rect:8,10,17,19 walls=plaster_wall floor=floor door=s windows=3
+dress 9 11 16 18 fireplace:1@wall table:2@center chair:4@near:table barrel:2@corner bed:1@corner
+place villager 12 16 name="Marta" dialogue="Room's two coins. Soup's free if you listen to my husband's stories."
+place villager 15 12 name="Weary traveller" dialogue="Came over the hills. Wouldn't go near that cave if I were you."
+
+# ---- blacksmith (NE)
+building rect:30,14,37,20 walls=brick_wall floor=stone_floor door=s windows=2
+dress 31 15 36 19 anvil:1@center fireplace:1@wall barrel:1@corner crate:1@corner
+place pickaxe 33 16
+place axe 35 18
+place villager 33 21 name="Bram the smith" dialogue="I'll lend you a pick if you bring back what you find."
+
+# ---- locked house (SE), owner away
+building rect:30,28,36,34 walls=wood_wall floor=floor door=w locked windows=2
+dress 31 29 35 33 bed:1@wall table:1@center dresser:1@wall
+place note 28 31 text="Gone to Ashby to see my sister. Back by the new moon. Feed the hens. - Ilse"
+
+# ---- garden plot (SW)
+clear 9 28 19 36 feature
+rect 10 29 18 35 tilled_soil
+for r 0 2
+  rect 11 ${30 + r*2} 17 ${30 + r*2} crops
+end
+outline 9 28 19 36 fence
+terrain 14 28 gate
+place watering_can 16 35
+place seed 12 35
+place scarecrow 18 29
+
+# ---- lake shore (W): jetty, boat, fishing spot
+line 10 41 7 41 0 bridge
+place boat 3 37
+place fishing_rod 8 41
+place duck 2 45
+place duck 8 46
+
+# ---- pasture (N)
+clear 10 2 21 9 feature
+outline 10 2 21 9 fence
+terrain 21 6 gate
+scatter cow 0.06 in=rect:11,3,20,8 max=3
+scatter sheep 0.08 in=rect:11,3,20,8 max=4
+place trough 12 3
+place villager 22 7 name="Old Wen" dialogue="One of my ewes went into the Greywood. I'm too old to go after her."
+
+# ---- hidden clearing (NW corner), behind a thicket
+rect 0 0 10 11 tree
+scatter pine 0.4 in=rect:0,0,10,11
+blob 4 4 3 grass jitter=0.2
+clear 1 1 7 7 feature
+ring 4 4 2 boulder gaps=0
+place altar 4 4
+scatter flowers 0.5 in=rect:1,1,7,7 on=grass
+path 4,7 9,12 type=dirt width=1 wear clear
+
+# ---- wolf tracks to a den (E forest)
+place meat 40 25
+terrain 41 25 blood
+terrain 43 27 blood
+terrain 45 30 blood
+clear 42 35 48 42 feature
+ring 45 39 3 boulder gaps=2
+place bone 45 38
+place skull 46 39
+place wolf 44 37
+place wolf 47 40
+
+# ---- cave (NE): bats, a skeleton with the mausoleum key
+scatter bat 0.02 in=rect:37,0,49,12 max=3
+place skeleton 44 4
+place key 45 4 opens=mausoleum
+place note 43 5 text="The Hollins family vault. They buried more than bones with old Hollin."
+
+# ---- graveyard (SE) with a locked mausoleum and a chest
+outline 30 39 44 48 stone_wall
+terrain 30 44 gate
+for i 0 1
+  for j 0 2
+    place grave ${32 + i*3} ${41 + j*3}
+  end
+end
+place grave 35 47 fresh=yes text="Tomas Reed. Taken by the wolves."
+building rect:38,41,42,45 walls=stone_wall floor=stone_floor door=w locked windows=0
+place chest 40 43 locked=yes key=mausoleum contains=gem
+
+# ---- stranded trader (S road)
+place cart 26 41
+place horse 27 43
+place villager 23 42 name="Pell" dialogue="Lost a wheel in the ruts. If you see the smith, tell him I'll pay well."
+
+connect

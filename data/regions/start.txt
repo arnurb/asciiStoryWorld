@@ -1,0 +1,329 @@
+REGION v2
+name: Brackenford
+biome: hamlet
+description: A crossroads hamlet between a lake, the hills and the old forest. Roads lead away in every direction.
+spawn: 24 23
+base:
+.......................................00000000000
+......................................000000000000
+.....................................0000000000000
+.....................................0000000000000
+.....................................0000000000000
+.....................................0000000000000
+.....................................0000000000000
+.....................................0000000000000
+.....................................0000000000000
+......................................000000000000
+.....................................0000000000000
+.....................................00000.0......
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+..................................................
+...::.............................................
+.::~~::...........................................
+:~~~~~~:..........................................
+:~~~~~~~:.........................................
+:~~~~~~~~::.......................................
+:~~~~~~~~~~:......................................
+~~~~~88~~~~:......................................
+~~8~888~~~~:......................................
+~888888~~~~:......................................
+~~88888~~~~:......................................
+~~88888~~~~:......................................
+:~~888~~~~:.......................................
+.:~88~~~::........................................
+..:~~~~:..........................................
+...::~:...........................................
+.....:............................................
+cover:
+,   ,,,,,,,,,,,,,,,,,,,   ,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,   ,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,   ,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,  ,,,  ,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,  ,,   ,,,,,,,
+,,,, ,,,,,,,,,,,,,,,,,,  ,,,  ,,,,,,,
+,,,,  ,,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,
+,,,,,  ,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,,
+,,,,,,  __________,,,,,  ,,,,,,,,,,,,
+,,,,,,, __________,,,,,  ,,,,,,,,,,,,     , ,,,,,,
+,,,,,,,,__________ ,,,,  ,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,__________   ,,  ,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,__________,      ,,,,,________,,,,,,,,,,,,
+,,,,,,,,__________,      ,,,,,________,,,,,,,,,,,,
+,,,,    __________,,     ,,,,,________,,,,,,,, ,,,
+,,,     __________,       ,,,,________,,,,,,,,,,,,
+,,   ,,,__________,       ,,,,________,,,,,,,,,,,,
+,,, ,,,,__________,QQQQQQQQQQQ________,,,,,,,,,,,,
+,, ,,,,,,,,,,,,,,,,QQQQQQQQQQQ________,,,,,,,,,,,,
+, ,,,,,,,,,,,,,,,,,QQQQQQQQQQQ,,,,,,,,,,,,,,,,,,,,
+   ,,,,,,,,,,,,,,,,QQQQQQQQQQQ,,,,,,,,,,,,,,,,,,,,
+    ,,,            QQQQQQQQQQQ,,,,,,,,,,,  ,,,,
+                   QQQQQQQQQQQ
+         ,,,,,,,,,,QQQQQQQQQQQ
+,,,,,,,,,,,,,,,,,,,QQQQQQQQQQQ,,,,,,,,,     ,,,,,,
+,,,,,,,,,,,,,,,,,,,QQQQQQQQQQQ,,,,,,,,      ,,,,,,
+,,,,,,,,,,,,,,,,,,,,, ,  ,,,,,_______,     ,,,,,,,
+,,,,,,,,,,;;;;;;;;;,  ,  ,,,,,_______, ,,,,,,,,,,,
+,,,,,,,,,,;;;;;;;;;  ,,  ,,,,,_______,,,,,,,,,,,,,
+,,,,,,,,,,;;;;;;;;;  ,,  ,,,,,_______,,,,,,,,,,,,,
+,,,,,  ,,,;;;;;;;;;,     ,,,,,_______,,,,,,,,,,,,,
+,,,,,  ,,,;;;;;;;;;,  ,  ,,,,,_______,,,,,,,,,,,,,
+,,,  ,,,,,;;;;;;;;;,     ,,,,,_______,,,,,,,,,,,,,
+,       ,,;;;;;;;;;,,     ,,,,,,    ,,,,,,,,,,,,,,
+        ,,,,,,,,,,,,,,,,  ,,,,,,  ,,,,,,,,,,,,,,,,
+         ,,,,,,,,,,,,     ,,,,,,,,,,,,,,,,,,,,,,,,
+           ,,,,,,,,,,     ,,,,,,,,,,,,,,,,,,,,,,,,
+            ,,,,,,,,,,    ,,,,,,,,,,,,,,,,,,,,,,,,
+              ,,,,,,,,,   ,,,,,,,,, ,,,,,,,,,,,,,,
+               ,,,,,,,,,  ,,,,,,,,,   _____,,,,,,,
+            ,  ,,,,,,,,,   ,,,,,,,,,, _____,,,,,,,
+            ,  ,,,,,,,,,   ,,,,,,,,,,,_____,,,,,,,
+            ,    ,,,,,,,  ,,,,,,,,,,,,_____,,,,,,,
+           ,,    ,,,,,,,  ,,,,,,,,,,,,_____,,,,,,,
+,         ,,,    ,,,,,,,  ,,,,,,,,,,,,,,,  ,,,,,,,
+,,      ,,,,,,   ,,,,,,,  ,,,,,,,,,,,,,,,    ,,,,
+,,,    ,,,,,,,,  ,,,,,,,  ,,,,,,,,,,,,,,,      ,
+,,, , ,,,,,,,,,,,,,,,,,   ,,,,,,,,,,,,,,,     ,,
+cover_types:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                              ssssssss
+                              ssssssss
+                              ssssssss
+                              ssssssss
+                              ssssssss
+                              ssssssss
+                              ssssssss
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                      sssss
+                                      sssss
+                                      sssss
+                                      sssss
+                                      sssss
+
+
+
+
+features:
+TTTTTTTTTTT      ""T"TT    TT           XXXXXXXXXX
+T "  " "TTT      TTT"""   T"          XXXXXXXXXXXX
+T ""^^ "TTT|||||||||||"   T          XXXXX   XXXXX
+T"^""^" TTT          |T              XXX      XXXX
+T"^  "^ TTT          |                        XXXX
+T "^ "^ TTT          |               XXX XXXX  XXX
+T  ^^^  TTT          +               XXXXXXXXXXXXX
+T" " """TTT          |       T"T      XXXXXXXXXXXX
+TTTT  TTTTT          |       ""T        XXXXXXXXXX
+TTTTT  TTTT|||||||||||        "          XXXXXXX X
+TTTTTT  #4###4####"   T      T"
+TTTTTTT #        #"""""                   " T    "
+        #        # """T                T""""T   ""
+        #        # """                  """""   ""
+        #        #""""        ######## TTT"T"TTTTT
+        #        #""""        #      # T"TTT"   T
+        #        #""""T       #      # ""TTT  T "T
+        #        #"""T        #      4 T"TTT  TT T
+        #        #            #      # T TT TTT  T
+""T     ####+##4##            4      #  "TTTT TTTT
+"""T                          ###+#### TT " TTT
+"""""                                     TT"T TTT
+  """                                  TTTT" TTTT
+    ""T                                  TTT T
+
+                                         e
+     T         T"             TT "T     T  TT  T "
+    T"      "" """"              "        TeT"T"TT
+    """  |||||+|||||          ####4##    T""""T"""
+T  """"  |         |          #     #     TT"""TTT
+  "T"""TT| 7777777 |          #     4  TTTTT"e""T
+ T"""""" |         |          D     #    TT T"T "
+  T""""  | 7777777 |          #     #   TTTTTTTT""
+   T"""  |         |          #     #  TTTTT"TTT T
+T    TT  | 7777777 |          #######  TTTT""" T
+   T     |         |                   TTT
+         |||||||||||                  TTT"  ^^^
+           T                      TT   "TT ^
+ T  T   T                         """  "TT^     ^T
+             T         T      ###############   ^T
+              T               #   "    "TT^ #   ^T
+       ====   T       "       #   "T  #####^#  ^^T
+          T  TT    T"""       #   ""  D   # #^^  T
+T                   T""T      #  T""  #   #"# TT T
+                     """  T   +  """  #   #T#TTTTT
+      T              "T       # T""T  #####"#TT TT
+          "T        TT        #  TT    TTT"T#T""T"
+   T               T"T        #        TTTTT#TTTTT
+T       T     TT   ""         ###############T  TT
+ "           T      "                  T  TTTT TTT
+feature_types:
+ p p    p p      bb b                   rrrrrrrrrr
+p f  f fp           ffb    b          rrrrrrrrrrrr
+p ff   fpp            b              rrrrr   rrrrr
+pf ff f ppp                          rrr      rrrr
+ f   f  pp                                    rrrr
+p f  f                               rrr rrrr  rrr
+        p p          g               rrrrrrrrrrrrr
+ f f fff  p                   b       rrrrrrrrrrrr
+p pp    p                    bf         rrrrrrrrrr
+         p                    b          rrrrrrr r
+pp p    ppppppppppb           b
+ pppppp p        pbbbfb                   f      f
+        p        p bfb                  ffff    bf
+        p        p bbb                  ffffb   bf
+        p        pbffb        bbbbbbbb   pf b pp p
+        p        pbbfb        b      b  b p b
+        p        pffff        b      b bbp      b
+        p        pffb         b      b pbp p     p
+        p        p            b      b   p   p
+ff      pppp ppppp            b      b  b p   pp p
+bfb                           bbb bbbb    b pp
+bbffb                                     p b    p
+  fff                                      b    p
+    fb                                    p
+
+                                         b
+                b                b      p  pp    b
+     b      bf fbbf              b        pbpb b p
+    bfb       g               wwwwwww     bfffpfbb
+w  ffff                       w     w     ppbffpp
+  fwfffw                      w     w  p    bbfbp
+  fffffb                            w    p  pb  b
+   ffff                       w     w    p   p pbb
+    bfb                       w     w     ppf pp p
+w     w                       wwwwwww  pp pfff
+   w                                   pp
+                                        pf
+           w                           bpp
+ w  w   w                         bfb  bpp
+
+              w                   b    b
+                      b           b
+          w         bbf           bf
+w                    bf           ff       b  p  p
+                     bff      g  ffb          p
+      w              b           ff        b
+          bw                             pf   bb b
+   w                b                   ppp  p   p
+w       w          bf                        p
+ b           w      b                  p  p      p
+entities:
+S 26 22 type=sign text="North: High Pasture, the Bell Hills. East: Greywood. South: Ashby. West: Mere Lake."
+c 22 21 type=well
+c 21 26 type=market_stall
+N 21 25 type=merchant name="Oda" dialogue="Fresh bread, rope, lamp oil. Coin or trade."
+i 19 19 type=lamp_post
+i 29 19 type=lamp_post
+i 19 27 type=lamp_post
+i 29 27 type=lamp_post
+f 27 26 type=bench
+i 15 11 type=fireplace
+f 10 12 type=table
+f 10 16 type=table
+f 11 16 type=chair
+f 11 12 type=chair
+f 10 17 type=chair
+f 10 13 type=chair
+c 9 11 type=barrel
+c 16 11 type=barrel
+H 16 18 type=bed
+N 12 16 type=villager name="Marta" dialogue="Room's two coins. Soup's free if you listen to my husband's stories."
+N 15 12 type=villager name="Weary traveller" dialogue="Came over the hills. Wouldn't go near that cave if I were you."
+c 32 18 type=anvil
+i 31 19 type=fireplace
+c 31 15 type=barrel
+c 36 19 type=crate
+( 33 16 type=pickaxe
+( 35 18 type=axe
+N 33 21 type=villager name="Bram the smith" dialogue="I'll lend you a pick if you bring back what you find."
+H 34 33 type=bed
+f 34 30 type=table
+f 33 29 type=dresser
+? 28 31 type=note text="Gone to Ashby to see my sister. Back by the new moon. Feed the hens. - Ilse"
+( 16 35 type=watering_can
+o 12 35 type=seed
+c 18 29 type=scarecrow
+c 3 37 type=boat
+( 8 41 type=fishing_rod
+u 2 45 type=duck
+u 8 46 type=duck
+d 17 6 type=cow
+d 12 5 type=cow
+d 12 6 type=cow
+d 15 6 type=sheep
+d 19 6 type=sheep
+d 14 7 type=sheep
+d 18 7 type=sheep
+c 12 3 type=trough
+N 22 7 type=villager name="Old Wen" dialogue="One of my ewes went into the Greywood. I'm too old to go after her."
+A 4 4 type=altar
+% 40 25 type=meat
+o 45 38 type=bone
+c 46 39 type=skull
+w 44 37 type=wolf
+w 47 40 type=wolf
+c 44 4 type=skeleton
+- 45 4 type=key opens="mausoleum"
+? 43 5 type=note text="The Hollins family vault. They buried more than bones with old Hollin."
+G 32 41 type=grave
+G 32 44 type=grave
+G 32 47 type=grave
+G 35 41 type=grave
+G 35 44 type=grave
+G 35 47 type=grave fresh="yes" text="Tomas Reed. Taken by the wolves."
+C 40 43 type=chest locked="yes" key="mausoleum" contains="gem"
+c 26 41 type=cart
+d 27 43 type=horse
+N 23 42 type=villager name="Pell" dialogue="Lost a wheel in the ruts. If you see the smith, tell him I'll pay well."
+end
