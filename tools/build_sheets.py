@@ -29,7 +29,7 @@ gen.bmp layout (col, row) — referenced from src/world/terrain.def:
   row 9  scarecrow(0) trough(1) snake(2) stone altar(3) willow(4) palm(5)
          stained-glass window(6) mud(7)
   row 10 cow(0) sheep(1) pig(2) chicken(3) horse(4) bell(5) lectern(6) brazier(7)
-  row 11 monk(0) gate(1) gate_open(2)
+  row 11 monk(0) gate(1) gate_open(2) fishing_rod(3)
 """
 import os
 import random
@@ -487,6 +487,15 @@ def main():
         rect(gopen, x0, 3, x0 + 2, 15, dark); rect(gopen, x0 + 1, 4, x0 + 1, 14, wood)
     rect(gopen, 3, 4, 5, 14, dark); rect(gopen, 4, 5, 4, 13, wood)
     put(gopen, 2, 11)
+    rod = blank()                                                                                   # fishing rod
+    for i in range(12):                                                                             # bamboo pole, bottom-left to top-right
+        x, y = 2 + i, 14 - i
+        rect(rod, x, y, x, y, (150, 110, 50) if i % 4 == 3 else (206, 170, 96))
+        if i < 11: rect(rod, x + 1, y, x + 1, y, (120, 86, 40))                                    # shading, 2 px thick
+    rect(rod, 3, 11, 5, 13, (70, 70, 76)); rect(rod, 4, 12, 4, 12, (170, 170, 180))                 # reel
+    for y in range(3, 11): rect(rod, 14, y, 14, y, (220, 224, 230))                                 # line from the tip
+    rect(rod, 13, 11, 15, 12, (220, 40, 40)); rect(rod, 13, 13, 15, 13, (245, 245, 245))            # float
+    put(rod, 3, 11)
 
     save_keyed(gen, os.path.join(A, "gen.bmp"))
     gen.resize((gen.width * 4, gen.height * 4), Image.NEAREST).save(os.path.join(A, "src", "gen_preview.png"))

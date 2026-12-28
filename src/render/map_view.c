@@ -74,8 +74,7 @@ static void draw_layer_tile(Gfx *g, const Region *r, int t, int rx, int ry, int 
 }
 
 /* Draw the terrain stack of one tile. `layers` selects visible layers;
- * under_entity draws the ground for an entity: base and cover in full, but
- * no feature sprite (so the entity isn't drawn on top of a tree sprite). */
+ * under_entity (ASCII mode only): just the background, for an entity glyph. */
 static void draw_terrain_cell(Gfx *g, const Region *r, const MapView *v, int rx, int ry, int sx, int sy, int layers,
                               bool under_entity)
 {
@@ -116,7 +115,9 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
         }
     }
 
-    /* entity layer: drawn over the full ground (base + cover), hiding only a feature sprite */
+    /* entity layer: in tile mode drawn (outlined) on top of the full terrain
+     * stack, so bridges, crops, doors and trees stay visible under it; in
+     * ASCII mode the entity's glyph replaces the terrain glyph */
     if (layers & SHOW_ENTITIES) {
         for (int i = 0; i < r->n_entities; i++) {
             const Entity *e = &r->entities[i];
@@ -124,7 +125,7 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
             if (tx < 0 || ty < 0 || tx >= v->view_w || ty >= v->view_h) continue;
             const EntityDef *d = &ENTITY_DEFS[e->type];
             int sx = v->screen_x + tx * px, sy = v->screen_y + ty * px;
-            draw_terrain_cell(g, r, v, e->x, e->y, sx, sy, layers, true);
+            if (v->ascii) draw_terrain_cell(g, r, v, e->x, e->y, sx, sy, layers, true); /* one glyph per cell */
             if (v->ascii) draw_cell_ascii_outlined(g, d->glyph, gfx_sprite_color(g, d->spr), sx, sy, px);
             else gfx_sprite_outlined(g, entity_sprite_at(e->type, e->x, e->y), sx, sy, px, 255);
         }
@@ -140,7 +141,7 @@ void map_view_draw(Gfx *g, const Region *r, const MapView *v)
         int tx = pxs[k] - v->view_x, ty = pys[k] - v->view_y;
         if (tx < 0 || ty < 0 || tx >= v->view_w || ty >= v->view_h) continue;
         int sx = v->screen_x + tx * px, sy = v->screen_y + ty * px;
-        draw_terrain_cell(g, r, v, pxs[k], pys[k], sx, sy, layers, true);
+        if (v->ascii) draw_terrain_cell(g, r, v, pxs[k], pys[k], sx, sy, layers, true);
         if (v->ascii) draw_cell_ascii_outlined(g, pd->glyph, (SDL_Color){ 255, 255, 255, alpha[k] }, sx, sy, px);
         else gfx_sprite_outlined(g, pd->spr, sx, sy, px, alpha[k]);
     }

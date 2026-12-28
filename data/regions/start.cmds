@@ -40,6 +40,17 @@ clear 19 19 29 27 feature
 rect 19 19 29 27 cobblestone
 place sign 26 22 text="North: High Pasture, the Bell Hills. East: Greywood. South: Ashby. West: Mere Lake."
 
+# ---- hidden clearing (NW corner), behind a thicket
+# (placed before the inn and pasture so nothing later overwrites them)
+rect 0 0 8 11 tree
+scatter pine 0.4 in=rect:0,0,8,11
+blob 4 4 3 grass jitter=0.2
+clear 1 1 7 7 feature
+ring 4 4 2 boulder gaps=0
+place altar 4 4
+scatter flowers 0.5 in=rect:1,1,7,7 on=grass
+path 4,7 4,12 9,13 type=dirt width=1 wear clear
+
 # ---- the square: well, market stall, spawn
 place well 22 21
 place market_stall 21 26
@@ -96,16 +107,6 @@ scatter cow 0.06 in=rect:11,3,20,8 max=3
 scatter sheep 0.08 in=rect:11,3,20,8 max=4
 place trough 12 3
 place villager 22 7 name="Old Wen" dialogue="One of my ewes went into the Greywood. I'm too old to go after her."
-
-# ---- hidden clearing (NW corner), behind a thicket
-rect 0 0 10 11 tree
-scatter pine 0.4 in=rect:0,0,10,11
-blob 4 4 3 grass jitter=0.2
-clear 1 1 7 7 feature
-ring 4 4 2 boulder gaps=0
-place altar 4 4
-scatter flowers 0.5 in=rect:1,1,7,7 on=grass
-path 4,7 9,12 type=dirt width=1 wear clear
 
 # ---- wolf tracks to a den (E forest)
 place meat 40 25

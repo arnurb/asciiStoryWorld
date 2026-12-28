@@ -63,12 +63,12 @@ cover:
 ,,,,,,,,,,,,,,,,,,,,,,,  ,,,  ,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,  ,,   ,,,,,,,
 ,,,, ,,,,,,,,,,,,,,,,,,  ,,,  ,,,,,,,
-,,,,  ,,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,
-,,,,,  ,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,,
-,,,,,,  __________,,,,,  ,,,,,,,,,,,,
-,,,,,,, __________,,,,,  ,,,,,,,,,,,,     , ,,,,,,
-,,,,,,,,__________ ,,,,  ,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,__________   ,,  ,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,, ,,,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,
+,,,, ,,,,,,,,,,,,,,,,,,  ,,,,,,,,,,,,,
+,,,, ,,,__________,,,,,  ,,,,,,,,,,,,
+,,,, ,,,__________,,,,,  ,,,,,,,,,,,,     , ,,,,,,
+,,,,   ,__________ ,,,,  ,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,  __________   ,,  ,,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,__________,      ,,,,,________,,,,,,,,,,,,
 ,,,,,,,,__________,      ,,,,,________,,,,,,,,,,,,
 ,,,,    __________,,     ,,,,,________,,,,,,,, ,,,
@@ -157,18 +157,18 @@ cover_types:
 
 
 features:
-TTTTTTTTTTT      ""T"TT    TT           XXXXXXXXXX
-T "  " "TTT      TTT"""   T"          XXXXXXXXXXXX
-T ""^^ "TTT|||||||||||"   T          XXXXX   XXXXX
-T"^""^" TTT          |T              XXX      XXXX
-T"^  "^ TTT          |                        XXXX
-T "^ "^ TTT          |               XXX XXXX  XXX
-T  ^^^  TTT          +               XXXXXXXXXXXXX
-T" " """TTT          |       T"T      XXXXXXXXXXXX
-TTTT  TTTTT          |       ""T        XXXXXXXXXX
-TTTTT  TTTT|||||||||||        "          XXXXXXX X
-TTTTTT  #4###4####"   T      T"
-TTTTTTT #        #"""""                   " T    "
+TTTTTTTTT        ""T"TT    TT           XXXXXXXXXX
+T "  " "T        TTT"""   T"          XXXXXXXXXXXX
+T ""^^ "T ||||||||||||"   T          XXXXX   XXXXX
+T"^""^" T |          |T              XXX      XXXX
+T"^  "^ T |          |                        XXXX
+T "^ "^ T |          |               XXX XXXX  XXX
+T  ^^^  T"|          +               XXXXXXXXXXXXX
+T" " """TT|          |       T"T      XXXXXXXXXXXX
+TTTT TTTT |          |       ""T        XXXXXXXXXX
+TTTT TTTT ||||||||||||        "          XXXXXXX X
+TTTT TTT#4###4####"   T      T"
+TTTT TTT#        #"""""                   " T    "
         #        # """T                T""""T   ""
         #        # """                  """""   ""
         #        #""""        ######## TTT"T"TTTTT
@@ -208,18 +208,18 @@ T                   T""T      #  T""  #   #"# TT T
 T       T     TT   ""         ###############T  TT
  "           T      "                  T  TTTT TTT
 feature_types:
- p p    p p      bb b                   rrrrrrrrrr
-p f  f fp           ffb    b          rrrrrrrrrrrr
-p ff   fpp            b              rrrrr   rrrrr
-pf ff f ppp                          rrr      rrrr
- f   f  pp                                    rrrr
-p f  f                               rrr rrrr  rrr
-        p p          g               rrrrrrrrrrrrr
- f f fff  p                   b       rrrrrrrrrrrr
-p pp    p                    bf         rrrrrrrrrr
-         p                    b          rrrrrrr r
-pp p    ppppppppppb           b
- pppppp p        pbbbfb                   f      f
+ pppp p          bb b                   rrrrrrrrrr
+  f  f f            ffb    b          rrrrrrrrrrrr
+p ff   f              b              rrrrr   rrrrr
+pf ff f                              rrr      rrrr
+ f   f                                        rrrr
+  f  f                               rrr rrrr  rrr
+         b           g               rrrrrrrrrrrrr
+ f f fffp                     b       rrrrrrrrrrrr
+ ppp p p                     bf         rrrrrrrrrr
+ ppp  p p                     b          rrrrrrr r
+     p  ppppppppppb           b
+pp    p p        pbbbfb                   f      f
         p        p bfb                  ffff    bf
         p        p bbb                  ffffb   bf
         p        pbffb        bbbbbbbb   pf b pp p
@@ -260,6 +260,7 @@ w       w          bf                        p
  b           w      b                  p  p      p
 entities:
 S 26 22 type=sign text="North: High Pasture, the Bell Hills. East: Greywood. South: Ashby. West: Mere Lake."
+A 4 4 type=altar
 c 22 21 type=well
 c 21 26 type=market_stall
 N 21 25 type=merchant name="Oda" dialogue="Fresh bread, rope, lamp oil. Coin or trade."
@@ -307,7 +308,6 @@ d 14 7 type=sheep
 d 18 7 type=sheep
 c 12 3 type=trough
 N 22 7 type=villager name="Old Wen" dialogue="One of my ewes went into the Greywood. I'm too old to go after her."
-A 4 4 type=altar
 % 40 25 type=meat
 o 45 38 type=bone
 c 46 39 type=skull
