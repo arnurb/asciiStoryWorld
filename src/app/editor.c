@@ -621,6 +621,7 @@ void editor_init(App *a)
     e->palette[e->n_palette++] = (PaletteEntry){ PAL_SELECT, 0 };
     for (int i = 0; i < TER_COUNT; i++) e->palette[e->n_palette++] = (PaletteEntry){ PAL_TERRAIN, i };
     for (int i = 0; i < ENT_COUNT; i++) e->palette[e->n_palette++] = (PaletteEntry){ PAL_ENTITY, i };
+    SDL_assert(e->n_palette <= PALETTE_MAX);
     layout_palette(false);
     tools_init(e);
     select_entry(e, PAL_TERRAIN, TER_TREE);
@@ -897,7 +898,13 @@ static void draw_palette(App *a)
     }
 }
 
-static void draw_info(App *a, int y)
+/* Info-panel text line: skipped if it would run into the status line. */
+static void info_text(Gfx *g, int x, int y, const char *text, SDL_Color c)
+{
+    if (y + FONT_H <= GFX_H - 50) gfx_text(g, x, y, text, c);
+}
+
+static int draw_info(App *a, int y) /* returns the bottom of what it drew */
 {
     Editor *e = &a->editor;
     Gfx *g = &a->gfx;
@@ -907,9 +914,14 @@ static void draw_info(App *a, int y)
     int show = e->hover_palette >= 0 ? e->hover_palette : e->selected;
     const PaletteEntry *sp = &e->palette[show];
     palette_label(e, sp, buf, sizeof buf);
-    gfx_text(g, x, y, e->hover_palette >= 0 ? "Hover:" : "Brush:", COL_DIM);
+    if (e->hover_x >= 0) { /* over the map: one brush line, room for the tile readout */
+        size_t n = strlen(buf);
+        snprintf(buf + n, sizeof buf - n, "  %dx%d", e->brush_radius * 2 + 1, e->brush_radius * 2 + 1);
+    }
+    info_text(g, x, y, e->hover_palette >= 0 ? "Hover:" : "Brush:", COL_DIM);
     gfx_text(g, x + 70, y, buf, COL_ACCENT);
     y += FONT_H;
+    if (e->hover_x >= 0) { y += 8; goto brush_done; }
     y += gfx_text_wrap(g, x + 70, y, w - 70, palette_desc(sp), COL_TEXT);
     if (sp->kind == PAL_TERRAIN && !terrain_is_base(sp->id)) {
         char on[160], line[200];
@@ -920,6 +932,7 @@ static void draw_info(App *a, int y)
     snprintf(buf, sizeof buf, "Brush size: %dx%d   ([ and ] to change)", e->brush_radius * 2 + 1, e->brush_radius * 2 + 1);
     gfx_text(g, x, y + 2, buf, COL_TEXT);
     y += FONT_H + 8;
+brush_done:
 
     if (e->has_sel) {
         int x0, y0, x1, y1;
@@ -955,33 +968,40 @@ static void draw_info(App *a, int y)
         int b = r->base[hy][hx], c = r->cover[hy][hx], f = r->feature[hy][hx];
         snprintf(buf, sizeof buf, "(%d,%d) %s  base: %s", hx, hy, region_walkable(r, hx, hy) ? "walkable" : "blocked",
                  TERRAIN_DEFS[b].name);
-        gfx_text(g, x, y, buf, COL_TEXT);
+        info_text(g, x, y, buf, COL_TEXT);
         y += FONT_H;
         snprintf(buf, sizeof buf, "cover: %s   feature: %s", terrain_is_cover(c) ? TERRAIN_DEFS[c].name : "-",
                  terrain_is_feature(f) ? TERRAIN_DEFS[f].name : "-");
-        gfx_text(g, x, y, buf, COL_TEXT);
+        info_text(g, x, y, buf, COL_TEXT);
         y += FONT_H;
-        if (hx == r->spawn_x && hy == r->spawn_y) { gfx_text(g, x, y, "Player spawn point", COL_ACCENT); y += FONT_H; }
+        if (hx == r->spawn_x && hy == r->spawn_y) { info_text(g, x, y, "Player spawn point", COL_ACCENT); y += FONT_H; }
         int ent = region_entity_at(r, hx, hy);
         if (ent >= 0) {
             const Entity *en = &r->entities[ent];
             snprintf(buf, sizeof buf, "entity: '%c' %s", ENTITY_DEFS[en->type].glyph, ENTITY_DEFS[en->type].id);
-            gfx_text(g, x, y, buf, COL_ACCENT);
+            info_text(g, x, y, buf, COL_ACCENT);
             y += FONT_H;
-            if (en->props[0]) gfx_text_wrap(g, x + 20, y, w - 20, en->props, COL_DIM);
+            if (en->props[0]) { /* one line, trimmed to the panel width */
+                char pl[256];
+                size_t max = (size_t)(w - 20) / FONT_W;
+                snprintf(pl, sizeof pl, "%s", en->props);
+                if (strlen(pl) > max && max > 3) strcpy(pl + max - 3, "...");
+                info_text(g, x + 20, y, pl, COL_DIM);
+            }
         }
     } else {
         snprintf(buf, sizeof buf, "Region: %s  [%s]", r->name, r->biome);
-        gfx_text(g, x, y, buf, COL_TEXT);
+        info_text(g, x, y, buf, COL_TEXT);
         y += FONT_H;
         snprintf(buf, sizeof buf, "Entities: %d/%d   Spawn: (%d,%d)", r->n_entities, REGION_MAX_ENTITIES, r->spawn_x, r->spawn_y);
-        gfx_text(g, x, y, buf, COL_DIM);
+        info_text(g, x, y, buf, COL_DIM);
         y += FONT_H;
-        if (!region_passable(r, r->spawn_x, r->spawn_y)) gfx_text(g, x, y, "Warning: spawn is on a blocked tile!", COL_WARN);
+        if (!region_passable(r, r->spawn_x, r->spawn_y)) { info_text(g, x, y, "Warning: spawn is on a blocked tile!", COL_WARN); y += FONT_H; }
     }
+    return y + FONT_H; /* entity props may wrap onto one more line */
 }
 
-static void draw_help(App *a)
+static void draw_help(App *a, int above) /* skipped when the info above would run into it */
 {
     static const char *lines[] = {
         "Drag paint  Shift+click fill  R-click pick",
@@ -989,6 +1009,7 @@ static void draw_help(App *a)
         ": command  Ctrl+Z undo  Ctrl+S save  P play",
     };
     int y = GFX_H - 50 - (int)ARRAY_LEN(lines) * FONT_H;
+    if (above > y) return;
     for (size_t i = 0; i < ARRAY_LEN(lines); i++, y += FONT_H) gfx_text(&a->gfx, PX0, y, lines[i], COL_DIM);
 }
 
@@ -1030,8 +1051,11 @@ void editor_draw(App *a)
     } else if (e->tools_open) {
         tools_draw_panel(a, palette_bottom_for(e) + 6);
     } else {
-        draw_info(a, palette_bottom() + 6);
-        draw_help(a);
+        SDL_Rect clip = { PANEL_X, 0, PANEL_W, GFX_H - 50 }; /* keep the info clear of the status line */
+        SDL_RenderSetClipRect(g->renderer, &clip);
+        int bottom = draw_info(a, palette_bottom() + 6);
+        SDL_RenderSetClipRect(g->renderer, NULL);
+        draw_help(a, bottom);
     }
 
     /* status / console line */

@@ -37,7 +37,8 @@ typedef struct {
 } NoiseUI;
 
 typedef struct {
-    PaletteEntry palette[128];
+#define PALETTE_MAX (2 + TER_COUNT + ENT_COUNT) /* eraser, select, every terrain, every entity */
+    PaletteEntry palette[PALETTE_MAX];
     int n_palette;
     int selected;          /* palette index */
     int hover_palette;     /* -1 when none */
