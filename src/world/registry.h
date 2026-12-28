@@ -1,7 +1,7 @@
 /*
  * registry.h — the shared, authoritative meaning of every ASCII symbol.
  *
- * Generated from terrain.def / entities.def via X-macros. Everything that
+ * Built from the CSV files in data/registry (turned into X-macro headers in build/gen). Everything that
  * needs to know what a glyph means (engine, renderer, save files, editor,
  * narrative director, LLM prompts) goes through these functions.
  */
@@ -16,47 +16,26 @@ enum { T_WALK = 1u << 0, T_OPAQUE = 1u << 1, T_WATER = 1u << 2, T_DOOR = 1u << 3
        T_SPAN = 1u << 4, T_HAZARD = 1u << 5, T_SCATTER = 1u << 6, T_DENSE = 1u << 7 };
 
 /* A sprite reference: sheet 0 = 1-bit pack, 1 = Kenney RPG, 2 = Kenney caves,
- * 3 = generated (see terrain.def). sheet < 0 = no sprite. */
+ * 3 = generated (tools/build_sheets.py). sheet < 0 = no sprite. */
 typedef struct { signed char sheet; short col, row; } Spr;
 #define SPR(s, c, r) { (s), (c), (r) }
 #define SHEET_COUNT 4
 
 typedef enum { LAYER_BASE, LAYER_COVER, LAYER_FEATURE, LAYER_TERRAIN_COUNT } TerrainLayer;
 
-/* All base types come first, then all cover types, then all feature types. */
+/* One TER_<ID> per row of data/registry/terrain.csv (generated into
+ * build/gen/terrain.def): all bases first, then covers, then features. */
 typedef enum {
-#define BASE(id, ...) TER_##id,
-#define COVER(id, ...)
-#define FEATURE(id, ...)
+#define TERRAIN(layer, id, ...) TER_##id,
 #include "terrain.def"
-#undef BASE
-#undef COVER
-#undef FEATURE
-    TER_BASE_END,
-    TER__COVER_START = TER_BASE_END - 1, /* so the first cover == TER_BASE_END */
-#define BASE(id, ...)
-#define COVER(id, ...) TER_##id,
-#define FEATURE(id, ...)
-#include "terrain.def"
-#undef BASE
-#undef COVER
-#undef FEATURE
-    TER_COVER_END,
-    TER__FEATURE_START = TER_COVER_END - 1,
-#define BASE(id, ...)
-#define COVER(id, ...)
-#define FEATURE(id, ...) TER_##id,
-#include "terrain.def"
-#undef BASE
-#undef COVER
-#undef FEATURE
+#undef TERRAIN
     TER_COUNT
 } TerrainId;
+#include "terrain_layers.h" /* TER_BASE_END (first cover), TER_COVER_END (first feature) */
 
 #define TER_BASE_COUNT ((int)TER_BASE_END)
 /* Value stored in a cover/feature slot when the tile has nothing there. */
 #define TERRAIN_NONE 255
-#define FEATURE_NONE TERRAIN_NONE /* legacy alias */
 
 typedef struct { unsigned char r, g, b, a; } Rgba;
 
@@ -106,13 +85,13 @@ typedef struct {
 
 extern const EntityDef ENTITY_DEFS[ENT_COUNT];
 
-/* Visual variants of a terrain type (variants.def), not including its main
+/* Visual variants of a terrain type (variants.csv), not including its main
  * sprite. Returns the count and sets *out to the array (may be 0). */
 int terrain_variants(int t, const Spr **out);
 /* Sprite to draw for terrain t at (x,y): main sprite or a variant, chosen by
  * a hash of the position. */
 Spr terrain_sprite_at(int t, int x, int y);
-/* Sprite for an entity type at (x,y): main sprite or a variant (variants.def). */
+/* Sprite for an entity type at (x,y): main sprite or a variant (variants.csv). */
 Spr entity_sprite_at(int e, int x, int y);
 /* Deterministic per-tile hash (used for variants and colour jitter). */
 unsigned tile_hash(int x, int y, unsigned salt);

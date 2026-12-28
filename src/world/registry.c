@@ -6,34 +6,10 @@
 #include "ecology.h"
 
 #define ON(b) (1u << TER_##b)
-#define ON_LAND_BASE (ON(DIRT) | ON(SAND) | ON(STONE) | ON(ICE) | ON(MUD))
-#define ON_GROUND (ON(DIRT) | ON(SAND) | ON(STONE) | ON(MUD) | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS))
-#define ON_LAND_SURFACE (ON_LAND_BASE | ON(GRASS) | ON(SNOW) | ON(GRAVEL) | ON(MOSS) | ON(SOIL) | ON(FLOOR) | \
-                         ON(COBBLE) | ON(TILEFLR) | ON(CARPET) | ON(BRICKFLR) | ON(TILES) | ON(SANDFLR) | \
-                         ON(STRAW) | ON(ASH))
-
 const TerrainDef TERRAIN_DEFS[TER_COUNT] = {
-#define BASE(id, g, sub, s, n, spr, R, G, B, f, d) { g, sub, s, n, LAYER_BASE, spr, { R, G, B, 255 }, 0, f, d },
-#define COVER(id, ...)
-#define FEATURE(id, ...)
+#define TERRAIN(layer, id, g, sub, s, n, spr, R, G, B, A, on, f, d) { g, sub, s, n, layer, spr, { R, G, B, A }, on, f, d },
 #include "terrain.def"
-#undef BASE
-#undef COVER
-#undef FEATURE
-#define BASE(id, ...)
-#define COVER(id, g, sub, s, n, spr, R, G, B, A, on, f, d) { g, sub, s, n, LAYER_COVER, spr, { R, G, B, A }, on, f, d },
-#define FEATURE(id, ...)
-#include "terrain.def"
-#undef BASE
-#undef COVER
-#undef FEATURE
-#define BASE(id, ...)
-#define COVER(id, ...)
-#define FEATURE(id, g, sub, s, n, spr, R, G, B, A, on, f, d) { g, sub, s, n, LAYER_FEATURE, spr, { R, G, B, A }, on, f, d },
-#include "terrain.def"
-#undef BASE
-#undef COVER
-#undef FEATURE
+#undef TERRAIN
 };
 
 _Static_assert(TER_COUNT < TERRAIN_NONE, "too many terrain types for uint8 storage");

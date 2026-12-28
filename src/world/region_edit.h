@@ -35,7 +35,7 @@ const char *edit_result_str(EditResult r);
  * `terrain` may be a BASE, COVER or FEATURE type; the layer is chosen
  * automatically from the type (use the erase functions to clear layers).
  *
- * Constraints (allowed_on in terrain.def) are always enforced:
+ * Constraints (allowed_on in data/registry/terrain.csv) are always enforced:
  *  - a cover is never written onto a base that disallows it, and a feature
  *    never onto a surface that disallows it (those tiles are skipped; if every
  *    tile was refused the result is EDIT_ERR_CONSTRAINT);

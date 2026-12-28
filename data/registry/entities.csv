@@ -1,0 +1,76 @@
+id,glyph,name,class,sheet,col,row,blocks,description
+player,@,Player,player,0,25,0,yes,You.
+villager,N,Villager,npc,0,26,0,yes,An ordinary local going about their day.
+merchant,N,Merchant,npc,0,29,1,yes,A travelling trader with a heavy pack.
+elder,N,Elder,npc,0,24,2,yes,A stooped figure with knowing eyes.
+monk,N,Monk,npc,3,0,11,yes,"A robed, hooded monk."
+guard,N,Guard,npc,0,31,0,yes,An armoured sentry.
+wolf,w,Wolf,creature,0,31,7,yes,A lean grey wolf.
+slime,s,Slime,creature,0,19,9,yes,A quivering green ooze.
+rat,r,Giant rat,creature,0,31,8,yes,A rat the size of a dog.
+bat,b,Bat,creature,0,26,8,yes,A twitching cave bat.
+ghost,g,Ghost,creature,0,27,8,yes,"A pale, flickering apparition."
+deer,d,Deer,creature,0,28,7,yes,A skittish deer.
+cow,d,Cow,creature,3,0,10,yes,A placid spotted cow.
+sheep,d,Sheep,creature,3,1,10,yes,A woolly sheep.
+pig,d,Pig,creature,3,2,10,yes,"A pink, snuffling pig."
+chicken,d,Chicken,creature,3,3,10,no,A clucking hen.
+horse,d,Horse,creature,3,4,10,yes,A sturdy brown horse.
+duck,u,Duck,creature,0,25,7,yes,A plump duck that never strays far from water.
+snake,n,Snake,creature,3,2,9,yes,"A coiled snake, tasting the air."
+bear,B,Bear,creature,0,30,8,yes,A huge brown bear.
+chest,C,Chest,feature,1,38,9,yes,A wooden chest.
+sign,S,Sign,feature,1,19,0,yes,A weathered wooden sign.
+lever,L,Lever,feature,0,22,15,yes,A rusty iron lever.
+altar,A,Altar,feature,3,3,9,yes,A carved stone altar.
+campfire,F,Campfire,feature,1,14,8,yes,A crackling campfire.
+bed,H,Bed,feature,1,15,3,yes,A simple straw bed.
+grave,G,Gravestone,feature,1,52,9,yes,"An old gravestone, its name worn away."
+table,f,Table,feature,1,16,0,yes,A sturdy wooden table.
+chair,f,Chair,feature,1,20,3,no,A wooden chair.
+bench,f,Bench,feature,1,17,0,no,A long wooden bench.
+bookshelf,f,Bookshelf,feature,1,44,12,yes,Shelves crammed with old books.
+wardrobe,f,Wardrobe,feature,1,26,5,yes,A tall wooden wardrobe.
+dresser,f,Dresser,feature,1,23,5,yes,A chest of drawers.
+barrel,c,Barrel,feature,1,23,0,yes,An oak barrel.
+crate,c,Crate,feature,2,5,5,yes,A nailed-shut wooden crate.
+anvil,c,Anvil,feature,1,15,0,yes,A blacksmith's anvil.
+statue,c,Statue,feature,3,7,7,yes,A weathered stone statue on a pedestal.
+pillar,c,Pillar,feature,2,0,5,yes,A carved stone column.
+broken_pillar,c,Broken pillar,feature,2,3,5,yes,The stump of a fallen column.
+banner,c,Banner,feature,1,51,0,no,A banner on a pole.
+well,c,Well,feature,3,0,8,yes,A stone well with a little roof.
+cart,c,Cart,feature,3,1,8,yes,A wooden handcart with a load.
+hay_bale,c,Hay bale,feature,3,2,8,yes,A round bale of hay.
+tent,c,Tent,feature,3,3,8,yes,A canvas tent.
+boat,c,Rowboat,feature,3,4,8,yes,A small wooden rowboat.
+lamp_post,i,Lamp post,feature,3,5,8,yes,An iron street lamp.
+market_stall,c,Market stall,feature,1,10,0,yes,A stall under a striped awning.
+woodpile,c,Woodpile,feature,3,6,8,yes,Stacked firewood.
+sacks,c,Sacks,feature,3,7,8,yes,Sacks of grain.
+scarecrow,c,Scarecrow,feature,3,0,9,yes,A ragged scarecrow.
+trough,c,Trough,feature,3,1,9,yes,A water trough for animals.
+skull,c,Skull,feature,2,0,2,no,A bleached skull.
+skeleton,c,Skeleton,feature,2,3,2,no,The remains of someone who fell here.
+bell,c,Bell,feature,3,5,10,yes,A bronze bell in a wooden frame.
+lectern,f,Lectern,feature,3,6,10,yes,A reading stand with an open book.
+brazier,i,Brazier,feature,3,7,10,yes,An iron brazier of glowing coals.
+torch,i,Torch,feature,1,17,7,no,A burning torch on a post.
+candelabra,i,Candelabra,feature,1,19,8,yes,A branched candle stand.
+fireplace,i,Fireplace,feature,1,13,0,yes,A stone hearth with a fire.
+potion,!,Potion,item,0,33,13,no,A small flask of glowing liquid.
+note,?,Note,item,0,33,15,no,A scrap of paper with writing on it.
+coins,$,Coins,item,0,41,3,no,A handful of coins.
+gem,$,Gem,item,0,23,4,no,A cut gemstone that catches the light.
+apple,%,Apple,item,0,33,18,no,A crisp red apple.
+meat,%,Meat,item,0,33,16,no,A cut of raw meat.
+sword,),Sword,item,0,32,7,no,A plain iron sword.
+axe,(,Axe,item,0,41,7,no,A woodcutter's axe.
+pickaxe,(,Pickaxe,item,0,43,5,no,A miner's pickaxe.
+shovel,(,Shovel,item,0,42,5,no,A sturdy shovel.
+fishing_rod,(,Fishing rod,item,3,3,11,no,A bamboo fishing rod with line.
+watering_can,(,Watering can,item,0,46,3,no,A tin watering can.
+key,-,Key,item,0,32,11,no,A small brass key.
+seed,o,Seed,item,0,35,11,no,A plump seed.
+flower,o,Flower,item,0,44,13,no,A picked flower.
+bone,o,Bone,item,0,32,12,no,An old bone.

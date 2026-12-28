@@ -1,0 +1,4 @@
+group,members
+land_base,dirt sand stone ice mud
+land_surface,land_base grass snow gravel moss tilled_soil floor cobblestone stone_floor carpet brick_floor tile_floor sandstone_floor straw ash
+ground,dirt sand stone mud grass snow gravel moss

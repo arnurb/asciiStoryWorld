@@ -187,7 +187,7 @@ void noise_params_default(NoiseParams *np, TerrainLayer layer)
     static const NoiseBand base_def[] = { { TER_WATER, 2 }, { TER_SAND, 1 }, { TER_DIRT, 7 }, { TER_STONE, 2 } };
     static const NoiseBand cover_def[] = { { TERRAIN_NONE, 2 }, { TER_GRASS, 8 }, { TER_GRAVEL, 1 }, { TER_MOSS, 2 } };
     static const NoiseBand feat_def[] = {
-        { TERRAIN_NONE, 6 }, { TER_TALLGRASS, 2 }, { TER_FLOWERS, 1 }, { TER_BUSH, 1 }, { TER_TREE, 3 },
+        { TERRAIN_NONE, 6 }, { TER_TALL_GRASS, 2 }, { TER_FLOWERS, 1 }, { TER_BUSH, 1 }, { TER_TREE, 3 },
         { TER_PINE, 1 },     { TER_CACTUS, 1 },    { TER_STONES, 1 },  { TER_BOULDER, 1 },
     };
     const NoiseBand *def = layer == LAYER_BASE ? base_def : layer == LAYER_COVER ? cover_def : feat_def;

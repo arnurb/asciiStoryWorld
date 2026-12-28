@@ -12,7 +12,7 @@ Outputs (all 16x16 cells, no margins, magenta colour key, loaded by SDL_LoadBMP)
   assets/gen.bmp    tiles generated here from those textures (8 x 12)     sheet 3
 (sheet 0 is assets/tiles.bmp, the Kenney 1-Bit Pack, built by make_assets.py)
 
-gen.bmp layout (col, row) — referenced from src/world/terrain.def:
+gen.bmp layout (col, row) — referenced from data/registry/terrain.csv and entities.csv:
   row 0  grass   density 0..3 (cols 0-3, sparse -> full), second mask set (cols 4-7)
   row 1  snow    density 0..3, second set
   row 2  moss    density 0..3, second set

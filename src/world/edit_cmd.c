@@ -346,7 +346,7 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
             }
             if (!ns) return set_err(err, errcap, "usage: %s", usage), 0;
         }
-        int wall = opt_terrain(a, opt_from, "walls", TER_WOODWALL), floor = opt_terrain(a, opt_from, "floor", TER_FLOOR);
+        int wall = opt_terrain(a, opt_from, "walls", TER_WOOD_WALL), floor = opt_terrain(a, opt_from, "floor", TER_FLOOR);
         if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
         DoorSide d = gen_door_side_parse(opt(a, opt_from, "door"));
         if ((int)d < 0) return set_err(err, errcap, "door= must be auto, n, s, e, w or none"), 0;
@@ -360,7 +360,7 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
     if (strcmp(cmd, "partition") == 0) {
         if (!want(a, 5, "partition <x0> <y0> <x1> <y1> [walls=wood_wall] [doors=1] [seed=N]", err, errcap) ||
             !ints(a, 1, 4, v, err, errcap)) return 0;
-        int wall = opt_terrain(a, 5, "walls", TER_WOODWALL);
+        int wall = opt_terrain(a, 5, "walls", TER_WOOD_WALL);
         if (!need_terrain(wall, "walls", err, errcap)) return 0;
         return result(gen_partition(r, v[0], v[1], v[2], v[3], wall, opt_int(a, 5, "doors", 1), cmd_seed(a, 5, line)), cmd, err, errcap);
     }
@@ -415,7 +415,7 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
     if (strcmp(cmd, "ruin") == 0) {
         if (!want(a, 5, "ruin <x0> <y0> <x1> <y1> [walls=stone_wall] [floor=none] [decay=0.4] [seed=N]", err, errcap) ||
             !ints(a, 1, 4, v, err, errcap)) return 0;
-        int wall = opt_terrain(a, 5, "walls", TER_WALL), floor = opt_terrain(a, 5, "floor", -1);
+        int wall = opt_terrain(a, 5, "walls", TER_STONE_WALL), floor = opt_terrain(a, 5, "floor", -1);
         if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
         return result(gen_ruin(r, v[0], v[1], v[2], v[3], wall, floor, opt_float(a, 5, "decay", 0.4f), cmd_seed(a, 5, line)),
                       cmd, err, errcap);
@@ -423,7 +423,7 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
     if (strcmp(cmd, "maze") == 0) {
         if (!want(a, 5, "maze <x0> <y0> <x1> <y1> [cell=3] [walls=stone_wall] [floor=none] [braid=0.05] [entrance=auto|n|s|e|w] [seed=N]",
                   err, errcap) || !ints(a, 1, 4, v, err, errcap)) return 0;
-        int wall = opt_terrain(a, 5, "walls", TER_WALL), floor = opt_terrain(a, 5, "floor", -1);
+        int wall = opt_terrain(a, 5, "walls", TER_STONE_WALL), floor = opt_terrain(a, 5, "floor", -1);
         if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
         DoorSide e = gen_door_side_parse(opt(a, 5, "entrance"));
         if ((int)e < 0 || e == DOOR_NONE) return set_err(err, errcap, "entrance= must be auto, n, s, e or w"), 0;
@@ -433,7 +433,7 @@ static int gen_cmd_exec(Region *r, const Args *a, const char *line, char *err, s
     if (strcmp(cmd, "cave") == 0) {
         if (!want(a, 5, "cave <x0> <y0> <x1> <y1> [walls=rock_wall] [floor=stone] [fill=0.45] [steps=4] [seed=N]", err, errcap) ||
             !ints(a, 1, 4, v, err, errcap)) return 0;
-        int wall = opt_terrain(a, 5, "walls", TER_CAVEWALL), floor = opt_terrain(a, 5, "floor", TER_STONE);
+        int wall = opt_terrain(a, 5, "walls", TER_ROCK_WALL), floor = opt_terrain(a, 5, "floor", TER_STONE);
         if (!need_terrain(wall, "walls", err, errcap) || !need_terrain(floor, "floor", err, errcap)) return 0;
         return result(gen_cave(r, v[0], v[1], v[2], v[3], wall, floor, opt_float(a, 5, "fill", 0.45f), opt_int(a, 5, "steps", 4),
                                cmd_seed(a, 5, line)), cmd, err, errcap);

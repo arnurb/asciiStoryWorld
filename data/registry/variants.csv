@@ -1,0 +1,35 @@
+kind,id,sheet,col,row,note
+terrain,tree,1,15,9,teal-green leafy tree
+terrain,tree,1,13,9,(weights the light green)
+terrain,pine,1,16,9,light pine
+terrain,flowers,3,2,5,white flowers
+terrain,flowers,3,3,5,blue flowers
+terrain,flowers,3,4,5,yellow flowers
+terrain,bush,1,19,9,plain round bush
+terrain,bush,1,24,11,"berry bush, purple"
+terrain,boulder,1,55,21,
+terrain,boulder,1,56,21,
+terrain,boulder,1,55,22,mossy boulder
+terrain,mushrooms,2,2,3,
+terrain,mushrooms,2,1,4,
+terrain,stones,2,14,16,
+terrain,crops,1,42,23,
+terrain,crops,1,43,23,
+terrain,crops,3,7,3,wheat
+terrain,cliff,3,0,6,
+terrain,rock_wall,3,6,5,
+entity,table,1,23,4,
+entity,table,1,25,4,
+entity,chair,1,19,2,
+entity,chair,1,21,4,
+entity,bed,1,14,3,
+entity,bed,1,16,3,
+entity,barrel,1,24,0,
+entity,barrel,1,26,0,
+entity,bookshelf,1,45,12,
+entity,bookshelf,1,46,13,
+entity,dresser,1,24,5,
+entity,crate,2,6,5,
+entity,skull,2,2,2,
+entity,market_stall,1,11,0,green awning
+entity,crate,1,13,7,crate of produce

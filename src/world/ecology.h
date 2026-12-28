@@ -1,7 +1,7 @@
 /*
  * ecology.h — creature spawning from the environment, by trophic level.
  *
- * Rules live in spawns.def. `edit_populate` walks the trophic levels in
+ * Rules live in data/registry/spawns.csv. `edit_populate` walks the trophic levels in
  * order (grazers/foragers first, then their predators, ...): for each rule it
  * visits tiles in a seeded random order and spawns the creature where the
  * surrounding terrain and already-present creatures satisfy the rule.

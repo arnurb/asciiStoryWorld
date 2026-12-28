@@ -1,0 +1,63 @@
+layer,id,glyph,sub,name,sheet,col,row,r,g,b,opaque,allowed_on,flags,description
+base,dirt,.,d,Dirt,1,6,0,132,96,64,yes,,walk,Bare packed earth.
+base,sand,:,s,Sand,1,8,0,226,214,172,yes,,walk,"Loose, pale sand."
+base,stone,0,r,Stone,1,7,0,150,156,160,yes,,walk,Hard bare rock.
+base,water,~,w,Water,1,0,0,96,196,214,yes,,walk water,Shallow water you can wade through.
+base,deep_water,8,d,Deep water,3,0,3,40,100,168,yes,,water,"Dark, deep water. Too deep to wade."
+base,lava,{,l,Lava,1,0,18,214,84,32,yes,,hazard,"Molten rock, glowing and deadly."
+base,mud,m,m,Mud,3,7,9,70,56,44,yes,,walk,"Dark, wet mud."
+base,ice,},i,Ice,3,1,3,176,214,232,yes,,walk,A slick sheet of ice.
+cover,grass,",",g,Grass,3,0,0,96,176,70,no,dirt mud,walk scatter dense,"Meadow grass, thick in the middle, thin at the edges."
+cover,snow,],s,Snow,3,0,1,238,242,250,no,dirt sand stone ice,walk scatter dense,"Fresh snow, drifting deeper away from its edges."
+cover,moss,",",m,Moss,3,0,2,120,150,70,no,stone dirt mud,walk scatter dense,Soft green moss creeping over the ground.
+cover,gravel,',g,Gravel,3,2,3,160,156,150,no,dirt sand stone,walk scatter,Crunchy loose gravel.
+cover,tilled_soil,;,t,Tilled soil,3,3,3,110,76,50,yes,dirt,walk,Furrowed earth ready for planting.
+cover,floor,_,w,Wood floor,1,8,2,168,118,74,yes,land_base,walk,Worn wooden floorboards.
+cover,cobblestone,Q,c,Cobblestone,1,9,0,150,150,154,yes,land_base,walk,A paved cobblestone street.
+cover,stone_floor,_,s,Stone floor,1,6,2,170,170,176,yes,land_base,walk,"Fitted stone flagstones, as in a hall or dungeon."
+cover,brick_floor,_,b,Brick floor,3,0,7,190,96,72,yes,land_base,walk,A floor of fired red bricks.
+cover,tile_floor,_,t,Tiled floor,3,1,7,200,190,170,yes,land_base,walk,Chequered floor tiles.
+cover,sandstone_floor,_,d,Sandstone floor,3,2,7,226,206,160,yes,land_base,walk,Smooth slabs of pale sandstone.
+cover,straw,_,x,Straw,3,3,7,206,176,96,yes,land_base,walk,"Loose straw, as in a barn or stable."
+cover,ash,',a,Ash,3,4,7,70,64,62,yes,land_base,walk,Charred ground and ash where something burned.
+cover,carpet,_,c,Carpet,3,4,3,150,40,44,yes,land_base,walk,A rich red carpet with a gold border.
+feature,tall_grass,"""",g,Tall grass,3,0,5,0,0,0,no,grass dirt mud,walk scatter,Waist-high grass that sways in the wind.
+feature,flowers,"""",f,Flower bed,3,1,5,0,0,0,no,grass dirt mud moss,walk scatter,A bed of wildflowers growing up through the grass.
+feature,tree,T,t,Tree,1,13,9,0,0,0,no,grass dirt mud moss,walk opaque scatter,A broad leafy tree.
+feature,pine,T,p,Pine tree,1,18,9,0,0,0,no,grass dirt mud snow moss,walk opaque scatter,A tall evergreen pine.
+feature,bush,"""",b,Berry bush,1,24,10,0,0,0,no,grass dirt mud,walk scatter,A dense bush dotted with berries.
+feature,willow,T,w,Willow,3,4,9,0,0,0,no,mud dirt grass moss water,walk opaque scatter,"A drooping swamp willow, roots in the wet."
+feature,palm,T,a,Palm tree,3,5,9,0,0,0,no,sand grass dirt,walk opaque scatter,A tall palm with a crown of fronds.
+feature,dead_tree,T,d,Dead tree,1,27,9,0,0,0,no,ground,walk opaque scatter,"A leafless, withered tree."
+feature,cactus,"""",c,Cactus,1,22,9,0,0,0,no,sand,walk scatter,A spiny cactus.
+feature,mushrooms,"""",m,Mushrooms,2,1,3,0,0,0,no,dirt mud stone moss grass,walk scatter,A cluster of pale mushrooms.
+feature,boulder,^,b,Boulder,1,54,21,0,0,0,no,ground ice,walk scatter,A heavy boulder you can clamber over.
+feature,stones,^,s,Stones,2,13,16,0,0,0,no,ground,walk scatter,A scatter of fist-sized stones.
+feature,crops,7,c,Ripe crops,1,41,23,0,0,0,no,tilled_soil dirt,walk,Crops ready for harvest.
+feature,crop_sprouts,7,s,Sprouting crops,3,6,3,0,0,0,no,tilled_soil dirt,walk,Rows of young green shoots.
+feature,stone_wall,#,s,Stone wall,3,0,4,0,0,0,no,land_surface,opaque,A solid wall of fitted stone.
+feature,stone_wall_broken,1,s,Broken stone wall,3,1,4,0,0,0,no,land_surface,,"A collapsed stretch of stone wall, too high to step over."
+feature,stone_window,4,s,Stone window,3,2,4,0,0,0,no,land_surface,,A stone wall with a glazed window.
+feature,stained_window,4,g,Stained-glass window,3,6,9,0,0,0,no,land_surface,,A stone wall with a window of coloured glass.
+feature,wood_wall,#,w,Wood wall,3,3,4,0,0,0,no,land_surface,opaque,A wall of rough timber planks.
+feature,wood_wall_broken,1,w,Broken wood wall,3,4,4,0,0,0,no,land_surface,,"Splintered, half-fallen timber wall."
+feature,wood_window,4,w,Wood window,3,5,4,0,0,0,no,land_surface,,A timber wall with a small window.
+feature,rubble,^,r,Rubble,3,6,4,0,0,0,no,land_surface,walk,Fallen masonry you can pick your way over.
+feature,hedge,#,h,Hedge,3,1,6,0,0,0,no,ground,opaque,"A dense, clipped hedge you cannot push through."
+feature,brick_wall,#,b,Brick wall,3,2,6,0,0,0,no,land_surface,opaque,A wall of red brick.
+feature,brick_window,4,b,Brick window,3,3,6,0,0,0,no,land_surface,,A brick wall with a window.
+feature,plaster_wall,#,p,Plaster wall,3,4,6,0,0,0,no,land_surface,opaque,"A whitewashed, half-timbered wall."
+feature,plaster_window,4,p,Plaster window,3,5,6,0,0,0,no,land_surface,,A half-timbered wall with a window.
+feature,sandstone_wall,#,y,Sandstone wall,3,6,6,0,0,0,no,land_surface,opaque,A wall of dressed sandstone blocks.
+feature,sandstone_window,4,y,Sandstone window,3,7,6,0,0,0,no,land_surface,,A sandstone wall with a window.
+feature,embers,e,e,Embers,3,5,7,0,0,0,no,ash dirt stone,walk hazard,Glowing coals still smouldering.
+feature,blood,e,b,Blood,3,6,7,0,0,0,no,land_surface ash,walk,A dark stain of blood.
+feature,cliff,X,c,Cliff,3,7,5,0,0,0,no,ground ice,opaque,A sheer face of sandstone rock.
+feature,rock_wall,X,r,Rock wall,3,5,5,0,0,0,no,ground ice,opaque,"Solid grey rock, the wall of a cave."
+feature,door,+,d,Door,1,32,0,0,0,0,no,land_surface,opaque door,A closed wooden door. Opens when you walk into it.
+feature,door_open,/,d,Open door,1,37,1,0,0,0,no,land_surface,walk door,An open doorway.
+feature,door_locked,D,l,Locked door,1,34,0,0,0,0,no,land_surface,opaque door,A sturdy iron-banded door. It is locked.
+feature,fence,|,f,Fence,1,46,23,0,0,0,no,land_surface,,A low wooden fence.
+feature,gate,+,g,Gate,3,1,11,0,0,0,no,land_surface,door,A closed wooden gate in a fence. Opens when you walk into it.
+feature,gate_open,/,g,Open gate,3,2,11,0,0,0,no,land_surface,walk door,An open fence gate.
+feature,bridge,=,b,Bridge,3,5,3,0,0,0,no,water deep_water lava,walk span,Wooden planks spanning water or lava.

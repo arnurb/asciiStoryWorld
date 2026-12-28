@@ -71,15 +71,15 @@ static const ToolDef TOOLS[] = {
       { { "type", TP_TERRAIN, TER_BOULDER, 0, 0, 0, 0 }, { "gaps", TP_INT, 1, 0, 8, 1, 0 },
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Outline", "outline", G_POINT, "Click an area (a pool, a field...): its edge gets the material. With a selection, click to outline the selection.", 2,
-      { { "type", TP_TERRAIN, TER_WALL, 0, 0, 0, 0 }, { "where", TP_ENUM, 0, 0, 2, 1, "auto|inner|outer" } } },
+      { { "type", TP_TERRAIN, TER_STONE_WALL, 0, 0, 0, 0 }, { "where", TP_ENUM, 0, 0, 2, 1, "auto|inner|outer" } } },
     { "Building", "building", G_RECT, "Drag a box for a shape. 'union': each drag adds a part (Shift-drag = circle), right-click/Enter builds. Shared walls get doors unless nojoin; roads crossing get doorways.", 9,
-      { { "shape", TP_ENUM, 0, 0, 6, 1, "rect|L|T|U|cross|round|union" }, { "walls", TP_TERRAIN, TER_WOODWALL, 0, 0, 0, 0 },
+      { { "shape", TP_ENUM, 0, 0, 6, 1, "rect|L|T|U|cross|round|union" }, { "walls", TP_TERRAIN, TER_WOOD_WALL, 0, 0, 0, 0 },
         { "floor", TP_TERRAIN, TER_FLOOR, 0, 0, 0, "none" }, { "door", TP_ENUM, 0, 0, 5, 1, "auto|n|s|e|w|none" },
         { "locked", TP_BOOL, 0, 0, 1, 1, 0 }, { "windows", TP_INT, 2, 0, 12, 1, 0 },
         { "window", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" }, { "nojoin", TP_BOOL, 0, 0, 1, 1, 0 },
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Partition", "partition", G_LINE, "Drag an interior wall line inside a building; doors go where both sides are open.", 3,
-      { { "walls", TP_TERRAIN, TER_WOODWALL, 0, 0, 0, 0 }, { "doors", TP_INT, 1, 0, 3, 1, 0 },
+      { { "walls", TP_TERRAIN, TER_WOOD_WALL, 0, 0, 0, 0 }, { "doors", TP_INT, 1, 0, 3, 1, 0 },
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Dress", "dress", G_RECT, "Drag over a room: place up to 4 kinds of object, each with a count and a placement hint.", 13,
       { { "item1", TP_ANY, TV_ENT + ENT_BED, 0, 0, 0, "none" }, { "count1", TP_INT, 1, 0, 40, 1, 0 }, { "at1", TP_ENUM, 1, 0, 5, 1, "any|wall|center|corner|near|rows" },
@@ -90,14 +90,14 @@ static const ToolDef TOOLS[] = {
     { "Mirror", "mirror", G_RECT, "Drag an area: copy its first half onto the second (symmetry).", 1,
       { { "axis", TP_ENUM, 0, 0, 2, 1, "x|y|both" } } },
     { "Ruin", "ruin", G_RECT, "Drag a footprint: decayed walls, broken sections, rubble.", 4,
-      { { "walls", TP_TERRAIN, TER_WALL, 0, 0, 0, 0 }, { "floor", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" },
+      { { "walls", TP_TERRAIN, TER_STONE_WALL, 0, 0, 0, 0 }, { "floor", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" },
         { "decay", TP_FLOAT, 0.4f, 0, 1, 0.05f, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Maze", "maze", G_RECT, "Drag the area. One entrance, as far as possible from the centre goal.", 6,
       { { "cell", TP_INT, 3, 2, 6, 1, 0 }, { "walls", TP_TERRAIN, TER_HEDGE, 0, 0, 0, 0 },
         { "floor", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" }, { "braid", TP_FLOAT, 0.05f, 0, 0.5f, 0.05f, 0 },
         { "entrance", TP_ENUM, 0, 0, 4, 1, "auto|n|s|e|w" }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Cave", "cave", G_RECT, "Drag the area: cellular-automata caverns, one connected cave.", 5,
-      { { "walls", TP_TERRAIN, TER_CAVEWALL, 0, 0, 0, 0 }, { "floor", TP_TERRAIN, TER_STONE, 0, 0, 0, "none" },
+      { { "walls", TP_TERRAIN, TER_ROCK_WALL, 0, 0, 0, 0 }, { "floor", TP_TERRAIN, TER_STONE, 0, 0, 0, "none" },
         { "fill", TP_FLOAT, 0.45f, 0.3f, 0.6f, 0.01f, 0 }, { "steps", TP_INT, 4, 1, 8, 1, 0 },
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Connect", "connect", G_GLOBAL, "Make every walkable area reachable from the spawn (doors, gates, gaps, bridges). Apply.", 1,
@@ -114,7 +114,7 @@ void tools_init(Editor *e)
     for (int t = 0; t < N_TOOLS; t++)
         for (int i = 0; i < TOOLS[t].n; i++) e->tool_val[t][i] = TOOLS[t].p[i].def;
     /* bands tool: default bands deep water / water / sand / keep */
-    static const int bt[MAX_BANDS] = { TER_DEEP, TER_WATER, TER_SAND, TV_KEEP, TV_KEEP, TV_KEEP, TV_KEEP, TV_KEEP };
+    static const int bt[MAX_BANDS] = { TER_DEEP_WATER, TER_WATER, TER_SAND, TV_KEEP, TV_KEEP, TV_KEEP, TV_KEEP, TV_KEEP };
     static const float bth[MAX_BANDS] = { 0.2f, 0.32f, 0.4f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
     for (int i = 0; i < MAX_BANDS; i++) {
         e->tool_val[0][BAND_P0 + 2 * i] = (float)bt[i];

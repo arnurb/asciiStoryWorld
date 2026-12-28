@@ -19,7 +19,7 @@
  *   feature_noise <seed> <scale> <feature|none>:<w> ... [octaves=N]
  *                                             scatter cover / features (respect allowed_on)
  *   populate <seed> [density=F] [only=deer,wolf] [keep]
- *                                             spawn creatures by ecology (spawns.def)
+ *                                             spawn creatures by ecology (spawns.csv)
  *   place   <entity> <x> <y> [key=value ...]  place entity (replaces occupant)
  *   remove  <x> <y>                           remove entity at tile
  *   erase   <x> <y> <radius> [cover,feature,entity|all]   clear layers in a square (default all)

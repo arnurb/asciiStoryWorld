@@ -138,7 +138,7 @@ feature_noise 8 8 none:6 tall_grass:2 flowers:1 tree:3 cactus:1 stones:1 boulder
 
 ## Creatures (`populate`)
 
-Spawn rules live in `src/world/spawns.def` (also in `--dump-legend`). Each
+Spawn rules live in `data/registry/spawns.csv` (also in `--dump-legend`). Each
 rule gives a trophic level, a radius, requirements counted in the square
 around a candidate tile, the terrain the creature may stand on, a chance,
 a minimum spacing and a per-region maximum, e.g.

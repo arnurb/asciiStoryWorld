@@ -60,7 +60,7 @@ static void try_move(App *a, int dx, int dy)
     }
     if (w->feature[ny][nx] == TER_DOOR || w->feature[ny][nx] == TER_GATE) {
         bool gate = w->feature[ny][nx] == TER_GATE;
-        w->feature[ny][nx] = gate ? TER_GATEOPEN : TER_DOOROPEN;
+        w->feature[ny][nx] = gate ? TER_GATE_OPEN : TER_DOOR_OPEN;
         snprintf(p->message, sizeof p->message, gate ? "You open the gate." : "You open the door.");
         p->turn++;
         return;

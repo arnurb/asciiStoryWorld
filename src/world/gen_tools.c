@@ -187,7 +187,7 @@ static int meander(float ax, float ay, float bx, float by, int segs, float wobbl
     return segs + 1;
 }
 
-static bool is_liquid(int t) { return t == TER_WATER || t == TER_DEEP || t == TER_LAVA; }
+static bool is_liquid(int t) { return t == TER_WATER || t == TER_DEEP_WATER || t == TER_LAVA; }
 
 static bool is_wallish(int f);
 
@@ -404,13 +404,13 @@ EditResult gen_ring(Region *r, int cx, int cy, int radius, int type, int gaps, u
 static void put_barrier(Region *r, int x, int y, int type)
 {
     int c = r->cover[y][x];
-    bool road = c == TER_COBBLE || c == TER_GRAVEL || r->feature[y][x] == TER_BRIDGE;
+    bool road = c == TER_COBBLESTONE || c == TER_GRAVEL || r->feature[y][x] == TER_BRIDGE;
     if (road && terrain_layer(type) == LAYER_FEATURE) {
         switch (type) {
         case TER_FENCE: edit_put(r, x, y, TER_GATE); return;
-        case TER_WALL: case TER_WOODWALL: case TER_BRICKWALL: case TER_PLASTER: case TER_SANDWALL:
-            edit_put(r, x, y, TER_DOOROPEN); return;
-        case TER_HEDGE: case TER_CLIFF: case TER_CAVEWALL: case TER_BOULDER: return;
+        case TER_STONE_WALL: case TER_WOOD_WALL: case TER_BRICK_WALL: case TER_PLASTER_WALL: case TER_SANDSTONE_WALL:
+            edit_put(r, x, y, TER_DOOR_OPEN); return;
+        case TER_HEDGE: case TER_CLIFF: case TER_ROCK_WALL: case TER_BOULDER: return;
         default: break;
         }
     }
@@ -509,9 +509,9 @@ char gen_last_error[160];
 static bool is_wallish(int f)
 {
     switch (f) {
-    case TER_WALL: case TER_WOODWALL: case TER_WALLBRK: case TER_WOODBRK: case TER_WINDOW: case TER_WOODWIN: case TER_STAINED:
-    case TER_CLIFF: case TER_CAVEWALL: case TER_FENCE: case TER_HEDGE: case TER_BRICKWALL: case TER_BRICKWIN:
-    case TER_PLASTER: case TER_PLASTWIN: case TER_SANDWALL: case TER_SANDWIN:
+    case TER_STONE_WALL: case TER_WOOD_WALL: case TER_STONE_WALL_BROKEN: case TER_WOOD_WALL_BROKEN: case TER_STONE_WINDOW: case TER_WOOD_WINDOW: case TER_STAINED_WINDOW:
+    case TER_CLIFF: case TER_ROCK_WALL: case TER_FENCE: case TER_HEDGE: case TER_BRICK_WALL: case TER_BRICK_WINDOW:
+    case TER_PLASTER_WALL: case TER_PLASTER_WINDOW: case TER_SANDSTONE_WALL: case TER_SANDSTONE_WINDOW:
         return true;
     default:
         return false;
@@ -521,7 +521,7 @@ static bool is_wallish(int f)
 static bool is_pathlike(const Region *r, int x, int y)
 {
     int c = r->cover[y][x];
-    return c == TER_COBBLE || c == TER_GRAVEL || c == TER_TILEFLR || r->feature[y][x] == TER_BRIDGE ||
+    return c == TER_COBBLESTONE || c == TER_GRAVEL || c == TER_STONE_FLOOR || r->feature[y][x] == TER_BRIDGE ||
            (r->base[y][x] == TER_DIRT && c == TERRAIN_NONE && r->feature[y][x] == TERRAIN_NONE);
 }
 
@@ -555,11 +555,11 @@ static float door_score(const Region *r, int x, int y, int nx, int ny, int x0, i
 static int window_for(int wall)
 {
     switch (wall) {
-    case TER_WOODWALL: return TER_WOODWIN;
-    case TER_BRICKWALL: return TER_BRICKWIN;
-    case TER_PLASTER: return TER_PLASTWIN;
-    case TER_SANDWALL: return TER_SANDWIN;
-    case TER_WALL: return TER_WINDOW;
+    case TER_WOOD_WALL: return TER_WOOD_WINDOW;
+    case TER_BRICK_WALL: return TER_BRICK_WINDOW;
+    case TER_PLASTER_WALL: return TER_PLASTER_WINDOW;
+    case TER_SANDSTONE_WALL: return TER_SANDSTONE_WINDOW;
+    case TER_STONE_WALL: return TER_STONE_WINDOW;
     default: return -1; /* hedges, fences ... have no windows */
     }
 }
@@ -646,8 +646,8 @@ static bool near_door_any(const Region *r, int x, int y)
 
 static bool indoor_floor(int c)
 {
-    return c == TER_FLOOR || c == TER_TILEFLR || c == TER_CARPET || c == TER_BRICKFLR || c == TER_TILES ||
-           c == TER_SANDFLR || c == TER_STRAW;
+    return c == TER_FLOOR || c == TER_STONE_FLOOR || c == TER_CARPET || c == TER_BRICK_FLOOR || c == TER_TILE_FLOOR ||
+           c == TER_SANDSTONE_FLOOR || c == TER_STRAW;
 }
 
 /* Wall tile (x,y) facing outward (nx,ny) where a road arrives from outside and
@@ -722,7 +722,7 @@ EditResult gen_building_ex(Region *r, const GenShape *shapes, int n, int wall, i
             }
     if (dx >= 0) {
         r->feature[dy][dx] = TERRAIN_NONE;
-        edit_put(r, dx, dy, locked ? TER_DOORLOCK : TER_DOOR);
+        edit_put(r, dx, dy, locked ? TER_DOOR_LOCKED : TER_DOOR);
     }
     /* a road that crosses the footprint keeps going: open one doorway in the
      * middle of each place where it meets a wall (gatehouses you can pass through) */
@@ -737,7 +737,7 @@ EditResult gen_building_ex(Region *r, const GenShape *shapes, int n, int wall, i
                 while (road_crossing(in, per, pathy, x + tx * (hi + 1), y + ty * (hi + 1), nx, ny)) hi++;
                 if (lo != (lo + hi) / 2) continue;
                 r->feature[y][x] = TERRAIN_NONE;
-                edit_put(r, x, y, TER_DOOROPEN);
+                edit_put(r, x, y, TER_DOOR_OPEN);
             }
         }
     /* join: one door through each wall shared with a neighbouring indoor room */
@@ -786,7 +786,7 @@ EditResult gen_building_ex(Region *r, const GenShape *shapes, int n, int wall, i
             int pick = nc / 2;
             r->feature[cy[pick]][cx[pick]] = TERRAIN_NONE;
             edit_put(r, cx[pick], cy[pick], TER_DOOR);
-            if (cdx[pick] >= 0) { r->feature[cdy[pick]][cdx[pick]] = TERRAIN_NONE; edit_put(r, cdx[pick], cdy[pick], TER_DOOROPEN); }
+            if (cdx[pick] >= 0) { r->feature[cdy[pick]][cdx[pick]] = TERRAIN_NONE; edit_put(r, cdx[pick], cdy[pick], TER_DOOR_OPEN); }
         }
     }
     /* windows: straight wall runs facing outside, not next to the door or each other */
@@ -1077,9 +1077,9 @@ static int breach_cost(const Region *r, int x, int y)
     int f = r->feature[y][x], b = r->base[y][x];
     if (region_walkable(r, x, y)) return 3; /* only an object in the way: move it */
     if (f == TER_FENCE || f == TER_HEDGE) return 5;
-    if (is_wallish(f) && f != TER_CLIFF && f != TER_CAVEWALL) return 6;
-    if (f == TER_CLIFF || f == TER_CAVEWALL) return 12;
-    if (b == TER_DEEP) return 9;
+    if (is_wallish(f) && f != TER_CLIFF && f != TER_ROCK_WALL) return 6;
+    if (f == TER_CLIFF || f == TER_ROCK_WALL) return 12;
+    if (b == TER_DEEP_WATER) return 9;
     if (b == TER_LAVA) return 14;
     if (f != TERRAIN_NONE) return 4; /* other blocking features */
     return 20;
@@ -1096,13 +1096,13 @@ static void breach(Region *r, int x, int y)
     if (area_pass(r, x, y)) return;
     int f = r->feature[y][x], b = r->base[y][x];
     if (f == TER_FENCE) { r->feature[y][x] = TERRAIN_NONE; edit_put(r, x, y, TER_GATE); return; }
-    if (f == TER_HEDGE || f == TER_CLIFF || f == TER_CAVEWALL || f == TER_WALLBRK || f == TER_WOODBRK) {
+    if (f == TER_HEDGE || f == TER_CLIFF || f == TER_ROCK_WALL || f == TER_STONE_WALL_BROKEN || f == TER_WOOD_WALL_BROKEN) {
         r->feature[y][x] = TERRAIN_NONE;
-        if (f == TER_WALLBRK || f == TER_WOODBRK) edit_put(r, x, y, TER_RUBBLE);
+        if (f == TER_STONE_WALL_BROKEN || f == TER_WOOD_WALL_BROKEN) edit_put(r, x, y, TER_RUBBLE);
         return;
     }
     if (is_wallish(f)) { r->feature[y][x] = TERRAIN_NONE; edit_put(r, x, y, TER_DOOR); return; }
-    if (b == TER_DEEP || b == TER_LAVA) { r->feature[y][x] = TERRAIN_NONE; edit_put(r, x, y, TER_BRIDGE); return; }
+    if (b == TER_DEEP_WATER || b == TER_LAVA) { r->feature[y][x] = TERRAIN_NONE; edit_put(r, x, y, TER_BRIDGE); return; }
     r->feature[y][x] = TERRAIN_NONE;
 }
 
@@ -1227,7 +1227,7 @@ EditResult gen_ruin(Region *r, int x0, int y0, int x1, int y1, int wall, int flo
 {
     order_rect(&x0, &y0, &x1, &y1);
     uint32_t s = seed_init(seed);
-    int broken = wall == TER_WOODWALL ? TER_WOODBRK : TER_WALLBRK;
+    int broken = wall == TER_WOOD_WALL ? TER_WOOD_WALL_BROKEN : TER_STONE_WALL_BROKEN;
     if (floor >= 0)
         for (int y = y0; y <= y1; y++)
             for (int x = x0; x <= x1; x++)
