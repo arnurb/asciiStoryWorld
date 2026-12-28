@@ -159,16 +159,24 @@ PY
 printf 'clear 0 0 49 49 cover\nbuilding 2 2 30 20 shape=L walls=brick_wall\npartition 10 2 10 20 walls=brick_wall\npartition 2 10 30 10 walls=brick_wall\ndress 3 3 29 19 crate:20@wall barrel:15@any table:6@center bed:8@wall\nbuilding 2 24 30 46 shape=cross walls=stone_wall\nfence_line_dummy\nspawn 40 40\n' > "$TMP/g2.txt"
 sed -i '/fence_line_dummy/d' "$TMP/g2.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/g2.txt" --out "$TMP/g2.o" 2>"$TMP/g2e.txt"
-grep -q "0 failed" "$TMP/g2e.txt" && $BIN --region "$TMP/g2.o" --validate | grep -q " 0 unreachable entities" && ok "shaped building + partitions + heavy dressing: everything reachable" || bad "shapes/partition/dress connectivity"
-printf 'rect 0 0 49 49 dirt\nframe 10 10 30 30 stone_wall\nframe 34 34 45 45 hedge\nrect 0 20 49 21 deep_water\nspawn 2 2\nconnect\n' > "$TMP/g6.txt"
+$BIN --region "$TMP/g2.o" --validate | grep -q " 0 unreachable entities" && ok "shaped building + partitions + heavy dressing: everything reachable" || bad "shapes/partition/dress connectivity"
+printf 'rect 0 0 49 49 dirt\noutline 10 10 30 30 stone_wall\noutline 34 34 45 45 hedge\nrect 0 20 49 21 deep_water\nspawn 2 2\nconnect\n' > "$TMP/g6.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/g6.txt" --out "$TMP/g6.o" 2>/dev/null
 ! $BIN --region "$TMP/g6.o" --validate | grep -q "unreachable areas" && ok "connect opens walls/hedges and bridges water so every area is reachable" || bad "connect"
 printf 'rect 0 0 49 49 water\nbuilding 10 10 20 20 walls=stone_wall\n' > "$TMP/g7.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/g7.txt" --out "$TMP/g7.o" 2>"$TMP/g7e.txt"
 grep -q "could not stand" "$TMP/g7e.txt" && ok "building over water fails with an explanation" || bad "building constraint error"
-printf 'river 0 25 49 25 width=3 crossings=2\n' > "$TMP/g3.txt"
+printf 'path 0,25 49,25 type=deep_water width=3 wobble=3 bank=sand\nspawn 5 5\nconnect\n' > "$TMP/g3.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/g3.txt" --out "$TMP/g3.o" 2>/dev/null
-[ "$(sed -n '/^features:/,/^entities:/p' "$TMP/g3.o" | tr -cd '=' | wc -c)" -ge 4 ] && ok "river lays bridges at crossings" || bad "river crossings"
+[ "$(sed -n '/^features:/,/^entities:/p' "$TMP/g3.o" | tr -cd '=' | wc -c)" -ge 1 ] && ! $BIN --region "$TMP/g3.o" --validate | grep -q "unreachable areas" \
+  && ok "deep-water river via path; connect bridges it only where needed" || bad "river + connect bridge"
+printf 'blob 25 25 6 water jitter=0\nblob 25 25 3 deep_water jitter=0\noutline 25 25 stone_wall\n' > "$TMP/g8.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/g8.txt" --out "$TMP/g8.o" 2>/dev/null
+[ "$(sed -n '/^features:/,/^entities:/p' "$TMP/g8.o" | tr -cd '#' | wc -c)" -ge 30 ] && ok "outline on a pool rings the whole pool (shallow + deep) from outside" || bad "outline pool"
+printf 'for i 0 4\n  place lamp_post ${2 + i*10} 2\nend\nset n 3\nfor j 1 ${n}\n  terrain ${j} 10 tree\nend\n' > "$TMP/g9.txt"
+$BIN --region "$TMP/none.txt" --apply "$TMP/g9.txt" --out "$TMP/g9.o" 2>/dev/null
+[ "$(grep -c 'type=lamp_post' "$TMP/g9.o")" -eq 5 ] && $BIN --region "$TMP/g9.o" --print 2>/dev/null | sed -n '11p' | grep -q '^,TTT,' \
+  && ok "script loops, variables and expressions" || bad "script language"
 printf 'cave 0 0 49 49 seed=3\nspawn 25 25\nclear 25 25 25 25 feature\n' > "$TMP/g4.txt"
 $BIN --region "$TMP/none.txt" --apply "$TMP/g4.txt" --out "$TMP/g4.o" 2>/dev/null
 $BIN --region "$TMP/g4.o" --walkmap 2>/dev/null | tr -cd '.' | wc -c > "$TMP/g4w"

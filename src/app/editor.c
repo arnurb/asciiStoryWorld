@@ -362,6 +362,9 @@ static void sel_apply(App *a, bool erase)
         if (e->erase_mask & ERASE_ENTITY) strcat(m, "entity,");
         if (*m) m[strlen(m) - 1] = '\0';
         snprintf(cmd, sizeof cmd, "clear %d %d %d %d %s", x0, y0, x1, y1, m);
+    } else if (e->palette[e->selected].kind == PAL_ENTITY && e->palette[e->selected].id != ENT_PLAYER) {
+        /* an entity brush fills the selection (e.g. a 1-tile-wide line of lamps, a row of statues) */
+        snprintf(cmd, sizeof cmd, "scatter %s 1 in=rect:%d,%d,%d,%d", ENTITY_DEFS[e->palette[e->selected].id].id, x0, y0, x1, y1);
     } else {
         const PaletteEntry *p = &e->palette[e->last_brush];
         if (p->kind != PAL_TERRAIN) { app_set_status(a, true, "Pick a terrain brush first (it becomes 'to')."); return; }

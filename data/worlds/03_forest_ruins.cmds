@@ -1,0 +1,42 @@
+# Ashwood Hollow — dense old forest with a ruined temple in a clearing,
+# a ring of standing stones, a stream, and a hunters' camp.
+meta name Ashwood Hollow
+meta biome forest
+meta description Deep woods hide a ruined temple and a ring of standing stones. A hunters' camp smokes by the stream.
+field forest 8 seed=41
+scatter pine 0.7 field=forest>0.35
+scatter tree 0.5 field=forest>0.3
+scatter bush 0.08
+scatter mushrooms 0.04 on=grass
+path 0,38 14,34 26,36 49,30 type=water width=2 wobble=2 bank=gravel clear
+# clearing with the ruined temple
+blob 26 16 10 grass jitter=0.3
+clear 16 6 36 26 feature
+scatter moss 0.4 in=rect:16,6,36,26 on=dirt
+ruin 19 9 33 22 walls=stone_wall floor=stone_floor decay=0.5
+ruin 23 12 29 19 walls=stone_wall floor=stone_floor decay=0.35
+place altar 26 15 name="Mossy altar" text="Carvings of a stag with burning antlers." hook=mystery
+place broken_pillar 21 11
+place pillar 31 11
+place broken_pillar 21 20
+place pillar 31 20
+place statue 26 22 name="Faceless statue"
+# standing stones
+blob 9 10 4 grass jitter=0.2
+clear 4 5 14 15 feature
+ring 9 10 4 boulder gaps=0
+place altar 9 10 name="Flat stone" text="Warm to the touch, even at night."
+# hunters' camp by the stream
+blob 38 40 5 grass jitter=0.3
+clear 33 36 43 45 feature
+place tent 36 39
+place tent 40 39
+place campfire 38 42
+place woodpile 35 42
+place barrel 41 43
+place villager 38 41 name="Hunter Rook" dialogue="Something big walks these woods at night.|Bring me three wolf pelts." wants=meat hook=threat
+path 0,38 14,34 26,36 type=none width=2 clear wobble=1
+path 26,26 26,36 type=dirt width=1 clear wear
+populate 9
+spawn 1 37
+connect

@@ -50,16 +50,13 @@ EditResult gen_scatter(Region *r, int type, bool is_entity, float prob, const Ge
                        uint32_t seed, int *placed);
 
 /* ---- linear features --------------------------------------------------- */
-/* Meandering river. kind: water / deep_water / lava (base). bank: base or
- * cover type for the banks, or -1. crossings: bridges laid across the river
- * at evenly spaced points, each spanning until land. */
-EditResult gen_river(Region *r, int x0, int y0, int x1, int y1, int width, int wobble, int kind, int bank,
-                     int bank_width, int crossings, uint32_t seed);
-
-/* Polyline path through n points (xy pairs). type may be -1 (only clear/wear).
- * clear: remove features along the path; wear: remove cover along it. */
+/* Path through n points (xy pairs): meanders by `wobble` tiles, round brush
+ * for width >= 2. type may be -1 (only clear/wear) or any terrain — use
+ * water/deep_water/lava for rivers (liquids wash features away). clear:
+ * remove features along it; wear: remove cover; bank: terrain for the edges
+ * (bank_width tiles), or -1. No bridges are added (use connect). */
 EditResult gen_path(Region *r, const int *pts, int n, int type, int width, int wobble, bool clear, bool wear,
-                    uint32_t seed);
+                    int bank, int bank_width, uint32_t seed);
 
 /* Trails from (fx,fy) to the middle of each listed edge ("nsew"). */
 EditResult gen_exits(Region *r, const char *sides, int fx, int fy, int type, int width, int wobble, uint32_t seed);
@@ -71,9 +68,11 @@ EditResult gen_blob(Region *r, int cx, int cy, int radius, int type, float jitte
 EditResult gen_ring(Region *r, int cx, int cy, int radius, int type, int gaps, uint32_t seed);
 /* Rectangle outline. */
 EditResult gen_frame(Region *r, int x0, int y0, int x1, int y1, int type);
-/* Outline of the contiguous area that matches (x,y) on every layer: inner
- * edge (default) or the ring just outside it (outer). */
-EditResult gen_frame_region(Region *r, int x, int y, int type, bool outer);
+/* Outline of the contiguous area at (x,y) (all layers match; any liquid counts
+ * as one area, so a pool with a deep centre is one pool). mode 0 = inner edge,
+ * 1 = ring just outside, 2 = auto (inner, or outside if the material can't
+ * stand on the edge, e.g. a wall around water). */
+EditResult gen_outline(Region *r, int x, int y, int type, int mode);
 
 /* ---- structures --------------------------------------------------------- */
 typedef enum { DOOR_AUTO = 0, DOOR_N, DOOR_S, DOOR_E, DOOR_W, DOOR_NONE } DoorSide;
@@ -105,12 +104,8 @@ typedef struct { int type; int count; DressWhere where; int near_type; } DressIt
 DressWhere gen_dress_where_parse(const char *s); /* -1 on error */
 EditResult gen_dress(Region *r, int x0, int y0, int x1, int y1, const DressItem *items, int n, uint32_t seed, int *placed);
 
-/* Pattern placement: dir 'h' rows, 'v' columns, 'g' grid points, every N tiles from offset. */
-EditResult gen_rows(Region *r, int x0, int y0, int x1, int y1, int type, bool is_entity, char dir, int every, int offset);
 /* Mirror the first half of the area onto the second: axis 'x' (left->right), 'y' (top->bottom), 'b' both. */
 EditResult gen_mirror(Region *r, int x0, int y0, int x1, int y1, char axis);
-/* Rim of a field level: tiles with value >= th next to lower ones (inner) or the low tiles next to it (outer). */
-EditResult gen_edge(Region *r, int field, float th, int type, bool outer, const GenFilter *flt);
 /* Make every walkable area of >= min_area tiles reachable from the spawn by the
  * cheapest breaches (wall->door, fence->gate, hedge/cliff->gap, deep water->bridge),
  * and clear blocking objects in front of doors. Returns the number of changes. */

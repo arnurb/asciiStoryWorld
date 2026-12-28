@@ -79,7 +79,7 @@ FEATURE(DEADTREE,  'Y',  "dead_tree",    "Dead tree",      SPR(1, 27, 9),  0, 0,
 FEATURE(CACTUS,    'V',  "cactus",       "Cactus",         SPR(1, 22, 9),  0, 0, 0, 0, ON(SAND),                                         T_WALK | T_SCATTER,            "A spiny cactus.")
 FEATURE(MUSHROOMS, '9',  "mushrooms",    "Mushrooms",      SPR(2, 1, 3),   0, 0, 0, 0, ON(DIRT) | ON(STONE) | ON(MOSS) | ON(GRASS),      T_WALK | T_SCATTER,            "A cluster of pale mushrooms.")
 FEATURE(STONES,    'R',  "stones",       "Stones",         SPR(2, 13, 16), 0, 0, 0, 0, ON_GROUND,                                        T_WALK | T_SCATTER,            "A scatter of fist-sized stones.")
-FEATURE(BOULDER,   '^',  "boulder",      "Boulder",        SPR(1, 53, 21), 0, 0, 0, 0, ON_GROUND | ON(ICE),                              T_WALK | T_SCATTER,            "A heavy boulder you can clamber over.")
+FEATURE(BOULDER,   '^',  "boulder",      "Boulder",        SPR(1, 54, 21), 0, 0, 0, 0, ON_GROUND | ON(ICE),                              T_WALK | T_SCATTER,            "A heavy boulder you can clamber over.")
 FEATURE(SPROUTS,   '6',  "crop_sprouts", "Sprouting crops",SPR(3, 6, 3),   0, 0, 0, 0, ON(SOIL) | ON(DIRT),                              T_WALK,                        "Rows of young green shoots.")
 FEATURE(CROPS,     '7',  "crops",        "Ripe crops",     SPR(1, 41, 23), 0, 0, 0, 0, ON(SOIL) | ON(DIRT),                              T_WALK,                        "Crops ready for harvest.")
 FEATURE(WALL,      '#',  "stone_wall",   "Stone wall",     SPR(3, 0, 4),   0, 0, 0, 0, ON_LAND_SURFACE,                                  T_OPAQUE,                      "A solid wall of fitted stone.")

@@ -77,6 +77,7 @@ typedef struct {
     bool g_active;                     /* gesture in progress */
     int g_x0, g_y0, g_x1, g_y1;
     int g_pts[64], g_n;                /* polyline points (x,y pairs) */
+    int u_part[8][5], u_n;             /* building union parts: {0,x0,y0,x1,y1} rect / {1,cx,cy,r} circle */
 
     Region *undo[UNDO_MAX]; /* ring of snapshots, oldest overwritten */
     int undo_top, undo_count;

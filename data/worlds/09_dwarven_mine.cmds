@@ -1,0 +1,37 @@
+# Deepdelve — a dwarven mine in the rock: natural caverns, an underground
+# river, carved halls (forge, barracks, store), mine carts, lamps, ore.
+meta name Deepdelve
+meta biome mine
+meta description Dwarves cut halls into the living rock beside a black underground river. The forge still glows.
+cave 0 0 49 49 walls=rock_wall floor=stone fill=0.46 steps=5 seed=91
+path 0,22 16,26 32,20 49,24 type=deep_water width=3 wobble=2 clear
+scatter gem 0.015 on=stone max=8
+scatter stones 0.04 on=stone
+scatter mushrooms 0.03 on=stone
+# carved halls
+clear 4 32 20 46 feature
+rect 4 32 20 46 stone_floor
+building rect:4,32,20,46 walls=stone_wall floor=stone_floor door=n windows=0
+partition 12 32 12 46 walls=stone_wall
+partition 4 39 12 39 walls=stone_wall
+dress 5 33 11 38 anvil:1@center fireplace:2@wall barrel:2@corner
+dress 5 40 11 45 bed:4@wall chest:2@corner
+dress 13 33 19 45 crate:6@wall barrel:4@wall sacks:2@corner cart:1@center
+clear 30 32 44 44 feature
+rect 30 32 44 44 brick_floor
+building rect:30,32,44,44 walls=stone_wall floor=brick_floor door=n windows=0
+dress 31 33 43 43 table:3@center chair:5@near bench:2@wall candelabra:2@corner banner:2@wall
+# mine works
+for i 0 4
+  place lamp_post ${22 + i*2} 30
+end
+place cart 24 34
+place cart 27 35
+place pickaxe 26 33 hook=explore
+place elder 37 38 name="Thane Durin" dialogue="The deep shaft is sealed for a reason.|Bring me star-iron and I'll forge you a blade." wants=gem gives=sword hook=social
+place villager 8 36 name="Smith Brana" dialogue="Hot work. Mind the sparks." hook=social
+place bat 40 8
+place slime 10 10
+path 24,49 24,44 24,30 type=none width=2 clear
+spawn 24 48
+connect

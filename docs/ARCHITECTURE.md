@@ -55,6 +55,20 @@ It is **deferred**: the LLM may infer preferences from the raw action trace.
 If the raw trace proves uninformative for the director (Programmer 2), adding
 categorized verbs and per-category counters is the first fallback lever.
 
+## Responsibilities
+
+| Area | Owner |
+|---|---|
+| World engine, tile registry, region format, editor, generation tools, overall architecture | Programmer 1 |
+| Narrative director, interventions, LLM integration, player modelling | Programmer 2 |
+| **Complex structure generation** — site layout reasoning (what goes where and next to what), non-overlapping placement / space claims, find-a-spot queries, access rules (which spaces may connect), relation solvers (asciiStructure-style), grammars for castles, towns, dungeons; iterating on the most interesting options | **Programmer 3** |
+
+Programmer 3's starting point: the discussion of options A–F (space claims,
+relation solver, zoning, access graph, plan-first prompting, grammars) recorded
+in `docs/STRUCTURE_GENERATION.md`, the asciiStructure repository
+(https://github.com/mard3v/asciiStructure), and the existing tools in
+`src/world/gen_tools.c` (footprint buildings, partition, dress, connect).
+
 ## Source layout and ownership
 
 ```

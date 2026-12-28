@@ -1,0 +1,40 @@
+# Reedmarsh — a stilt village in a swamp: islands of mud and moss among dark
+# water, boardwalks, huts, a witch's hut, a sunken shrine, reeds.
+meta name Reedmarsh
+meta biome swamp
+meta description Huts on islands in a black-water swamp, joined by rickety boardwalks. Lights drift over the reeds at night.
+field wet 6 octaves=3 seed=71
+bands wet 0.38:deep_water 0.5:water 1.0:keep
+scatter moss 0.6 on=dirt
+scatter tall_grass 0.4 on=dirt
+scatter tall_grass 0.3 on=moss
+scatter dead_tree 0.06 on=dirt
+scatter mushrooms 0.05 on=moss
+# islands for the village
+blob 12 12 5 dirt jitter=0.3
+blob 36 14 5 dirt jitter=0.3
+blob 24 30 6 dirt jitter=0.3
+blob 10 40 4 dirt jitter=0.3
+blob 40 40 4 dirt jitter=0.3
+path 12,12 24,30 36,14 type=bridge width=1 wobble=1
+path 24,30 10,40 type=bridge width=1 wobble=1
+path 24,30 40,40 type=bridge width=1 wobble=1
+path 24,30 24,49 type=bridge width=1 wobble=1
+building rect:9,9,15,14 walls=wood_wall floor=floor door=auto windows=1
+dress 10 10 14 13 bed:1@wall barrel:1@corner table:1@center
+building rect:33,11,39,16 walls=wood_wall floor=floor door=auto windows=1
+dress 34 12 38 15 bed:1@wall woodpile:1@corner
+building rect:20,27,28,33 rect:22,33,26,35 walls=wood_wall floor=straw door=auto windows=2
+dress 21 28 27 32 table:1@center chair:2@near fireplace:1@wall sacks:1@corner
+place elder 24 30 name="Mother Sallow" dialogue="Lost, are we?|Bring me a slime's heart and a moonbloom." wants=potion hook=social
+place campfire 23 29
+ruin 37 37 43 43 walls=stone_wall floor=stone_floor decay=0.5
+place altar 40 40 name="Drowned shrine" text="The bog keeps what it takes."
+place boat 16 22
+place boat 32 26
+place slime 6 26 hook=threat
+place slime 44 26 hook=threat
+place ghost 30 6 name="Will-o'-wisp" dialogue="...follow..." hook=mystery
+place duck 18 44
+spawn 24 48
+connect

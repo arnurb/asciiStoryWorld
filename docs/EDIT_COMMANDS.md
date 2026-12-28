@@ -58,20 +58,17 @@ text; `seed=N` overrides) and are available in the editor's **Tools** panel
 | `field <name> <scale> [octaves=3] [seed=N]` | compute a named Perlin field in [0,1] for later `bands` / `scatter field=` |
 | `bands <field> <th>:<terrain\|keep> ... [in=] [on=]` | assign terrain by field value (band i covers values ≤ th) |
 | `scatter <terrain\|entity> <prob> [in=] [on=] [field=] [spacing=N] [max=N]` | masked scatter; entities too (`scatter deer 0.02 on=grass max=4`) |
-| `river <x0> <y0> <x1> <y1> [width=3] [wobble=4] [kind=water\|deep_water\|lava] [bank=sand\|none] [bank_width=1] [crossings=0]` | meandering river; `crossings` lays bridges that span to land |
-| `path <x,y> <x,y> ... [type=dirt\|none] [width=1] [wobble=0] [clear] [wear]` | waypoint path; `clear` cuts features, `wear` removes cover |
+| `path <x,y> <x,y> ... [type=dirt\|water\|deep_water\|lava\|none] [width=1] [wobble=0] [clear] [wear] [bank=sand] [bank_width=1]` | roads, trails and **rivers** (choose a water material); meanders by `wobble`; liquids wash away features; no automatic bridges (`connect` adds them where needed) |
 | `exits <nsew> [from=x,y] [type=dirt] [width=2] [wobble=2]` | trails from a hub to map edges |
 | `blob <cx> <cy> <r> <terrain> [jitter=0.3]` | ragged disk |
 | `ring <cx> <cy> <r> <terrain> [gaps=0]` | circle outline with gaps |
-| `frame <x0> <y0> <x1> <y1> <terrain>` | rectangle outline |
-| `frame_region <x> <y> <terrain> [outer]` | outline of the contiguous area at (x,y) (inner edge, or the ring outside) |
+| `outline <x> <y> <terrain> [inner\|outer]` | outline the contiguous area at (x,y) — a pool (shallow + deep), a field, a room; auto-places outside when the material can't stand on the edge |
+| `outline <x0> <y0> <x1> <y1> <terrain>` | outline a rectangle |
 | `building <x0> <y0> <x1> <y1> [shape=rect\|L\|T\|U\|cross\|round] [walls=] [floor=] [door=auto\|n\|s\|e\|w\|none] [locked] [windows=N]` | building on a footprint; walls trace the outline, `auto` door faces open ground / roads, windows on straight runs. Fails with an explanation if a wall can't stand (e.g. over water) |
 | `building rect:x0,y0,x1,y1 [rect:...] [circle:cx,cy,r] ... [options]` | any footprint as a union of rectangles and circles |
 | `partition <x0> <y0> <x1> <y1> [walls=] [doors=1]` | interior wall along a line; doors where both sides are open |
 | `dress <x0> <y0> <x1> <y1> <entity>[:n][@wall\|@center\|@corner\|@near[:entity]\|@any] ...` | place objects by placement hint; never blocks a door, splits the room, or boxes an object in |
-| `rows <x0> <y0> <x1> <y1> <terrain\|entity> [dir=h\|v\|grid] [every=2] [offset=0]` | patterned placement: flower/crop rows, orchard grids, pillar colonnades, street lamps |
 | `mirror <x0> <y0> <x1> <y1> [axis=x\|y\|both]` | copy the first half of the area onto the second (all layers + entities) |
-| `edge <field> <level> <terrain> [outer] [in=] [on=]` | rim of a field level: cliffs ringing plateaus, beaches around lakes, hedges around beds |
 | `connect [min=4]` | make every walkable area (≥ min tiles) reachable from the spawn with the cheapest openings: wall→door, fence→gate, hedge/cliff→gap, deep water→bridge, objects moved aside; also clears objects in front of doors |
 | `ruin <x0> <y0> <x1> <y1> [walls=] [floor=] [decay=0.4]` | broken walls, rubble, gaps |
 | `maze <x0> <y0> <x1> <y1> [cell=3] [walls=] [floor=] [braid=0.05] [entrance=auto\|n\|s\|e\|w]` | labyrinth with one entrance placed as far from the central goal as possible |
@@ -87,6 +84,25 @@ editor. Ending a script with `connect` guarantees reachability.
 There are deliberately **no preset generators** (no fixed floorplans or
 furniture sets): structures are composed from footprints, partitions and
 dressing lists so the designer — or a model — decides the layout.
+
+## Script language (loops, variables)
+
+Command scripts (`--apply`, `run <file>` in the editor console,
+`tools/build_worlds.sh`) support:
+
+```
+set n 5                      # variables (numbers)
+for i 0 ${n-1} [step]        # inclusive loop, nestable
+  place lamp_post ${2 + i*6} 12
+end
+place statue ${rand(10,20)} 30   # rand(lo,hi): deterministic per script
+```
+
+`${expr}` is replaced anywhere in a line; expressions support `+ - * / %`,
+parentheses, comparisons, variables and `rand(lo,hi)`. Use loops for rows of
+flowers or crops, grids of graves or trees, colonnades and lamp lines (the
+selection tool does the same interactively: select a 1-tile-wide line and
+Apply with a terrain or entity brush).
 
 ## Noise
 

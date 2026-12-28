@@ -1,0 +1,41 @@
+# Saint Vey's Rest — a haunted graveyard around a cross-shaped chapel:
+# graves in rows, a locked mausoleum, dead trees, an iron fence, the
+# gravedigger's hut, things that walk at night.
+meta name Saint Vey's Rest
+meta biome graveyard
+meta description An old graveyard behind a cross-shaped chapel. The mausoleum is locked; the gravedigger won't say why.
+cover_noise 8 7 none:2 grass:7 gravel:1
+scatter dead_tree 0.04 on=grass
+outline 3 3 46 46 fence
+terrain 24 46 gate
+# chapel (hand-drawn cross)
+building rect:20,5,28,22 rect:15,10,33,15 walls=stone_wall floor=stone_floor door=s windows=6
+rect 24 6 24 21 carpet
+dress 21 6 27 8 altar:1@center candelabra:2@wall
+dress 21 15 27 21 bench:6@any
+dress 16 11 19 14 statue:1@center
+dress 29 11 32 14 statue:1@center
+# graves in rows (loops) on both sides of the walk
+for row 0 4
+  for c 0 4
+    place grave ${6 + c*2} ${26 + row*3}
+    place grave ${34 + c*2} ${26 + row*3}
+  end
+end
+place grave 17 29 name="Fresh grave" text="Earth freshly turned. No name yet."
+# mausoleum (locked) and gravedigger's hut
+building rect:35,6,43,12 walls=stone_wall floor=tile_floor door=s locked windows=0
+dress 36 7 42 11 skeleton:2@wall skull:2@corner chest:1@center
+building rect:5,6,12,12 walls=wood_wall floor=floor door=auto windows=1
+dress 6 7 11 11 bed:1@wall table:1@center shovel:1@any lamp_post:0@any
+place villager 9 9 name="Gravedigger Moll" dialogue="Don't go near the mausoleum after dark.|The key? Buried it with the last priest." hook=mystery
+place key 17 30 hidden=yes opens="39,12" hook=mystery
+place ghost 39 18 name="Pale nun" dialogue="Light a candle for me..." hook=mystery
+place skeleton 44 40
+place bat 41 9
+for i 0 3
+  place lamp_post 22 ${26 + i*5}
+  place lamp_post 27 ${26 + i*5}
+end
+spawn 24 48
+connect

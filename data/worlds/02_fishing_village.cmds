@@ -1,0 +1,41 @@
+# Gullhaven — a lakeside fishing village: a jetty, boats pulled up on the
+# shallows, net racks, a smokehouse, huts in the reeds, a boathouse.
+meta name Gullhaven
+meta biome lakeshore
+meta description Fishing huts along a reedy lake. Boats in the shallows, nets drying, smoke from the smokehouse.
+feature_noise 3 7 none:12 tree:2 pine:2 bush:1
+blob 33 16 13 water jitter=0.35
+blob 35 14 9 deep_water jitter=0.4
+blob 22 10 4 water jitter=0.4
+scatter tall_grass 0.5 in=rect:16,0,49,32 on=grass
+scatter stones 0.15 on=sand
+line 20 22 30 18 0 bridge
+place boat 22 16
+place boat 26 27
+place boat 41 28
+place fishing_rod 29 18 hook=fishing
+# net racks (fence posts) and drying fish on the shore
+for i 0 3
+  terrain ${10 + i*2} 24 fence
+end
+place barrel 9 25
+place crate 17 25
+# huts
+building rect:3,20,9,26 walls=wood_wall floor=floor door=auto windows=2
+dress 4 21 8 25 bed:1@wall table:1@center chair:1@near
+building rect:3,29,10,35 rect:10,31,13,35 walls=wood_wall floor=floor door=auto windows=2
+dress 4 30 9 34 bed:2@wall barrel:1@corner fireplace:1@wall
+building rect:15,30,22,36 walls=plaster_wall floor=floor door=auto windows=2
+dress 16 31 21 35 bed:1@wall dresser:1@wall table:1@center chair:2@near
+# smokehouse and boathouse
+building rect:3,38,10,45 walls=stone_wall floor=stone_floor door=auto windows=0
+dress 4 39 9 44 fireplace:2@wall barrel:2@corner sacks:1@wall
+building rect:20,39,28,46 walls=wood_wall floor=floor door=n windows=2
+dress 21 40 27 45 boat:1@center crate:3@wall woodpile:1@corner
+place elder 12 28 name="Old Tomas" dialogue="The storm took my boat, lad.|It drifted east, past the reeds. I'd pay to see it again." wants=boat hook=social
+place villager 18 26 name="Pim" dialogue="Fish aren't biting near the shore today."
+place note 46 30 text="Splintered planks with TOMAS painted on them." hook=mystery
+place duck 30 25
+place duck 22 9
+spawn 2 48
+connect

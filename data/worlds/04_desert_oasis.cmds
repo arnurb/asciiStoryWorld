@@ -1,0 +1,47 @@
+# Qasr Amal — an oasis bazaar among sandstone mesas: cliff masses at the high
+# ground, palms around the spring, sandstone houses, a covered bazaar of
+# stalls and tents, a caravan stop, a well.
+meta name Qasr Amal
+meta biome desert
+meta description An oasis town between red mesas. Spices in the bazaar, caravans at the well, palms around the spring.
+rect 0 0 49 49 sand
+clear 0 0 49 49 cover,feature
+field mesa 14 octaves=3 seed=51
+bands mesa 0.68:keep 1.0:stone
+bands mesa 0.74:keep 1.0:cliff
+scatter cactus 0.04 on=sand
+scatter stones 0.03 on=sand
+# the spring
+blob 24 26 4 water jitter=0.3
+blob 24 26 7 dirt jitter=0.3
+blob 24 26 4 water jitter=0.3
+scatter grass 1.0 in=disk:24,26,7 on=dirt
+scatter tree 0.4 in=disk:24,26,7 on=grass spacing=1
+# bazaar: two rows of stalls and tents
+rect 10 34 38 40 sandstone_floor
+for i 0 6
+  place market_stall ${11 + i*4} 34
+  place sacks ${12 + i*4} 35
+  place tent ${11 + i*4} 40
+end
+place merchant 15 36 name="Spice seller Nur" dialogue="Saffron, cumin, dragon pepper!" wants=coins hook=social
+place merchant 27 37 name="Carpet weaver Haji" dialogue="Every knot tells a story." wants=gem hook=social
+# sandstone houses (hand-drawn unions)
+building rect:4,8,12,15 rect:8,15,12,19 walls=sandstone_wall floor=sandstone_floor door=auto windows=2
+dress 5 9 11 14 bed:1@wall table:1@center chair:2@near
+building rect:34,6,44,13 walls=sandstone_wall floor=carpet door=auto windows=3
+partition 39 6 39 13 walls=sandstone_wall
+dress 35 7 38 12 bed:1@wall chest:1@corner
+dress 40 7 43 12 table:1@center chair:2@near
+building circle:12,26,4 walls=sandstone_wall floor=tile_floor door=auto windows=2
+dress 10 24 14 28 altar:1@center candelabra:2@any
+# caravan stop
+place cart 34 22
+place cart 37 24
+place well 36 28
+place trough 33 28
+place hay_bale 39 21
+place villager 35 26 name="Caravan master Idris" dialogue="Bandits took our water skins. We cannot cross the dunes without them." hook=social
+place snake 44 44 hook=threat
+spawn 24 48
+connect

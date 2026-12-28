@@ -76,6 +76,11 @@ a model will produce. Replaced by compositional tools (footprint shapes,
 `partition`, `dress`, `connect`). They could return as a deliberately
 constrained condition (T3-style) if we want to measure that effect.
 
+## Structure generation
+
+Complex structure layout (site reasoning, non-overlap, access rules, relation
+solvers) is owned by Programmer 3 — see `docs/STRUCTURE_GENERATION.md`.
+
 ## Open questions
 
 * Which smaller model (local vs. API) and its context budget.

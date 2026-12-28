@@ -55,16 +55,11 @@ static const ToolDef TOOLS[] = {
       { { "what", TP_ANY, TER_TREE, 0, 0, 0, 0 }, { "prob", TP_FLOAT, 0.1f, 0, 1, 0.02f, 0 },
         { "on", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" }, { "spacing", TP_INT, 0, 0, 10, 1, 0 },
         { "max", TP_INT, 0, 0, 300, 5, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
-    { "Rows", "rows", G_RECT, "Drag an area: rows, columns or a grid of a terrain/entity (flower rows, orchards, torches).", 4,
-      { { "what", TP_ANY, TER_FLOWERS, 0, 0, 0, 0 }, { "dir", TP_ENUM, 0, 0, 2, 1, "h|v|grid" },
-        { "every", TP_INT, 2, 1, 8, 1, 0 }, { "offset", TP_INT, 0, 0, 7, 1, 0 } } },
-    { "River", "river", G_LINE, "Drag from source to mouth. Bridges are laid at 'crossings' points.", 7,
-      { { "kind", TP_TERRAIN, TER_WATER, 0, 0, 0, 0 }, { "width", TP_INT, 3, 1, 9, 1, 0 }, { "wobble", TP_INT, 4, 0, 12, 1, 0 },
-        { "bank", TP_TERRAIN, TER_SAND, 0, 0, 0, "none" }, { "bank_width", TP_INT, 1, 0, 3, 1, 0 },
-        { "crossings", TP_INT, 1, 0, 5, 1, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
-    { "Path", "path", G_POLY, "Click waypoints, right-click (or Enter) to finish. 'clear' cuts trees, 'wear' removes grass.", 6,
-      { { "type", TP_TERRAIN, TER_DIRT, 0, 0, 0, "none" }, { "width", TP_INT, 2, 1, 5, 1, 0 }, { "wobble", TP_INT, 1, 0, 5, 1, 0 },
-        { "clear", TP_BOOL, 1, 0, 1, 1, 0 }, { "wear", TP_BOOL, 1, 0, 1, 1, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
+    { "Path", "path", G_POLY, "Click waypoints, right-click/Enter to finish. Material water = river. clear cuts trees, wear removes grass.", 8,
+      { { "type", TP_TERRAIN, TER_DIRT, 0, 0, 0, "none" }, { "width", TP_INT, 2, 1, 9, 1, 0 }, { "wobble", TP_INT, 1, 0, 8, 1, 0 },
+        { "clear", TP_BOOL, 1, 0, 1, 1, 0 }, { "wear", TP_BOOL, 1, 0, 1, 1, 0 },
+        { "bank", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" }, { "bank_width", TP_INT, 1, 1, 3, 1, 0 },
+        { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Exits", "exits", G_POINT, "Click the hub point; trails run from it to the chosen map edges.", 8,
       { { "n", TP_BOOL, 1, 0, 1, 1, 0 }, { "s", TP_BOOL, 1, 0, 1, 1, 0 }, { "e", TP_BOOL, 1, 0, 1, 1, 0 },
         { "w", TP_BOOL, 1, 0, 1, 1, 0 }, { "type", TP_TERRAIN, TER_DIRT, 0, 0, 0, 0 }, { "width", TP_INT, 2, 1, 4, 1, 0 },
@@ -75,16 +70,10 @@ static const ToolDef TOOLS[] = {
     { "Ring", "ring", G_CIRCLE, "Drag from the centre. A circle outline with gaps.", 3,
       { { "type", TP_TERRAIN, TER_BOULDER, 0, 0, 0, 0 }, { "gaps", TP_INT, 1, 0, 8, 1, 0 },
         { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
-    { "Frame", "frame", G_RECT, "Drag a rectangle; its outline becomes the material.", 1,
-      { { "type", TP_TERRAIN, TER_FENCE, 0, 0, 0, 0 } } },
-    { "Outline", "frame_region", G_POINT, "Click inside an area: its edge (or the ring outside it) becomes the material.", 2,
-      { { "type", TP_TERRAIN, TER_WALL, 0, 0, 0, 0 }, { "outer", TP_BOOL, 0, 0, 1, 1, 0 } } },
-    { "Edge", "edge", G_GLOBAL, "Rim of a noise level (cliffs around plateaus, shores, hedges). Apply.", 7,
-      { { "scale", TP_INT, 18, 3, 40, 1, 0 }, { "octaves", TP_INT, 3, 1, 6, 1, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 },
-        { "level", TP_FLOAT, 0.6f, 0, 1, 0.05f, 0 }, { "type", TP_TERRAIN, TER_CLIFF, 0, 0, 0, 0 },
-        { "outer", TP_BOOL, 0, 0, 1, 1, 0 }, { "fill", TP_TERRAIN, TV_NONE, 0, 0, 0, "none" } } },
-    { "Building", "building", G_RECT, "Drag the bounding box; pick a footprint shape. Door 'auto' faces open ground / roads.", 7,
-      { { "shape", TP_ENUM, 0, 0, 5, 1, "rect|L|T|U|cross|round" }, { "walls", TP_TERRAIN, TER_WOODWALL, 0, 0, 0, 0 },
+    { "Outline", "outline", G_POINT, "Click an area (a pool, a field...): its edge gets the material. With a selection, click to outline the selection.", 2,
+      { { "type", TP_TERRAIN, TER_WALL, 0, 0, 0, 0 }, { "where", TP_ENUM, 0, 0, 2, 1, "auto|inner|outer" } } },
+    { "Building", "building", G_RECT, "Drag a box for a shape. 'union': each drag adds a part (Shift-drag = circle), right-click/Enter builds.", 7,
+      { { "shape", TP_ENUM, 0, 0, 6, 1, "rect|L|T|U|cross|round|union" }, { "walls", TP_TERRAIN, TER_WOODWALL, 0, 0, 0, 0 },
         { "floor", TP_TERRAIN, TER_FLOOR, 0, 0, 0, "none" }, { "door", TP_ENUM, 0, 0, 5, 1, "auto|n|s|e|w|none" },
         { "locked", TP_BOOL, 0, 0, 1, 1, 0 }, { "windows", TP_INT, 2, 0, 12, 1, 0 }, { "seed", TP_INT, 0, 0, 999999, 1, 0 } } },
     { "Partition", "partition", G_LINE, "Drag an interior wall line inside a building; doors go where both sides are open.", 3,
@@ -272,9 +261,17 @@ static void run_tool(App *a)
     } else if (td->g == G_LINE) {
         snprintf(c1, sizeof c1, "%s %d %d %d %d", td->cmd, e->g_x0, e->g_y0, e->g_x1, e->g_y1);
         append_params(c1, sizeof c1, td, val, NULL);
-    } else if (td->g == G_POINT) { /* frame_region */
-        snprintf(c1, sizeof c1, "%s %d %d %s", td->cmd, e->g_x0, e->g_y0, val_name((int)val[0], buf, sizeof buf));
-        append_params(c1, sizeof c1, td, val, "type");
+    } else if (td->g == G_POINT) { /* outline */
+        char w[16];
+        if (e->has_sel) {
+            int sx0 = SDL_min(e->sel_x0, e->sel_x1), sx1 = SDL_max(e->sel_x0, e->sel_x1);
+            int sy0 = SDL_min(e->sel_y0, e->sel_y1), sy1 = SDL_max(e->sel_y0, e->sel_y1);
+            snprintf(c1, sizeof c1, "outline %d %d %d %d %s", sx0, sy0, sx1, sy1, val_name((int)val[0], buf, sizeof buf));
+        } else {
+            enum_opt(td->p[1].opts, (int)val[1], w, sizeof w);
+            snprintf(c1, sizeof c1, "outline %d %d %s%s%s", e->g_x0, e->g_y0, val_name((int)val[0], buf, sizeof buf),
+                     strcmp(w, "auto") ? " " : "", strcmp(w, "auto") ? w : "");
+        }
     } else if (strcmp(td->cmd, "frame") == 0) {
         snprintf(c1, sizeof c1, "frame %d %d %d %d %s", x0, y0, x1, y1, val_name((int)val[0], buf, sizeof buf));
     } else if (strcmp(td->cmd, "connect") == 0) {
@@ -300,6 +297,17 @@ static void run_tool(App *a)
     } else if (strcmp(td->cmd, "mirror") == 0) {
         char w[16];
         snprintf(c1, sizeof c1, "mirror %d %d %d %d axis=%s", x0, y0, x1, y1, enum_opt(td->p[0].opts, (int)val[0], w, sizeof w));
+    } else if (strcmp(td->cmd, "building") == 0 && (int)val[0] == 6) { /* union of drawn parts */
+        if (!e->u_n) { app_set_status(a, true, "Union: drag parts first (Shift-drag for a circle)."); return; }
+        snprintf(c1, sizeof c1, "building");
+        for (int i = 0; i < e->u_n; i++) {
+            size_t k = strlen(c1);
+            const int *u = e->u_part[i];
+            if (u[0] == 0) snprintf(c1 + k, sizeof c1 - k, " rect:%d,%d,%d,%d", u[1], u[2], u[3], u[4]);
+            else snprintf(c1 + k, sizeof c1 - k, " circle:%d,%d,%d", u[1], u[2], u[3]);
+        }
+        append_params(c1, sizeof c1, td, val, "shape");
+        e->u_n = 0;
     } else { /* rect tools */
         snprintf(c1, sizeof c1, "%s %d %d %d %d", td->cmd, x0, y0, x1, y1);
         append_params(c1, sizeof c1, td, val, NULL);
@@ -418,6 +426,10 @@ void tools_draw_panel(App *a, int y)
 }
 
 /* ---- map interaction ------------------------------------------------------ */
+static bool union_mode(const Editor *e)
+{
+    return strcmp(TOOLS[e->tool].cmd, "building") == 0 && (int)e->tool_val[e->tool][0] == 6;
+}
 bool tools_palette_pick(App *a, const PaletteEntry *p)
 {
     Editor *e = &a->editor;
@@ -441,8 +453,13 @@ bool tools_key(App *a, SDL_Keycode key)
         e->g_n = 0;
         return true;
     }
-    if (key == SDLK_ESCAPE && (e->g_active || e->g_n || e->tool_pick >= 0)) {
+    if ((key == SDLK_RETURN || key == SDLK_KP_ENTER) && union_mode(e) && e->u_n) {
+        run_tool(a);
+        return true;
+    }
+    if (key == SDLK_ESCAPE && (e->g_active || e->g_n || e->tool_pick >= 0 || e->u_n)) {
         e->g_active = false;
+        e->u_n = 0;
         e->g_n = 0;
         e->tool_pick = -1;
         return true;
@@ -456,6 +473,10 @@ bool tools_map_event(App *a, const SDL_Event *ev, int tx, int ty, bool on_map)
     if (!e->tools_open) return false;
     Gesture g = TOOLS[e->tool].g;
     if (g == G_GLOBAL) return false; /* map stays paintable; Apply runs it */
+    if (ev->type == SDL_MOUSEBUTTONDOWN && on_map && ev->button.button == SDL_BUTTON_RIGHT && union_mode(e)) {
+        run_tool(a); /* build the union */
+        return true;
+    }
     if (ev->type == SDL_MOUSEBUTTONDOWN && on_map) {
         if (g == G_POLY) {
             if (ev->button.button == SDL_BUTTON_RIGHT) {
@@ -482,6 +503,19 @@ bool tools_map_event(App *a, const SDL_Event *ev, int tx, int ty, bool on_map)
     }
     if (ev->type == SDL_MOUSEBUTTONUP && e->g_active && ev->button.button == SDL_BUTTON_LEFT) {
         e->g_active = false;
+        if (union_mode(e)) { /* add a part */
+            if (e->u_n < 8) {
+                int *u = e->u_part[e->u_n++];
+                if (SDL_GetModState() & KMOD_SHIFT) {
+                    int dx = e->g_x1 - e->g_x0, dy = e->g_y1 - e->g_y0;
+                    u[0] = 1; u[1] = e->g_x0; u[2] = e->g_y0; u[3] = SDL_max(1, (int)(SDL_sqrtf((float)(dx * dx + dy * dy)) + 0.5f));
+                } else {
+                    u[0] = 0; u[1] = SDL_min(e->g_x0, e->g_x1); u[2] = SDL_min(e->g_y0, e->g_y1);
+                    u[3] = SDL_max(e->g_x0, e->g_x1); u[4] = SDL_max(e->g_y0, e->g_y1);
+                }
+            }
+            return true;
+        }
         run_tool(a);
         return true;
     }
@@ -506,6 +540,20 @@ void tools_draw_overlay(App *a, int px)
             }
         }
     }
+    if (union_mode(e))
+        for (int i = 0; i < e->u_n; i++) {
+            const int *u = e->u_part[i];
+            if (u[0] == 0) {
+                gfx_fill(g, u[1] * px, u[2] * px, (u[3] - u[1] + 1) * px, (u[4] - u[2] + 1) * px, (SDL_Color){ 120, 200, 255, 60 });
+                gfx_outline(g, u[1] * px, u[2] * px, (u[3] - u[1] + 1) * px, (u[4] - u[2] + 1) * px, (SDL_Color){ 120, 200, 255, 255 });
+            } else {
+                for (int k = 0; k < 64; k++) {
+                    float an = (float)k / 64 * 6.2831853f;
+                    gfx_fill(g, (int)((u[1] + 0.5f + u[3] * SDL_cosf(an)) * px) - 1, (int)((u[2] + 0.5f + u[3] * SDL_sinf(an)) * px) - 1, 3, 3,
+                             (SDL_Color){ 120, 200, 255, 255 });
+                }
+            }
+        }
     if (!e->g_active) return;
     if (gs == G_RECT) {
         int x0 = SDL_min(e->g_x0, e->g_x1), x1 = SDL_max(e->g_x0, e->g_x1);

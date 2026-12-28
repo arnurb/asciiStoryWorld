@@ -75,3 +75,6 @@ under *Proposed* until Programmer 1 confirms or overrules them.
 | 2026-12-27 | 08 village (r2) | good, revise | non-square homes; a proper statue | P2 → C7, shapes, statue |
 | 2026-12-27 | tools | revise | bands limited to a few entries | → any number of bands |
 | 2026-12-27 | all (r2) | revise | structures not complex enough, similar rectangles, similar interiors | P2, P6 → shapes, partition, dress, materials |
+| 2026-12-27 | 01 castle (r3) | revise | rooms overlap (farm takes the throne-room wall); throne room shouldn't connect to the farm | P3, P7 → structure layout handed to Programmer 3 |
+| 2026-12-27 | 08 village (r3) | good, revise | rooms more interesting but some empty | P2 → dress every interior; dress reports shortfalls |
+| 2026-12-27 | tools (r3) | revise | outline fails on pools; boulder sprite is a stump; mountains: use a high band as cliff masses; drop rows (selection line), frame (outline), edge; river = path with water; no automatic bridges; add footprint unions in the editor; scripting with loops; more outdoor set dressing | → implemented in round 4 |

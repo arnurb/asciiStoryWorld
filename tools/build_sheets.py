@@ -9,7 +9,7 @@ Requires Pillow.
 Outputs (all 16x16 cells, no margins, magenta colour key, loaded by SDL_LoadBMP):
   assets/rpg.bmp    Kenney Roguelike/RPG pack, repacked (57 x 31 cells)   sheet 1
   assets/caves.bmp  Kenney Roguelike Caves & Dungeons pack (29 x 18)      sheet 2
-  assets/gen.bmp    tiles generated here from those textures (8 x 8)      sheet 3
+  assets/gen.bmp    tiles generated here from those textures (8 x 10)     sheet 3
 (sheet 0 is assets/tiles.bmp, the Kenney 1-Bit Pack, built by make_assets.py)
 
 gen.bmp layout (col, row) — referenced from src/world/terrain.def:
@@ -25,6 +25,8 @@ gen.bmp layout (col, row) — referenced from src/world/terrain.def:
          plaster window(5) sandstone wall(6) sandstone window(7)
   row 7  brick floor(0) tile floor(1) sandstone floor(2) straw(3) ash(4)
          embers(5) blood(6) statue(7)
+  row 8  well(0) cart(1) hay bale(2) tent(3) rowboat(4) lamp post(5) woodpile(6) sacks(7)
+  row 9  scarecrow(0) trough(1)
 """
 import os
 import random
@@ -173,7 +175,7 @@ def main():
     rpg = repack(os.path.join(A, "src", "kenney_rpg.png"), os.path.join(A, "rpg.bmp"))
     caves = repack(os.path.join(A, "src", "kenney_caves.png"), os.path.join(A, "caves.bmp"))
 
-    gen = Image.new("RGBA", (8 * T, 8 * T), (0, 0, 0, 0))
+    gen = Image.new("RGBA", (8 * T, 10 * T), (0, 0, 0, 0))
     put = lambda im, c, r: gen.paste(im, (c * T, r * T))
     grass, dirt, stone, water = cell(rpg, 5, 0), cell(rpg, 6, 0), cell(rpg, 7, 0), cell(rpg, 0, 0)
     plank, brick = cell(rpg, 8, 2), cell(rpg, 6, 2)
@@ -318,6 +320,64 @@ def main():
     rect(statue, 9, 9, 10, 11, (150, 146, 140))
     rect(statue, 10, 4, 11, 8, (150, 146, 140))             # shaded side
     put(statue, 7, 7)
+
+    # ---- outdoor set dressing
+    def blank():
+        return Image.new("RGBA", (T, T), (0, 0, 0, 0))
+    def disc(im, cx, cy, r, rgb):
+        for y in range(T):
+            for x in range(T):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                    rect(im, x, y, x, y, rgb)
+    well = blank()
+    disc(well, 7.5, 8.5, 6.5, (120, 116, 112)); disc(well, 7.5, 8.5, 4.5, (40, 90, 150)); disc(well, 6.5, 7.5, 1.5, (110, 170, 220))
+    rect(well, 1, 1, 14, 2, (120, 80, 50)); rect(well, 2, 3, 2, 6, (90, 60, 36)); rect(well, 13, 3, 13, 6, (90, 60, 36))
+    put(well, 0, 8)
+    cart = blank()
+    rect(cart, 2, 4, 13, 10, (150, 104, 62)); rect(cart, 2, 4, 13, 4, (186, 136, 86)); rect(cart, 3, 6, 12, 9, (120, 84, 48))
+    rect(cart, 4, 6, 6, 7, (214, 186, 90)); rect(cart, 8, 7, 11, 8, (200, 70, 50))           # load
+    disc(cart, 4, 12, 2, (60, 44, 30)); disc(cart, 11, 12, 2, (60, 44, 30))
+    rect(cart, 13, 7, 15, 7, (110, 76, 44))
+    put(cart, 1, 8)
+    hay = blank()
+    disc(hay, 7.5, 8, 6, (206, 172, 80)); disc(hay, 7.5, 8, 3, (230, 198, 110))
+    rect(hay, 2, 8, 13, 8, (160, 128, 50)); rect(hay, 7, 2, 8, 14, (160, 128, 50))
+    put(hay, 2, 8)
+    tent = blank()
+    for y in range(3, 14):
+        half = (y - 3) * 7 // 10 + 1
+        rect(tent, 8 - half, y, 7 + half, y, (214, 200, 160) if y % 3 else (190, 174, 132))
+    rect(tent, 7, 8, 8, 13, (70, 50, 40)); rect(tent, 7, 1, 8, 3, (110, 80, 50))
+    put(tent, 3, 8)
+    boat = blank()
+    for y in range(4, 13):
+        w = 6 - abs(8 - y) // 2
+        rect(boat, 8 - w, y, 7 + w, y, (140, 92, 52))
+    for y in range(5, 12):
+        w = 4 - abs(8 - y) // 2
+        rect(boat, 8 - w, y, 7 + w, y, (178, 128, 80))
+    rect(boat, 4, 8, 11, 8, (110, 70, 40))
+    put(boat, 4, 8)
+    lamp = blank()
+    rect(lamp, 7, 5, 8, 15, (50, 48, 52)); rect(lamp, 5, 15, 10, 15, (50, 48, 52))
+    rect(lamp, 5, 1, 10, 5, (50, 48, 52)); rect(lamp, 6, 2, 9, 4, (255, 214, 110))
+    put(lamp, 5, 8)
+    wood = blank()
+    for (cx, cy) in ((4, 11), (8, 11), (12, 11), (6, 7), (10, 7), (8, 3)):
+        disc(wood, cx, cy, 2.2, (130, 88, 50)); disc(wood, cx, cy, 1, (196, 150, 100))
+    put(wood, 6, 8)
+    sacks = blank()
+    for (cx, cy, c) in ((5, 10, (196, 176, 130)), (11, 10, (180, 160, 116)), (8, 5, (206, 188, 144))):
+        disc(sacks, cx, cy, 3.5, c); rect(sacks, cx - 1, cy - 4, cx + 1, cy - 3, (150, 130, 90))
+    put(sacks, 7, 8)
+    scare = blank()
+    rect(scare, 7, 4, 8, 15, (110, 76, 44)); rect(scare, 2, 6, 13, 7, (110, 76, 44))
+    rect(scare, 4, 5, 11, 11, (150, 60, 50)); disc(scare, 7.5, 3, 2.5, (214, 186, 110))
+    rect(scare, 4, 0, 11, 1, (90, 70, 40))
+    put(scare, 0, 9)
+    trough = blank()
+    rect(trough, 1, 5, 14, 11, (120, 84, 48)); rect(trough, 2, 6, 13, 10, (70, 130, 170)); rect(trough, 2, 6, 13, 6, (120, 180, 210))
+    put(trough, 1, 9)
 
     save_keyed(gen, os.path.join(A, "gen.bmp"))
     gen.resize((gen.width * 4, gen.height * 4), Image.NEAREST).save(os.path.join(A, "src", "gen_preview.png"))

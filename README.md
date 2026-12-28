@@ -24,9 +24,9 @@ make test                    # headless tests
 | right click | pick the tile/entity under the cursor |
 | `[` `]` | brush size |
 | `B` / `C` / `F` / `E` (or the Show buttons) | show/hide the base, cover, feature and entity layers |
-| `R` (or the dashed-box icon) | rectangle select: drag a box, choose a brush (the "to"), right-click a palette tile to set "from" (or click the from button for any/none), then **Apply** (`A`) to swap from→to on that layer, or **Erase** (`Del`) with the eraser's layer toggles. `Esc` deselects |
+| `R` (or the dashed-box icon) | rectangle select: drag a box (or a 1-tile line), choose a terrain or entity brush (the "to"), right-click a palette tile to set "from" (or click the from button for any/none), then **Apply** (`A`) to swap from→to on that layer, or **Erase** (`Del`) with the eraser's layer toggles. `Esc` deselects |
 | `X` (or the eraser icon) | eraser; the toggles next to it choose which layers it clears (cover / feature / entity, any combination) |
-| `T` | **Tools** panel: bands (any number), scatter, rows, river, path, exits, blob, ring, frame, outline, edge, building (shapes), partition, dress, mirror, ruin, maze, cave, connect, validate — set parameters, then use the map gesture (drag a rectangle / line / circle, click points). Terrain parameters: click the value, then a palette tile |
+| `T` | **Tools** panel: bands (any number), scatter, path (roads and rivers), exits, blob, ring, outline (areas, pools or the selection), building (shapes or drawn unions), partition, dress, mirror, ruin, maze, cave, connect, validate — set parameters, then use the map gesture. Terrain parameters: click the value, then a palette tile |
 | `N` | noise panel with **Base / Cover / Feature** tabs (ground, then grass/snow/moss, then trees/cacti/boulders — each only where allowed) and a **Creatures** tab that spawns wildlife by trophic level from `spawns.def` |
 | `Ctrl+Z` / `Ctrl+S` | undo / save |
 | `:` or Enter | command line (same language as `docs/EDIT_COMMANDS.md`), e.g. `prop 24 24 name "Old Gardener"` |

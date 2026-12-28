@@ -175,97 +175,55 @@ static int meander(float ax, float ay, float bx, float by, int segs, float wobbl
     return segs + 1;
 }
 
-EditResult gen_river(Region *r, int x0, int y0, int x1, int y1, int width, int wobble, int kind, int bank,
-                     int bank_width, int crossings, uint32_t seed)
-{
-    if (!terrain_is_base(kind)) return EDIT_ERR_UNKNOWN_TYPE;
-    uint32_t s = seed_init(seed);
-    float px[16], py[16];
-    int n = meander((float)x0, (float)y0, (float)x1, (float)y1, 6, (float)wobble, &s, px, py);
-    static bool core[REGION_H][REGION_W], banks[REGION_H][REGION_W];
-    memset(core, 0, sizeof core);
-    memset(banks, 0, sizeof banks);
-    float rc = width / 2.0f, rb = rc + (bank >= 0 ? bank_width : 0);
-    for (int i = 0; i + 1 < n; i++) { /* smooth the polyline with dense samples */
-        float d = hypotf(px[i + 1] - px[i], py[i + 1] - py[i]);
-        int steps = (int)(d * 2) + 1;
-        for (int k = 0; k <= steps; k++) {
-            float t = (float)k / steps;
-            float cx = px[i] + (px[i + 1] - px[i]) * t, cy = py[i] + (py[i + 1] - py[i]) * t;
-            mask_disk(core, cx, cy, rc);
-            if (bank >= 0) mask_disk(banks, cx, cy, rb);
-        }
-    }
-    for (int y = 0; y < REGION_H; y++)
-        for (int x = 0; x < REGION_W; x++) {
-            if (core[y][x]) {
-                r->feature[y][x] = TERRAIN_NONE; /* rivers wash away what stood there */
-                edit_put(r, x, y, kind);
-            } else if (bank >= 0 && banks[y][x] && r->base[y][x] != kind) {
-                edit_put(r, x, y, bank);
-            }
-        }
-    /* crossings: perpendicular bridges at evenly spaced points, until land */
-    for (int c = 0; c < crossings; c++) {
-        float t = (float)(c + 1) / (float)(crossings + 1) * (float)(n - 1);
-        int i = IMIN((int)t, n - 2);
-        float f = t - (float)i;
-        float cx = px[i] + (px[i + 1] - px[i]) * f, cy = py[i] + (py[i + 1] - py[i]) * f;
-        float dx = px[i + 1] - px[i], dy = py[i + 1] - py[i], len = hypotf(dx, dy) + 1e-6f;
-        float nx = -dy / len, ny = dx / len;
-        for (int dir = -1; dir <= 1; dir += 2)
-            for (int k = 0; k < REGION_W; k++) {
-                int bx = (int)lroundf(cx + nx * k * dir), by = (int)lroundf(cy + ny * k * dir);
-                if (!region_in_bounds(bx, by)) break;
-                int b = r->base[by][bx];
-                if (b != TER_WATER && b != TER_DEEP && b != TER_LAVA) break;
-                edit_put(r, bx, by, TER_BRIDGE);
-            }
-    }
-    return EDIT_OK;
-}
-
-static void stamp(Region *r, int x, int y, int width, int type, bool clear, bool wear)
-{
-    for (int dy = -(width / 2); dy < width - width / 2; dy++)
-        for (int dx = -(width / 2); dx < width - width / 2; dx++) {
-            int tx = x + dx, ty = y + dy;
-            if (!region_in_bounds(tx, ty)) continue;
-            if (clear) r->feature[ty][tx] = TERRAIN_NONE;
-            if (wear) { r->cover[ty][tx] = TERRAIN_NONE; region_fix_tile(r, tx, ty); }
-            if (type >= 0) edit_put(r, tx, ty, type);
-        }
-}
+static bool is_liquid(int t) { return t == TER_WATER || t == TER_DEEP || t == TER_LAVA; }
 
 EditResult gen_path(Region *r, const int *pts, int n, int type, int width, int wobble, bool clear, bool wear,
-                    uint32_t seed)
+                    int bank, int bank_width, uint32_t seed)
 {
     if (n < 2) return EDIT_ERR_BAD_ARG;
     if (width < 1) width = 1;
     uint32_t s = seed_init(seed);
-    float off = 0;
+    static bool core[REGION_H][REGION_W], banks[REGION_H][REGION_W];
+    memset(core, 0, sizeof core);
+    memset(banks, 0, sizeof banks);
+    float rc = width / 2.0f, rb = rc + (bank >= 0 ? bank_width : 0);
     for (int i = 0; i + 1 < n; i++) {
-        int x0 = pts[2 * i], y0 = pts[2 * i + 1], x1 = pts[2 * i + 2], y1 = pts[2 * i + 3];
-        int steps = IMAX(abs(x1 - x0), abs(y1 - y0));
-        if (steps == 0) steps = 1;
-        bool horiz = abs(x1 - x0) >= abs(y1 - y0);
-        int lx = -9999, ly = -9999;
-        for (int k = 0; k <= steps; k++) {
-            if (wobble > 0) {
-                off += (frand(&s) * 2 - 1) * 0.6f;
-                off = off < -wobble ? -wobble : off > wobble ? wobble : off;
-                float taper = (float)IMIN(k, steps - k) / 3.0f; /* arrive exactly at waypoints */
-                if (taper < 1) off *= taper;
+        float ax = (float)pts[2 * i], ay = (float)pts[2 * i + 1], bx = (float)pts[2 * i + 2], by = (float)pts[2 * i + 3];
+        int segs = SDL_MAX_I(1, (int)(hypotf(bx - ax, by - ay) / 6.0f));
+        float px[64], py[64];
+        int m = meander(ax, ay, bx, by, SDL_MIN_I(segs, 60), (float)wobble, &s, px, py);
+        for (int k = 0; k + 1 < m; k++) {
+            float d = hypotf(px[k + 1] - px[k], py[k + 1] - py[k]);
+            int steps = (int)(d * 3) + 1;
+            int lx = -999, ly = -999;
+            for (int j = 0; j <= steps; j++) {
+                float t = (float)j / steps;
+                float cx = px[k] + (px[k + 1] - px[k]) * t, cy = py[k] + (py[k + 1] - py[k]) * t;
+                if (width == 1) { /* thin line: one tile wide, 4-connected */
+                    int x = (int)lroundf(cx), y = (int)lroundf(cy);
+                    if (lx != -999 && x != lx && y != ly && region_in_bounds(lx, y)) core[y][lx] = true;
+                    if (region_in_bounds(x, y)) core[y][x] = true;
+                    lx = x;
+                    ly = y;
+                } else {
+                    mask_disk(core, cx, cy, rc);
+                }
+                if (bank >= 0) mask_disk(banks, cx, cy, width == 1 ? 0.5f + bank_width : rb);
             }
-            float fx = x0 + (x1 - x0) * (float)k / steps, fy = y0 + (y1 - y0) * (float)k / steps;
-            if (horiz) fy += off; else fx += off;
-            int x = (int)lroundf(fx), y = (int)lroundf(fy);
-            if (lx != -9999 && abs(x - lx) + abs(y - ly) > 1) stamp(r, lx, y, width, type, clear, wear); /* no diagonal gaps */
-            stamp(r, x, y, width, type, clear, wear);
-            lx = x;
-            ly = y;
         }
     }
+    bool liquid = is_liquid(type);
+    for (int y = 0; y < REGION_H; y++)
+        for (int x = 0; x < REGION_W; x++) {
+            if (core[y][x]) {
+                if (clear || liquid) r->feature[y][x] = TERRAIN_NONE; /* water washes away what stood there */
+                if (wear) { r->cover[y][x] = TERRAIN_NONE; region_fix_tile(r, x, y); }
+                if (type >= 0) edit_put(r, x, y, type);
+            } else if (bank >= 0 && banks[y][x] && !is_liquid(r->base[y][x])) {
+                if (clear) r->feature[y][x] = TERRAIN_NONE;
+                edit_put(r, x, y, bank);
+            }
+        }
     return EDIT_OK;
 }
 
@@ -283,7 +241,7 @@ EditResult gen_exits(Region *r, const char *sides, int fx, int fy, int type, int
         default: return EDIT_ERR_BAD_ARG;
         }
         int pts[4] = { fx, fy, ex, ey };
-        gen_path(r, pts, 2, type, width, wobble, true, false, rng_next(&s));
+        gen_path(r, pts, 2, type, width, wobble, true, false, -1, 0, rng_next(&s));
     }
     return EDIT_OK;
 }
@@ -350,7 +308,15 @@ EditResult gen_frame(Region *r, int x0, int y0, int x1, int y1, int type)
     return EDIT_OK;
 }
 
-EditResult gen_frame_region(Region *r, int x, int y, int type, bool outer)
+/* Area membership for outlining: liquids count as one area (a pool with a
+ * deep centre is one pool); otherwise every layer must match. */
+static bool same_area(const Region *r, int x, int y, int b, int c, int f)
+{
+    if (is_liquid(b)) return is_liquid(r->base[y][x]);
+    return r->base[y][x] == b && r->cover[y][x] == c && r->feature[y][x] == f;
+}
+
+EditResult gen_outline(Region *r, int x, int y, int type, int mode)
 {
     if (!region_in_bounds(x, y)) return EDIT_ERR_BOUNDS;
     static bool in[REGION_H][REGION_W];
@@ -365,28 +331,41 @@ EditResult gen_frame_region(Region *r, int x, int y, int type, bool outer)
         int px = st[top][0], py = st[top][1];
         for (int i = 0; i < 4; i++) {
             int nx = px + D[i][0], ny = py + D[i][1];
-            if (!region_in_bounds(nx, ny) || in[ny][nx]) continue;
-            if (r->base[ny][nx] != b || r->cover[ny][nx] != c || r->feature[ny][nx] != f) continue;
+            if (!region_in_bounds(nx, ny) || in[ny][nx] || !same_area(r, nx, ny, b, c, f)) continue;
             in[ny][nx] = true;
             st[top][0] = (int16_t)nx; st[top][1] = (int16_t)ny; top++;
         }
     }
-    static bool edge[REGION_H][REGION_W];
-    memset(edge, 0, sizeof edge);
+    static bool inner[REGION_H][REGION_W], outer[REGION_H][REGION_W];
+    memset(inner, 0, sizeof inner);
+    memset(outer, 0, sizeof outer);
+    int n_inner = 0, inner_ok = 0;
     for (int yy = 0; yy < REGION_H; yy++)
         for (int xx = 0; xx < REGION_W; xx++) {
             if (!in[yy][xx]) continue;
             for (int i = 0; i < 4; i++) {
                 int nx = xx + D[i][0], ny = yy + D[i][1];
-                bool out = !region_in_bounds(nx, ny) || !in[ny][nx];
-                if (!out) continue;
-                if (outer) { if (region_in_bounds(nx, ny)) edge[ny][nx] = true; }
-                else edge[yy][xx] = true;
+                if (region_in_bounds(nx, ny) && in[ny][nx]) continue;
+                if (!inner[yy][xx]) { inner[yy][xx] = true; n_inner++; }
+                if (region_in_bounds(nx, ny)) outer[ny][nx] = true;
             }
         }
+    if (mode == 2) { /* auto: the inner edge, unless the material can't stand there (walls on water...) */
+        int nb = r->base[y][x], nc = r->cover[y][x];
+        (void)nb; (void)nc;
+        for (int yy = 0; yy < REGION_H; yy++)
+            for (int xx = 0; xx < REGION_W; xx++)
+                if (inner[yy][xx]) {
+                    int L = terrain_layer(type);
+                    bool ok = L == LAYER_BASE || (L == LAYER_COVER ? terrain_cover_allowed(type, r->base[yy][xx])
+                                                                  : terrain_feature_allowed(type, r->base[yy][xx], r->cover[yy][xx]));
+                    inner_ok += ok;
+                }
+        mode = inner_ok * 2 >= n_inner ? 0 : 1;
+    }
     for (int yy = 0; yy < REGION_H; yy++)
         for (int xx = 0; xx < REGION_W; xx++)
-            if (edge[yy][xx]) edit_put(r, xx, yy, type);
+            if (mode == 0 ? inner[yy][xx] : outer[yy][xx]) edit_put(r, xx, yy, type);
     return EDIT_OK;
 }
 
@@ -741,6 +720,7 @@ DressWhere gen_dress_where_parse(const char *s)
 
 EditResult gen_dress(Region *r, int x0, int y0, int x1, int y1, const DressItem *items, int n, uint32_t seed, int *placed)
 {
+    gen_last_error[0] = '\0';
     order_rect(&x0, &y0, &x1, &y1);
     uint32_t s = seed_init(seed);
     int total = 0, prev_type = -1;
@@ -779,32 +759,16 @@ EditResult gen_dress(Region *r, int x0, int y0, int x1, int y1, const DressItem 
         }
         total += got;
         prev_type = it->type;
+        if (got < it->count && !gen_last_error[0])
+            snprintf(gen_last_error, sizeof gen_last_error, "placed %d of %d %s (no room / no free %s spot)", got,
+                     it->count, ENTITY_DEFS[it->type].id,
+                     it->where == DRESS_WALL ? "wall" : it->where == DRESS_CENTER ? "centre" : it->where == DRESS_CORNER ? "corner" : "");
     }
     if (placed) *placed = total;
     return EDIT_OK;
 }
 
-/* ---- rows, mirror, edge ---------------------------------------------------------- */
-EditResult gen_rows(Region *r, int x0, int y0, int x1, int y1, int type, bool is_entity, char dir, int every, int offset)
-{
-    order_rect(&x0, &y0, &x1, &y1);
-    if (every < 1) every = 1;
-    for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++) {
-            if (!region_in_bounds(x, y)) continue;
-            int dx = x - x0 - offset, dy = y - y0 - offset;
-            bool on = dir == 'h' ? (dy >= 0 && dy % every == 0) : dir == 'v' ? (dx >= 0 && dx % every == 0)
-                    : (dx >= 0 && dy >= 0 && dx % every == 0 && dy % every == 0); /* grid */
-            if (!on) continue;
-            if (is_entity) {
-                if (region_entity_at(r, x, y) < 0 && region_walkable(r, x, y)) edit_place_entity(r, type, x, y, NULL);
-            } else {
-                edit_put(r, x, y, type);
-            }
-        }
-    return EDIT_OK;
-}
-
+/* ---- mirror ------------------------------------------------------------------- */
 EditResult gen_mirror(Region *r, int x0, int y0, int x1, int y1, char axis)
 {
     order_rect(&x0, &y0, &x1, &y1);
@@ -836,27 +800,6 @@ EditResult gen_mirror(Region *r, int x0, int y0, int x1, int y1, char axis)
             if ((mx && e.x < tx) || (my && e.y < ty)) edit_place_entity(r, e.type, tx, ty, e.props);
         }
     }
-    return EDIT_OK;
-}
-
-EditResult gen_edge(Region *r, int field, float th, int type, bool outer, const GenFilter *flt)
-{
-    if (field < 0 || field >= g_n_fields) return EDIT_ERR_BAD_ARG;
-    static bool mark[REGION_H][REGION_W];
-    memset(mark, 0, sizeof mark);
-    static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
-    for (int y = 0; y < REGION_H; y++)
-        for (int x = 0; x < REGION_W; x++) {
-            bool hi = g_field[field][y][x] >= th;
-            if (hi == outer) continue; /* inner: high tiles at the rim; outer: low tiles at the rim */
-            for (int k = 0; k < 4; k++) {
-                int nx = x + D[k][0], ny = y + D[k][1];
-                if (region_in_bounds(nx, ny) && (g_field[field][ny][nx] >= th) != hi) { mark[y][x] = true; break; }
-            }
-        }
-    for (int y = 0; y < REGION_H; y++)
-        for (int x = 0; x < REGION_W; x++)
-            if (mark[y][x] && gen_filter_match(r, flt, x, y)) edit_put(r, x, y, type);
     return EDIT_OK;
 }
 

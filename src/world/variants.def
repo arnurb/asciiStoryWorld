@@ -15,8 +15,9 @@ VARIANT(FLOWERS, SPR(3, 3, 5))    /* blue flowers */
 VARIANT(FLOWERS, SPR(3, 4, 5))    /* yellow flowers */
 VARIANT(BUSH,    SPR(1, 19, 9))   /* plain round bush */
 VARIANT(BUSH,    SPR(1, 24, 11))  /* berry bush, purple */
-VARIANT(BOULDER, SPR(1, 54, 22))  /* mossy boulder */
 VARIANT(BOULDER, SPR(1, 55, 21))
+VARIANT(BOULDER, SPR(1, 56, 21))
+VARIANT(BOULDER, SPR(1, 55, 22))  /* mossy boulder */
 VARIANT(MUSHROOMS, SPR(2, 2, 3))
 VARIANT(MUSHROOMS, SPR(2, 1, 4))
 VARIANT(STONES,  SPR(2, 12, 16))
@@ -39,3 +40,5 @@ ENTITY_VARIANT(BOOKSHELF, SPR(1, 46, 13))
 ENTITY_VARIANT(DRESSER,  SPR(1, 24, 5))
 ENTITY_VARIANT(CRATE,    SPR(2, 6, 5))
 ENTITY_VARIANT(SKULL,    SPR(2, 2, 2))
+ENTITY_VARIANT(MARKETSTALL, SPR(1, 11, 0))   /* green awning */
+ENTITY_VARIANT(CRATE,    SPR(1, 13, 7))       /* crate of produce */

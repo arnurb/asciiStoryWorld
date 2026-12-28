@@ -1,0 +1,55 @@
+# Stonebridge — a market town on a deep river: one old stone bridge (laid by
+# connect), a cobbled market square with stalls, carts and lamps, houses with
+# hand-drawn footprints in mixed materials, a town well, a watchtower.
+meta name Stonebridge
+meta biome town
+meta description A busy market town on a deep river. Stalls and carts crowd the square; the old bridge is the only way across.
+cover_noise 2 10 none:1 grass:9
+path 0,30 18,27 30,31 49,28 type=deep_water width=4 wobble=2 bank=sand
+path 24,0 24,49 type=cobblestone width=3 wear clear
+# the old stone bridge carries the road over the river
+line 23 24 23 34 0 bridge
+line 24 24 24 34 0 bridge
+line 25 24 25 34 0 bridge
+path 0,12 49,12 type=cobblestone width=2 wear clear
+# market square
+rect 15 14 33 24 cobblestone
+place well 24 19
+for i 0 3
+  place market_stall ${17 + i*4} 15
+  place crate ${17 + i*4} 16
+  place market_stall ${17 + i*4} 23
+  place sacks ${18 + i*4} 22
+end
+place cart 30 18
+place cart 17 20
+for i 0 4
+  place lamp_post ${16 + i*4} 13
+end
+place merchant 19 16 name="Cheesemonger Ilsa" dialogue="Three-year cheddar! Smell that!" wants=coins gives=apple hook=social
+place merchant 27 22 name="Tinker Bram" dialogue="Pots mended, knives sharpened, rumours shared." wants=coins hook=social
+# houses north of the square (hand-drawn footprints)
+building rect:2,2,9,8 rect:6,8,9,10 walls=plaster_wall floor=floor door=auto windows=3
+dress 3 3 8 7 bed:1@wall dresser:1@wall table:1@center chair:2@near
+building rect:12,2,20,8 walls=brick_wall floor=tile_floor door=s windows=3
+partition 16 2 16 8 walls=brick_wall
+dress 13 3 15 7 bed:1@wall chest:1@corner
+dress 17 3 19 7 table:1@center chair:2@near fireplace:1@wall
+building rect:28,1,37,6 rect:31,6,37,10 walls=wood_wall floor=straw door=auto windows=2
+dress 29 2 36 5 barrel:3@corner crate:2@wall hay_bale:1@any
+building circle:43,6,4 walls=stone_wall floor=stone_floor door=auto windows=3
+dress 41 4 45 8 bookshelf:2@wall table:1@center chair:1@near
+place guard 43 6 name="Watchman Corr" dialogue="Bandits on the east road again." hook=threat
+# houses south of the river
+building rect:3,36,11,43 rect:3,43,7,46 walls=plaster_wall floor=floor door=auto windows=3
+dress 4 37 10 42 bed:2@wall table:1@center chair:2@near wardrobe:1@wall
+building rect:30,36,40,44 walls=brick_wall floor=brick_floor door=auto windows=3
+dress 31 37 39 43 table:2@center chair:3@near barrel:2@corner fireplace:1@wall
+place villager 35 40 name="Innkeep Wenna" dialogue="Bridge toll's gone up again.|They say the old bridge is cursed." hook=mystery
+building rect:42,38,48,47 walls=wood_wall floor=straw door=auto windows=1
+dress 43 39 47 46 anvil:1@center woodpile:1@corner barrel:1@wall
+place woodpile 14 38
+place cart 18 36
+place trough 20 40
+spawn 24 47
+connect
