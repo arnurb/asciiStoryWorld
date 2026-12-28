@@ -1,6 +1,6 @@
-# Complex structure generation — handed to Programmer 3
+# Complex structure generation
 
-Owner: **Programmer 3** (decided 2026-12-27). Goal: iterate on the most
+Open task (see `docs/MVP_PLAN.md` #9 and #14). Goal: iterate on the most
 interesting ways to lay out complex structures (castles, towns, monasteries,
 dungeons) so rooms and buildings make sense together and never overlap.
 
@@ -22,8 +22,8 @@ dungeons) so rooms and buildings make sense together and never overlap.
 | E | Plan first, as text | model writes a short site plan before commands; engine checks it | prompt-only |
 | F | Grammars / mission graphs | rule expansion; lock → key → boss graphs for dungeons | heavier; may feel preset |
 
-Programmer 1's suggestion was A + D first, B on top as an optional layer — but
-the direction is Programmer 3's to explore. Keep in mind rubric principle P6:
+The initial suggestion was A + D first, B on top as an optional layer — but
+the direction is open. Keep in mind rubric principle P6:
 tools should not narrow the design space.
 
 ## Open questions from the discussion

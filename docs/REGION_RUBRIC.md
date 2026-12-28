@@ -1,4 +1,4 @@
-# Region rubric (Programmer 1's standard of interest)
+# Region rubric (the reviewer's standard of interest)
 
 Built up during Phase 1 of `docs/GENERATION_PLAN.md`; used by the judge in
 Phase 2. Entries are recorded at two levels:
@@ -11,7 +11,7 @@ Phase 2. Entries are recorded at two levels:
 
 The rubric is a floor, not a ceiling: the judge may reject a region for a
 reason not listed, stating the inferred principle. Such reasons are added
-under *Proposed* until Programmer 1 confirms or overrules them.
+under *Proposed* until the reviewer confirms or overrules them.
 
 ## Principles
 
@@ -61,7 +61,7 @@ under *Proposed* until Programmer 1 confirms or overrules them.
 
 ## Decision log
 
-| Date | Region | Verdict | Programmer 1's critique | Principle → criterion |
+| Date | Region | Verdict | Reviewer's critique | Principle → criterion |
 |---|---|---|---|---|
 | 2026-12-27 | round 1, all | revise | ruins too neat; flowers one huge flower; grass too sparse; sand blobs; one water depth; trees one colour; buildings similar/boring; no crops; brick walls used as cliffs; snow tile poor | P1, P2, P5 → new tileset, generated tiles, variants, jitter, density |
 | 2026-12-27 | 01 crossroads | revise | door faces the wall of the next house | P3 → C2 |
@@ -75,8 +75,8 @@ under *Proposed* until Programmer 1 confirms or overrules them.
 | 2026-12-27 | 08 village (r2) | good, revise | non-square homes; a proper statue | P2 → C7, shapes, statue |
 | 2026-12-27 | tools | revise | bands limited to a few entries | → any number of bands |
 | 2026-12-27 | all (r2) | revise | structures not complex enough, similar rectangles, similar interiors | P2, P6 → shapes, partition, dress, materials |
-| 2026-12-27 | 01 castle (r3) | revise | rooms overlap (farm takes the throne-room wall); throne room shouldn't connect to the farm | P3, P7 → structure layout handed to Programmer 3 |
+| 2026-12-27 | 01 castle (r3) | revise | rooms overlap (farm takes the throne-room wall); throne room shouldn't connect to the farm | P3, P7 → structure layout made a separate task |
 | 2026-12-27 | 08 village (r3) | good, revise | rooms more interesting but some empty | P2 → dress every interior; dress reports shortfalls |
 | 2026-12-27 | tools (r3) | revise | outline fails on pools; boulder sprite is a stump; mountains: use a high band as cliff masses; drop rows (selection line), frame (outline), edge; river = path with water; no automatic bridges; add footprint unions in the editor; scripting with loops; more outdoor set dressing | → implemented in round 4 |
 | 2026-12-27 | round 4, all | good, revise | market, desert, swamp, farm, palace: good overall. Problems: trees in front of fishing-hut doors; snake sprite clipped; altar not a flat stone; monastery not identifiable (missing props); swamp dirt too light; one kind of tree; no livestock; chapel benches scattered; Deepdelve stones drawn as wooden props; palace throne room has no doors to its wings; gatehouse can't be walked through; drive to the castle forced through the fountain by hedge corners | P3, P5, P7 → door fronts kept clear (`connect`, `validate`); new sprites (snake, altar, stones); stained glass, monk, bell, lectern, brazier; mud base, willow, palm; cow/sheep/pig/chicken/horse; `dress @rows`; building `join`; doorways where a road crosses a building; `path route`; outline leaves gates/gaps across roads |
-| 2026-12-27 | tools (r4) | — | no more hand authoring of complex structures; examples should show how a smaller model would use the tools | P6 → round 5 regions are short tool-only scripts; cities/castles wait for the structure generator (Programmer 3) |
+| 2026-12-27 | tools (r4) | — | no more hand authoring of complex structures; examples should show how a smaller model would use the tools | P6 → round 5 regions are short tool-only scripts; cities/castles wait for the structure generator |

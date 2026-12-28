@@ -2,8 +2,8 @@
 
 Ten 50×50 regions written as short **edit-command scripts** (`*.cmds`), as a
 smaller model would write them: tools only, no hand-drawn complex structures.
-Cities and castles wait for the structure generator (Programmer 3,
-`docs/STRUCTURE_GENERATION.md`). Build with `sh tools/build_worlds.sh`;
+Cities and castles wait for the structure generator
+(`docs/STRUCTURE_GENERATION.md`). Build with `sh tools/build_worlds.sh`;
 explore with `./run.sh --region data/worlds/01_reed_harbour.txt` (P play,
 T tools, Tab ASCII).
 

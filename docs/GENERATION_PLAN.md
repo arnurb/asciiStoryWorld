@@ -5,8 +5,8 @@ by a smaller model during play. Agreed 2026-12-27.
 
 ## Phase 1 — Reach the standard (human-in-the-loop)
 
-Programmer 1 and Claude iterate on generated regions (`tools/worlds/`) until
-they meet Programmer 1's standard of interest.
+The reviewer and Claude iterate on generated regions (`tools/worlds/`) until
+they meet the reviewer's standard of interest.
 
 * Every accept/reject decision is recorded with its reason in
   `docs/REGION_RUBRIC.md`, turning the standard into explicit criteria
@@ -22,21 +22,21 @@ they meet Programmer 1's standard of interest.
    (narrative intents, neighbouring terrain, player-history snippets).
 2. Give it a **tool configuration** and a **prompt variant**; it generates regions.
 3. **Judge**: Claude scores each region against the rubric **and its own
-   judgment of Programmer 1's intent**, combined with automatic measures (`validate`: placement rules, reachability, lock/key
+   judgment of the reviewer's intent**, combined with automatic measures (`validate`: placement rules, reachability, lock/key
    deadlocks; variety metrics: terrain entropy, openness, chokepoints, dead
    ends, distance of points of interest, similarity to previous regions).
 4. Systematically introduce / swap tool options and prompts until the model
    passes the rubric. Record every configuration and result (this table is a
    paper result: expressive range vs. tool authority).
-5. **Calibration**: Programmer 1 blind-scores a sample before the judge is
+5. **Calibration**: the reviewer blind-scores a sample before the judge is
    trusted, and spot-checks during the search.
 6. **Judge agency**: the rubric is a floor, not a ceiling. The smaller model
    will fail in ways the reference layouts never did (valid but incoherent,
    repetitive, illogical placements, narratively unhelpful, ...). The judge
-   reasons from the *principles* behind Programmer 1's critiques, not only
+   reasons from the *principles* behind the reviewer's critiques, not only
    the literal criteria, and may reject a region for an unlisted reason. Each
    such verdict states the inferred principle, is logged as a **proposed**
-   criterion, and is confirmed or overruled by Programmer 1 at the next
+   criterion, and is confirmed or overruled by the reviewer at the next
    review; confirmed ones join the rubric.
    Known risk: judge self-preference for Claude-like layouts; mitigated by the
    explicit rubric + automatic metrics + human spot checks.
@@ -44,7 +44,7 @@ they meet Programmer 1's standard of interest.
 ## Phase 3 — Build the main world with the winning tools
 
 The main starting world is written as a script using the tool set that passed
-Phase 2 — both as content and as a worked example for Programmer 2.
+Phase 2 — both as content and as a worked example for the narrative generator.
 
 ## Decision: layout scaffolding (option C, current choice)
 
@@ -79,7 +79,7 @@ constrained condition (T3-style) if we want to measure that effect.
 ## Structure generation
 
 Complex structure layout (site reasoning, non-overlap, access rules, relation
-solvers) is owned by Programmer 3 — see `docs/STRUCTURE_GENERATION.md`.
+solvers) is a separate task — see `docs/STRUCTURE_GENERATION.md`.
 
 ## Open questions
 
