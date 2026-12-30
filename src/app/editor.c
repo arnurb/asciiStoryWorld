@@ -513,7 +513,7 @@ void editor_handle_event(App *a, const SDL_Event *ev)
         if (e->console_open) { handle_console_key(a, &ev->key); break; }
         SDL_Keycode key = ev->key.keysym.sym;
         if (tools_key(a, key)) break;
-        bool ctrl = (ev->key.keysym.mod & KMOD_CTRL) != 0;
+        bool ctrl = (ev->key.keysym.mod & (KMOD_CTRL | KMOD_GUI)) != 0; /* GUI = Cmd on macOS */
         if (key != SDLK_ESCAPE) e->confirm_quit = false;
         if (ctrl && key == SDLK_s) save_region(a);
         else if (ctrl && key == SDLK_z) undo_pop(a);
@@ -526,7 +526,8 @@ void editor_handle_event(App *a, const SDL_Event *ev)
         else if (key == SDLK_e) toggle_layer(a, SHOW_ENTITIES, "Entity");
         else if (key == SDLK_x) select_entry(e, PAL_ERASER, 0);
         else if (key == SDLK_r) select_entry(e, PAL_SELECT, 0);
-        else if (key == SDLK_DELETE && e->has_sel) sel_apply(a, true);
+        else if ((key == SDLK_DELETE || key == SDLK_BACKSPACE) && e->has_sel) /* Mac delete key = Backspace */
+             sel_apply(a, true);
         else if ((key == SDLK_a && !ctrl) && e->has_sel) sel_apply(a, false);
         else if (key == SDLK_n) toggle_noise(e);
         else if (key == SDLK_t) toggle_tools(e);
